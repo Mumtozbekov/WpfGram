@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,8 +8,8 @@ namespace WpfGram
 {
     internal class Constants
     {
-        public static int ApiId = ***REMOVED***;
-        public static string ApiHash = "***REMOVED***";
+        public static int ApiId;
+        public static string ApiHash = "";
         public static Dictionary<string, string> AvatarColors = new Dictionary<string, string>(){
 
             {"LightBlue","#81a4d8"},
