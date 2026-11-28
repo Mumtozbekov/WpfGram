@@ -376,7 +376,9 @@
 
 
 
-                <Grid Grid.Column="1" Grid.Row="1" Grid.RowSpan="3">
+                <!-- Files dropped anywhere on the conversation are sent (with the send dialog). -->
+                <Grid Grid.Column="1" Grid.Row="1" Grid.RowSpan="3" x:Name="ConversationGrid" AllowDrop="True"
+                      DragOver="Conversation_DragOver" Drop="Conversation_Drop">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="auto"/>
                         <RowDefinition Height="*"/>
@@ -541,7 +543,8 @@
                                 <ColumnDefinition Width="auto"/>
                                 <ColumnDefinition Width="auto"/>
                             </Grid.ColumnDefinitions>
-                            <ui:Button Appearance="Transparent" Height="32" Width="32" Padding="0">
+                            <ui:Button Appearance="Transparent" Height="32" Width="32" Padding="0"
+                                       ToolTip="Fayl biriktirish" Command="{Binding AttachFilesCommand}">
                                 <ui:SymbolIcon Symbol="Attach24" FontSize="14"/>
                             </ui:Button>
                             <!-- Enter sends, Shift+Enter is a new line, Esc cancels reply/edit (MainPage.xaml.cs). -->
@@ -552,8 +555,50 @@
                             <ui:Button Grid.Column="2" Appearance="Transparent" Height="32" Width="32" Padding="0">
                                 <ui:SymbolIcon Symbol="Emoji24" FontSize="16"/>
                             </ui:Button>
-                            <ui:Button Grid.Column="3" Visibility="{Binding ElementName=btnSend,Path=IsVisible,Converter={converters:InverseBoolToVisibilityConverter}}" Appearance="Transparent" Height="32" Width="32" Padding="0">
-                                <ui:SymbolIcon Symbol="Mic24" FontSize="16"/>
+                            <!-- While recording: red dot, time, and the slide-to-cancel hint over the input. -->
+                            <Border Grid.Column="0" Grid.ColumnSpan="3" Margin="4,0" CornerRadius="4"
+                                    Background="{ui:ThemeResource ControlFillColorDefaultBrush}"
+                                    Visibility="{Binding IsRecording, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <Grid Margin="10,0">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Ellipse Width="10" Height="10" Fill="#E53935" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{Binding RecordingTime}" FontSize="14" VerticalAlignment="Center"
+                                                   Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"/>
+                                    </StackPanel>
+                                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="◀  Bekor qilish uchun chapga suring"/>
+                                                <Setter Property="Foreground" Value="{ui:ThemeResource TextFillColorSecondaryBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsRecordingCancelArmed}" Value="True">
+                                                        <Setter Property="Text" Value="Qo'yib yuboring — yozuv bekor qilinadi"/>
+                                                        <Setter Property="Foreground" Value="#E53935"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                            </Border>
+                            <!-- Hold to record a voice note, release to send, slide left to cancel (MainPage.xaml.cs). -->
+                            <ui:Button x:Name="btnMic" Grid.Column="3" Visibility="{Binding ElementName=btnSend,Path=IsVisible,Converter={converters:InverseBoolToVisibilityConverter}}" Appearance="Transparent" Height="32" Width="32" Padding="0"
+                                       ToolTip="Ovozli xabar: bosib turing"
+                                       PreviewMouseLeftButtonDown="Mic_PreviewMouseLeftButtonDown"
+                                       PreviewMouseMove="Mic_PreviewMouseMove"
+                                       PreviewMouseLeftButtonUp="Mic_PreviewMouseLeftButtonUp"
+                                       LostMouseCapture="Mic_LostMouseCapture">
+                                <ui:SymbolIcon Symbol="Mic24" FontSize="16">
+                                    <ui:SymbolIcon.Style>
+                                        <Style TargetType="ui:SymbolIcon">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsRecording}" Value="True">
+                                                    <Setter Property="Foreground" Value="#E53935"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ui:SymbolIcon.Style>
+                                </ui:SymbolIcon>
                             </ui:Button>
                             <ui:Button x:Name="btnSend" Command="{Binding SendMessageCommand}" Grid.Column="3" Visibility="{Binding ElementName=tbMessage,Path=Text.Length, Converter={converters:NonZeroToVisibilityConverter}}" Appearance="Transparent" Height="32" Width="32" Padding="0">
                                 <ui:SymbolIcon FontSize="16">

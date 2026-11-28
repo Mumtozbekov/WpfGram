@@ -86,6 +86,14 @@
                                                 HorizontalAlignment="Right" Margin="8,0,8,4"
                                                 TextElement.FontSize="11"
                                                 TextElement.Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}">
+                                        <!-- Upload of a file being sent (UpdateFile -> Remote.UploadedSize). -->
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,8,0" VerticalAlignment="Center"
+                                                    Visibility="{Binding UploadProgress, Converter={converters:NullableToVisibilityConverter}}">
+                                            <ui:SymbolIcon Symbol="ArrowUpload16" FontSize="12" Margin="0,0,3,0"/>
+                                            <ProgressBar Width="60" Height="3" Minimum="0" Maximum="1" VerticalAlignment="Center"
+                                                         Value="{Binding UploadProgress, Mode=OneWay, TargetNullValue=0}"/>
+                                            <TextBlock Margin="4,0,0,0" Text="{Binding UploadProgress, StringFormat='{}{0:P0}'}"/>
+                                        </StackPanel>
                                         <TextBlock Text="tahrirlangan" Margin="0,0,4,0" FontStyle="Italic"
                                                    Visibility="{Binding IsEdited, Converter={StaticResource BoolToVisibilityConverter}}"/>
                                         <TextBlock Text="{Binding Message.Date, Converter={converters:IntToDateTimeConverter}, StringFormat='{}{0:HH:mm}'}"/>

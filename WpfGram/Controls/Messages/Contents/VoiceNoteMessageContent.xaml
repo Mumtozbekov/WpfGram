@@ -1,0 +1,61 @@
+<UserControl x:Class="WpfGram.Controls.VoiceNoteMessageContent"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:local="clr-namespace:WpfGram.Controls"
+             xmlns:emoji="clr-namespace:EmojiRendering;assembly=EmojiRendering"
+             xmlns:rendering="clr-namespace:WpfGram.Rendering"
+             MinWidth="240" MaxWidth="330">
+    <Grid Margin="0,4,0,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Play / pause; a ring while the file downloads. -->
+        <Grid Width="42" Height="42" VerticalAlignment="Center">
+            <Button x:Name="PlayButton" Click="PlayButton_Click" Cursor="Hand" ToolTip="O'ynatish">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border CornerRadius="21" Background="{ui:ThemeResource SystemAccentColorPrimaryBrush}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+                <ui:SymbolIcon x:Name="PlayIcon" Symbol="Play24" Filled="True" FontSize="20" Foreground="White"/>
+            </Button>
+            <ui:ProgressRing x:Name="DownloadRing" IsIndeterminate="True" Width="42" Height="42"
+                             Visibility="Collapsed" IsHitTestVisible="False"/>
+        </Grid>
+
+        <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+            <local:WaveformView x:Name="Wave" Height="24"
+                                PlayedBrush="{ui:ThemeResource SystemAccentColorPrimaryBrush}"
+                                RemainingBrush="{ui:ThemeResource TextFillColorTertiaryBrush}"/>
+            <Grid Margin="0,3,0,0">
+                <TextBlock x:Name="TimeText" FontSize="12" Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"/>
+                <!-- Speed: 1x → 1.5x → 2x (shared by all voice notes). -->
+                <Button x:Name="SpeedButton" HorizontalAlignment="Right" Click="SpeedButton_Click" Cursor="Hand"
+                        ToolTip="Tezlik" Visibility="Collapsed">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border CornerRadius="4" Padding="5,0" Background="#30808080">
+                                <ContentPresenter/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                    <TextBlock x:Name="SpeedText" Text="1x" FontSize="11" FontWeight="SemiBold"
+                               Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"/>
+                </Button>
+            </Grid>
+        </StackPanel>
+
+        <emoji:EmojiTextBlock Grid.Row="1" Grid.ColumnSpan="2" Margin="0,6,0,0" TextWrapping="Wrap"
+                              FontSize="15" Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"
+                              rendering:FormattedTextView.Text="{Binding Content.Caption}"/>
+    </Grid>
+</UserControl>

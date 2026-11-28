@@ -146,6 +146,8 @@ namespace WpfGram
             services.AddSingleton<ChatStore>();
             services.AddSingleton<FileStore>();
             services.AddSingleton<ChatFolderStore>();
+            services.AddSingleton<WpfGram.Media.AudioPlayerService>();
+            services.AddSingleton<WpfGram.Media.VoiceRecorderService>();
             services.AddSingleton<ChatListRegistry>();
             services.AddSingleton<MessageViewModelFactory>();
             services.AddSingleton<ChatViewModelFactory>();

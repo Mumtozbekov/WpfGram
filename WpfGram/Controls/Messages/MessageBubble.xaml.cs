@@ -92,6 +92,21 @@ namespace WpfGram.Controls
                 case MessagePhoto:
                     ContentBorder.Child = new PhotoMessageContent(message);
                     break;
+                case MessageVoiceNote:
+                    ContentBorder.Child = new VoiceNoteMessageContent(message);
+                    break;
+                case MessageDocument:
+                case MessageAudio:
+                    ContentBorder.Child = new DocumentMessageContent(message);
+                    break;
+                case MessageVideo:
+                case MessageAnimation:
+                    ContentBorder.Child = new VideoMessageContent(message);
+                    break;
+                case MessageVideoNote:
+                    ShowBackground = false; // a bare circle, like stickers
+                    ContentBorder.Child = new VideoMessageContent(message);
+                    break;
                 case MessageAnimatedEmoji:
                 case MessageSticker:
                     {

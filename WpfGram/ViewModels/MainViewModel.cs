@@ -59,8 +59,10 @@ namespace WpfGram.ViewModels
         private object _attachment = new();
         private bool _isLoading;
 
-        public MainViewModel(UpdateRouter router, ChatStore chatStore, UserStore userStore, ChatListRegistry chatLists, ChatViewModelFactory chatFactory, ITelegramClient client, MessageDialogs dialogs, ChatFolderStore folders)
+        public MainViewModel(UpdateRouter router, ChatStore chatStore, UserStore userStore, ChatListRegistry chatLists, ChatViewModelFactory chatFactory, ITelegramClient client, MessageDialogs dialogs, ChatFolderStore folders,
+            WpfGram.Media.AudioPlayerService player, WpfGram.Media.VoiceRecorderService recorder, FileStore files)
         {
+            InitializeMedia(player, recorder, files);
             _client = client;
             _folderStore = folders;
             _dialogs = dialogs;
@@ -549,6 +551,7 @@ namespace WpfGram.ViewModels
             if (oldValue != null)
                 SaveDraft(oldValue);
 
+            CancelRecording();
             ResetComposer();
             MessageText = string.Empty;
             CloseChatSearch();

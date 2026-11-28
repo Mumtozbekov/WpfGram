@@ -66,10 +66,22 @@ namespace WpfGram.Controls
 
                     break;
                 case TdApi.MessageDocument md:
-                    Content.Text = "File";
+                    Content.Text = string.IsNullOrEmpty(md.Caption?.Text)
+                        ? "📄 " + Media.FileSafety.SanitizeFileName(md.Document.FileName)
+                        : md.Caption.Text.Trim().Replace('\n', ' ');
+                    break;
+                case TdApi.MessageVideoNote vn:
+                    Content.Text = $"Video xabar ({Media.MediaFiles.FormatDuration(vn.VideoNote.Duration)})";
+                    MediaPreview.Source = vn.VideoNote.Minithumbnail?.Data.ToImage();
+                    MediaPreview.Visibility = MediaPreview.Source != null ? Visibility.Visible : Visibility.Collapsed;
+                    break;
+                case TdApi.MessageAudio au:
+                    Content.Text = "🎵 " + (string.IsNullOrWhiteSpace(au.Audio.Title)
+                        ? Media.FileSafety.SanitizeFileName(au.Audio.FileName, "Musiqa")
+                        : string.IsNullOrWhiteSpace(au.Audio.Performer) ? au.Audio.Title : $"{au.Audio.Performer} — {au.Audio.Title}");
                     break;
                 case TdApi.MessageVoiceNote mv:
-                    Content.Text = "Voice message";
+                    Content.Text = $"Ovozli xabar ({Media.MediaFiles.FormatDuration(mv.VoiceNote.Duration)})";
                     //Content.Foreground = Resources["LinksForeground"] as SolidColorBrush;
                     break;
                 case TdApi.MessageText mt:

@@ -50,6 +50,24 @@ namespace WpfGram.Services.Telegram
             return ct.CanBeCanceled ? task.WaitAsync(ct) : task;
         }
 
+        /// <summary>The latest state TDLib reported for the file (from UpdateFile or a download), if any.</summary>
+        public bool TryGet(int fileId, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out TdApi.File? file) =>
+            _files.TryGetValue(fileId, out file);
+
+        /// <summary>
+        /// Stops downloading the file (CancelDownloadFile). Callers waiting in <see cref="DownloadAsync"/>
+        /// get an <see cref="OperationCanceledException"/>.
+        /// </summary>
+        public async Task CancelDownloadAsync(int fileId)
+        {
+            if (_pending.TryRemove(fileId, out var pending))
+            {
+                _downloads.TryRemove(new KeyValuePair<int, Task<string>>(fileId, pending.Completion.Task));
+                pending.Completion.TrySetCanceled();
+            }
+            await _client.SendAsync<TdApi.Ok>(new TdApi.CancelDownloadFile(fileId, false)).ConfigureAwait(false);
+        }
+
         private async Task StartDownloadAsync(int fileId, int priority, TaskCompletionSource<string> tcs)
         {
             var pending = new PendingDownload(tcs);

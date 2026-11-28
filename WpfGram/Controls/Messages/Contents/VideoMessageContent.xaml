@@ -1,0 +1,39 @@
+<UserControl x:Class="WpfGram.Controls.VideoMessageContent"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:emoji="clr-namespace:EmojiRendering;assembly=EmojiRendering"
+             xmlns:rendering="clr-namespace:WpfGram.Rendering">
+    <!-- MessageVideo (thumbnail, duration, ▶ → MediaViewerWindow) and MessageAnimation (muted looping
+         MediaElement while visible). Which one is decided in code. -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid x:Name="MediaGrid" MaxWidth="330" MaxHeight="330" MinWidth="120" MinHeight="90" Cursor="Hand"
+              MouseLeftButtonUp="Media_MouseLeftButtonUp" HorizontalAlignment="Left">
+            <Image x:Name="Preview" Stretch="Uniform"/>
+            <MediaElement x:Name="Player" Stretch="Uniform" LoadedBehavior="Manual" UnloadedBehavior="Manual"
+                          IsMuted="True" Visibility="Collapsed"
+                          MediaOpened="Player_MediaOpened" MediaEnded="Player_MediaEnded" MediaFailed="Player_MediaFailed"/>
+
+            <!-- ▶ / cancel with progress -->
+            <Grid x:Name="Overlay" Width="48" Height="48" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Ellipse Fill="#99000000"/>
+                <ui:SymbolIcon x:Name="OverlayIcon" Symbol="Play24" Filled="True" FontSize="24" Foreground="White"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <ui:ProgressRing x:Name="Ring" Width="48" Height="48" IsHitTestVisible="False" Visibility="Collapsed"/>
+            </Grid>
+
+            <!-- Duration (or "GIF"), and the size / progress while downloading. -->
+            <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6" Padding="6,1" CornerRadius="8" Background="#99000000">
+                <TextBlock x:Name="BadgeText" Foreground="White" FontSize="11"/>
+            </Border>
+        </Grid>
+
+        <emoji:EmojiTextBlock x:Name="CaptionText" Grid.Row="1" Margin="5" TextWrapping="Wrap" MaxWidth="330" HorizontalAlignment="Left"
+                              FontSize="15" Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"/>
+    </Grid>
+</UserControl>

@@ -38,6 +38,11 @@ namespace WpfGram.ViewModels
         private bool isRead;
         [ObservableProperty]
         private MessageSendState _sendState;
+        /// <summary>0..1 while the file of an outgoing message uploads; null otherwise.</summary>
+        [ObservableProperty]
+        private double? _uploadProgress;
+        private int _uploadFileId;
+
         /// <summary>Briefly true after jumping to this message from a search result.</summary>
         [ObservableProperty]
         private bool _isHighlighted;
@@ -64,6 +69,7 @@ namespace WpfGram.ViewModels
             this.Message = message;
             this.Content = message.Content;
             UpdateSendState(message);
+            TrackUpload();
             if (!message.IsOutgoing)
                 GetSender(_message).Forget();
 
@@ -143,6 +149,8 @@ namespace WpfGram.ViewModels
             Message = message;
             Content = message.Content;
             UpdateSendState(message);
+            if (SendState != MessageSendState.Pending)
+                StopTrackingUpload();
             if (SendState != MessageSendState.Failed)
                 SendError = null;
             else if (!string.IsNullOrEmpty(error))
@@ -162,6 +170,56 @@ namespace WpfGram.ViewModels
         {
             Message.EditDate = editDate;
             OnPropertyChanged(nameof(IsEdited));
+        }
+
+        /// <summary>The main file of a media message (the largest photo size, the video, the document...).</summary>
+        public static File? GetContentFile(MessageContent? content) => content switch
+        {
+            MessagePhoto p when p.Photo?.Sizes?.Length > 0 => p.Photo.Sizes[^1].Photo,
+            MessageVideo v => v.Video?.VideoValue,
+            MessageAnimation a => a.Animation?.AnimationValue,
+            MessageDocument d => d.Document?.DocumentValue,
+            MessageAudio a => a.Audio?.AudioValue,
+            MessageVoiceNote v => v.VoiceNote?.Voice,
+            MessageVideoNote n => n.VideoNote?.Video,
+            _ => null,
+        };
+
+        // A message being sent with a file: follow its upload (UpdateFile → Remote.UploadedSize).
+        private void TrackUpload()
+        {
+            if (_files == null || SendState != MessageSendState.Pending || _uploadFileId != 0)
+                return;
+            var file = GetContentFile(Content);
+            if (file == null || file.Remote?.IsUploadingCompleted == true)
+                return;
+
+            _uploadFileId = file.Id;
+            _files.FileUpdated += OnUploadFileUpdated;
+            UploadProgress = 0;
+        }
+
+        private void StopTrackingUpload()
+        {
+            if (_uploadFileId == 0 || _files == null)
+                return;
+            _files.FileUpdated -= OnUploadFileUpdated;
+            _uploadFileId = 0;
+            UploadProgress = null;
+        }
+
+        // TDLib thread.
+        private void OnUploadFileUpdated(File file)
+        {
+            if (file.Id != _uploadFileId)
+                return;
+            long total = file.Size > 0 ? file.Size : file.ExpectedSize;
+            double progress = file.Remote.IsUploadingCompleted ? 1 : total > 0 ? (double)file.Remote.UploadedSize / total : 0;
+            System.Windows.Application.Current?.Dispatcher.InvokeAsync(() =>
+            {
+                if (_uploadFileId == file.Id)
+                    UploadProgress = System.Math.Clamp(progress, 0, 1);
+            });
         }
 
         private void UpdateSendState(Message message)

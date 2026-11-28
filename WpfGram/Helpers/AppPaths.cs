@@ -17,6 +17,9 @@ namespace WpfGram.Helpers
         public static string TdlibLogFile { get; } = Path.Combine(LogsDirectory, "tdlib.log");
         public static string DatabaseKeyFile { get; } = Path.Combine(Root, "key.bin");
 
+        /// <summary>Recorded voice notes and pasted images until TDLib has uploaded them.</summary>
+        public static string TempDirectory { get; } = Path.Combine(Root, "temp");
+
         /// <summary>Where older builds kept an unencrypted database (relative "tdlib" path).</summary>
         public static string LegacyDatabaseDirectory { get; } = Path.Combine(Environment.CurrentDirectory, "tdlib");
 
@@ -26,6 +29,26 @@ namespace WpfGram.Helpers
             Directory.CreateDirectory(DatabaseDirectory);
             Directory.CreateDirectory(FilesDirectory);
             Directory.CreateDirectory(LogsDirectory);
+            Directory.CreateDirectory(TempDirectory);
+            CleanTemp(TimeSpan.FromDays(1));
+        }
+
+        /// <summary>
+        /// Deletes temp files older than <paramref name="maxAge"/>. Newer ones may still be uploading:
+        /// TDLib reads the file from its path until the upload finishes.
+        /// </summary>
+        public static void CleanTemp(TimeSpan maxAge)
+        {
+            try
+            {
+                foreach (var file in new DirectoryInfo(TempDirectory).EnumerateFiles())
+                {
+                    if (DateTime.UtcNow - file.LastWriteTimeUtc > maxAge)
+                        file.Delete();
+                }
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
         }
 
         public static bool HasDatabase() => ContainsFiles(DatabaseDirectory);

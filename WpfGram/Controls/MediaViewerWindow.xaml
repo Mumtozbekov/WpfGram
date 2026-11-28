@@ -145,5 +145,46 @@
                 <Image  VerticalAlignment="Center" Source="https://picsum.photos/800/?random=14"/>
             </ListBoxItem>-->
         </controls:CenteredListBox>
+
+        <!-- Video mode (ShowVideo): covers the photo viewer. Space = play/pause, F/double click = full screen, Esc = close. -->
+        <Grid x:Name="VideoPanel" Grid.RowSpan="3" Grid.ColumnSpan="4" Background="Black" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <MediaElement x:Name="VideoPlayer" LoadedBehavior="Manual" UnloadedBehavior="Close" Stretch="Uniform"
+                          MediaOpened="VideoPlayer_MediaOpened" MediaEnded="VideoPlayer_MediaEnded" MediaFailed="VideoPlayer_MediaFailed"
+                          MouseLeftButtonUp="VideoPlayer_MouseLeftButtonUp"/>
+            <Button x:Name="btnVideoClose" Click="btnClose_Click" Width="56" Height="56"
+                    HorizontalAlignment="Right" VerticalAlignment="Top" ToolTip="Yopish (Esc)">
+                <ui:SymbolIcon Symbol="Dismiss28" FontSize="28"/>
+            </Button>
+            <Grid x:Name="VideoControls" Grid.Row="1" Background="#CC000000">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="btnPlayPause" Click="btnPlayPause_Click" Width="48" Height="44" ToolTip="O'ynatish / pauza (Space)">
+                    <ui:SymbolIcon x:Name="PlayPauseIcon" Symbol="Pause24" Filled="True" FontSize="22"/>
+                </Button>
+                <TextBlock x:Name="VideoTime" Grid.Column="1" Foreground="White" VerticalAlignment="Center" Margin="6,0,10,0"/>
+                <Slider x:Name="SeekSlider" Grid.Column="2" VerticalAlignment="Center" Minimum="0" Maximum="1" IsMoveToPointEnabled="True"
+                        Thumb.DragStarted="SeekSlider_DragStarted" Thumb.DragCompleted="SeekSlider_DragCompleted"
+                        PreviewMouseLeftButtonUp="SeekSlider_PreviewMouseLeftButtonUp"/>
+                <Button x:Name="btnMute" Grid.Column="3" Click="btnMute_Click" Width="44" Height="44" ToolTip="Ovoz">
+                    <ui:SymbolIcon x:Name="MuteIcon" Symbol="Speaker224" FontSize="20"/>
+                </Button>
+                <Slider x:Name="VolumeSlider" Grid.Column="4" Width="100" VerticalAlignment="Center" Minimum="0" Maximum="1" Value="0.8"
+                        ValueChanged="VolumeSlider_ValueChanged" IsMoveToPointEnabled="True"/>
+                <Button x:Name="btnFullScreen" Grid.Column="5" Click="btnFullScreen_Click" Width="48" Height="44" ToolTip="To'liq ekran (F)">
+                    <ui:SymbolIcon x:Name="FullScreenIcon" Symbol="FullScreenMaximize24" FontSize="20"/>
+                </Button>
+            </Grid>
+        </Grid>
     </Grid>
 </Window>

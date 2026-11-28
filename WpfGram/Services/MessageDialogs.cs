@@ -13,6 +13,9 @@ using WpfGram.ViewModels;
 
 namespace WpfGram.Services
 {
+    /// <summary>The send dialog's answer: photos/videos as media (else everything as files), and the caption.</summary>
+    public sealed record SendFilesChoice(bool AsMedia, string Caption);
+
     /// <summary>The message dialogs (delete, forward), shown as WPF-UI ContentDialogs in the main window.</summary>
     public sealed class MessageDialogs
     {
@@ -74,6 +77,135 @@ namespace WpfGram.Services
             if (scopes.Count == 1)
                 return scopes[0];
             return forEveryone?.IsChecked == true ? DeleteScope.ForEveryone : DeleteScope.ForMe;
+        }
+
+        /// <summary>Warning before opening a file that can run code. True if the user still wants to open it.</summary>
+        public async Task<bool> ConfirmOpenDangerousAsync(string fileName)
+        {
+            var panel = new StackPanel { MaxWidth = 420 };
+            panel.Children.Add(new System.Windows.Controls.TextBlock
+            {
+                Text = fileName,
+                FontWeight = FontWeights.SemiBold,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, 8),
+            });
+            panel.Children.Add(new System.Windows.Controls.TextBlock
+            {
+                Text = "Bu fayl dastur yoki skript bo'lishi mumkin. Uni ochish kompyuteringizda kod ishga tushiradi. " +
+                       "Faqat yuboruvchiga ishonsangiz va faylni kutgan bo'lsangiz oching.",
+                TextWrapping = TextWrapping.Wrap,
+            });
+
+            var dialog = new ContentDialog(_dialogs.GetContentPresenter())
+            {
+                Title = "Xavfli bo'lishi mumkin bo'lgan fayl",
+                Content = panel,
+                PrimaryButtonText = "Baribir ochish",
+                PrimaryButtonAppearance = ControlAppearance.Danger,
+                CloseButtonText = "Bekor qilish",
+                DefaultButton = ContentDialogButton.Close,
+            };
+            return await dialog.ShowAsync(CancellationToken.None) == ContentDialogResult.Primary;
+        }
+
+        /// <summary>
+        /// Shows the files about to be sent, with "as photo / as file" when there are photos or videos,
+        /// and a caption box. Returns the choice, or null if cancelled.
+        /// </summary>
+        public async Task<SendFilesChoice?> AskSendFilesAsync(IReadOnlyList<string> paths)
+        {
+            if (paths.Count == 0)
+                return null;
+
+            bool hasMedia = paths.Any(p => Media.MediaFiles.KindOf(p) != Media.MediaKind.Document);
+            var panel = new StackPanel { Width = 380 };
+
+            var previews = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
+            foreach (string path in paths.Take(12))
+                previews.Children.Add(CreatePreview(path));
+            if (paths.Count > 12)
+                previews.Children.Add(new System.Windows.Controls.TextBlock { Text = $"+{paths.Count - 12}", Margin = new Thickness(6), VerticalAlignment = VerticalAlignment.Center });
+            panel.Children.Add(new ScrollViewer { Content = previews, MaxHeight = 260, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+
+            RadioButton? asMedia = null;
+            if (hasMedia)
+            {
+                asMedia = new RadioButton { Content = "Rasm / video sifatida (siqiladi)", GroupName = "SendAs", IsChecked = true, Margin = new Thickness(0, 4, 0, 2) };
+                panel.Children.Add(asMedia);
+                panel.Children.Add(new RadioButton { Content = "Fayl sifatida (asl sifatda)", GroupName = "SendAs", Margin = new Thickness(0, 0, 0, 8) });
+            }
+
+            var caption = new Wpf.Ui.Controls.TextBox
+            {
+                PlaceholderText = "Izoh qo'shish...",
+                AcceptsReturn = true,
+                TextWrapping = TextWrapping.Wrap,
+                MaxHeight = 120,
+            };
+            panel.Children.Add(caption);
+
+            var dialog = new ContentDialog(_dialogs.GetContentPresenter())
+            {
+                Title = paths.Count == 1 ? "Faylni yuborish" : $"{paths.Count} ta faylni yuborish",
+                Content = panel,
+                PrimaryButtonText = "Yuborish",
+                CloseButtonText = "Bekor qilish",
+                DefaultButton = ContentDialogButton.Primary,
+            };
+            caption.Loaded += (_, _) => caption.Focus();
+
+            if (await dialog.ShowAsync(CancellationToken.None) != ContentDialogResult.Primary)
+                return null;
+            return new SendFilesChoice(asMedia?.IsChecked != false && hasMedia, caption.Text ?? string.Empty);
+        }
+
+        private static FrameworkElement CreatePreview(string path)
+        {
+            if (Media.MediaFiles.KindOf(path) == Media.MediaKind.Photo)
+            {
+                try
+                {
+                    var bitmap = new System.Windows.Media.Imaging.BitmapImage();
+                    bitmap.BeginInit();
+                    bitmap.UriSource = new System.Uri(path);
+                    bitmap.DecodePixelWidth = 160;
+                    bitmap.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad; // do not keep the file open
+                    bitmap.EndInit();
+                    return new Border
+                    {
+                        Width = 84,
+                        Height = 84,
+                        Margin = new Thickness(3),
+                        CornerRadius = new CornerRadius(4),
+                        ClipToBounds = true,
+                        Child = new System.Windows.Controls.Image { Source = bitmap, Stretch = System.Windows.Media.Stretch.UniformToFill },
+                        ToolTip = System.IO.Path.GetFileName(path),
+                    };
+                }
+                catch (System.Exception ex) when (ex is System.IO.IOException || ex is System.NotSupportedException || ex is System.UriFormatException)
+                {
+                    // Not decodable: shown as a file below.
+                }
+            }
+
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(3), Width = 360 };
+            row.Children.Add(new SymbolIcon
+            {
+                Symbol = Media.MediaFiles.KindOf(path) == Media.MediaKind.Video ? SymbolRegular.Video24 : SymbolRegular.Document24,
+                FontSize = 22,
+                Margin = new Thickness(0, 0, 8, 0),
+            });
+            long size = 0;
+            try { size = new System.IO.FileInfo(path).Length; } catch (System.IO.IOException) { }
+            row.Children.Add(new System.Windows.Controls.TextBlock
+            {
+                Text = $"{System.IO.Path.GetFileName(path)}  ·  {Media.MediaFiles.FormatSize(size)}",
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                VerticalAlignment = VerticalAlignment.Center,
+                MaxWidth = 320,
+            });
+            return row;
         }
 
         /// <summary>Lets the user pick the chat to forward to. Returns its id, or null if cancelled.</summary>

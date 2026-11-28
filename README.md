@@ -51,6 +51,14 @@ What works today:
   the chat) and highlighted hashtags. Only http, https, tg, mailto and tel links are opened.
 - Colour emoji everywhere, drawn by [EmojiRendering](https://github.com/Mumtozbekov/EmojiRendering)
 - Photos: blurred preview, download, full-size media viewer, formatted captions
+- Voice notes: play/pause, waveform with seeking, 1x / 1.5x / 2x, the next voice note plays
+  automatically; one audio at a time. Recording: hold the mic button, slide left to cancel
+- Videos: thumbnail, duration, playback in the media viewer (seek, volume, full screen)
+- GIFs: muted, looping while on screen; video messages: round, play with sound on click
+- Files and music: size, download progress, cancel, Open / Show in folder. Programs and scripts
+  (`.exe`, `.bat`, `.ps1`, `.js`, `.msi`, `.lnk`, ...) ask for confirmation before opening
+- Sending files: 📎, drag & drop or Ctrl+V (images and copied files); photos and videos as an album,
+  or as files; caption; upload progress on the message
 - Stickers: static (WebP) and animated (TGS/Lottie), premium sticker animation
 - Animated emoji, including the click effect
 - Reply preview with the replied-to sender
@@ -122,12 +130,14 @@ Settings are read in this order, each overriding the previous one:
 
 If no credentials are found, the app shows an error and exits.
 
+Third-party libraries and their licenses are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
 ## Roadmap
 
 - Custom emoji
 - Forwarding several messages at once, server-side chat search in the forward dialog
 - Creating and editing chat folders
-- Voice messages
+- Pitch-preserving voice playback speed, video duration/size detection when sending
 - Notifications
 
 ## Contributing

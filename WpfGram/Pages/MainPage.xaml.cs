@@ -68,8 +68,33 @@ namespace WpfGram.Pages
         }
 
         // Enter sends (or saves the edit), Shift+Enter inserts a new line (AcceptsReturn).
-        private void TbMessage_PreviewKeyDown(object sender, KeyEventArgs e)
+        // Ctrl+V with an image or files on the clipboard opens the send dialog instead of pasting text.
+        private async void TbMessage_PreviewKeyDown(object sender, KeyEventArgs e)
         {
+            if (e.Key == Key.V && Keyboard.Modifiers == ModifierKeys.Control && viewModel != null)
+            {
+                try
+                {
+                    if (Clipboard.ContainsFileDropList())
+                    {
+                        e.Handled = true;
+                        var files = Clipboard.GetFileDropList().Cast<string>().ToList();
+                        await viewModel.SendFilesAsync(files);
+                    }
+                    else if (Clipboard.ContainsImage() && Clipboard.GetImage() is { } image)
+                    {
+                        e.Handled = true;
+                        await viewModel.SendClipboardImageAsync(image);
+                    }
+                }
+                catch (System.Runtime.InteropServices.ExternalException ex)
+                {
+                    // The clipboard is held by another app: fall back to a normal paste.
+                    System.Diagnostics.Debug.WriteLine($"[MainPage] Clipboard: {ex.Message}");
+                }
+                return;
+            }
+
             if (e.Key != Key.Enter || Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))
                 return;
 
@@ -135,6 +160,72 @@ namespace WpfGram.Pages
 
         // Only a chat the user picked opens; the list losing its selection (tab switch, chat scrolled out
         // of the window) leaves the open chat alone. SelectedItem is bound one-way.
+        #region Voice recording (hold the mic button)
+
+        // How far left (px) the pointer must slide to cancel the recording.
+        private const double CancelDistance = 80;
+        private Point _micPressPoint;
+
+        private void Mic_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (viewModel == null)
+                return;
+            e.Handled = true;
+            _micPressPoint = e.GetPosition(this);
+            btnMic.CaptureMouse(); // keep receiving moves and the release outside the button
+            viewModel.StartRecording();
+            if (!viewModel.IsRecording)
+                btnMic.ReleaseMouseCapture();
+        }
+
+        private void Mic_PreviewMouseMove(object sender, MouseEventArgs e)
+        {
+            if (viewModel is { IsRecording: true } vm)
+                vm.IsRecordingCancelArmed = e.GetPosition(this).X - _micPressPoint.X < -CancelDistance;
+        }
+
+        private async void Mic_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            e.Handled = true;
+            btnMic.ReleaseMouseCapture(); // raises LostMouseCapture, which ignores a finished recording
+            await FinishOrCancelRecordingAsync();
+        }
+
+        // E.g. the window lost focus while the button was held.
+        private async void Mic_LostMouseCapture(object sender, MouseEventArgs e) => await FinishOrCancelRecordingAsync();
+
+        private async System.Threading.Tasks.Task FinishOrCancelRecordingAsync()
+        {
+            if (viewModel is not { IsRecording: true } vm)
+                return;
+            if (vm.IsRecordingCancelArmed)
+                vm.CancelRecording();
+            else
+                await vm.FinishRecordingAsync();
+        }
+
+        #endregion
+
+        #region Drag & drop
+
+        private void Conversation_DragOver(object sender, DragEventArgs e)
+        {
+            e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) && viewModel?.SelectedChat != null
+                ? DragDropEffects.Copy
+                : DragDropEffects.None;
+            e.Handled = true;
+        }
+
+        private async void Conversation_Drop(object sender, DragEventArgs e)
+        {
+            if (viewModel == null || e.Data.GetData(DataFormats.FileDrop) is not string[] files)
+                return;
+            e.Handled = true;
+            await viewModel.SendFilesAsync(files);
+        }
+
+        #endregion
+
         private void ListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (e.AddedItems.Count > 0 && e.AddedItems[0] is ChatViewModel chat)
