@@ -35,6 +35,7 @@ namespace WpfGram
     public partial class MainWindow : FluentWindow, INavigationWindow
     {
         private readonly TelegramOptions? _telegramOptions;
+        private readonly DatabaseKey? _databaseKey;
 
         public MainWindow()
         {
@@ -45,9 +46,11 @@ namespace WpfGram
             IPageService pageService,
              IServiceProvider serviceProvider,
             IContentDialogService dialogService,
-            TelegramOptions telegramOptions) : this()
+            TelegramOptions telegramOptions,
+            DatabaseKey databaseKey) : this()
         {
             _telegramOptions = telegramOptions;
+            _databaseKey = databaseKey;
             dialogService.SetContentPresenter(RootContentDialog);
             navigationService.SetNavigationControl(RootNavigation);
 
@@ -67,6 +70,7 @@ namespace WpfGram
                         SetTdlibParameters request = new SetTdlibParameters();
                         request.DatabaseDirectory = AppPaths.DatabaseDirectory;
                         request.FilesDirectory = AppPaths.FilesDirectory;
+                        request.DatabaseEncryptionKey = _databaseKey?.Value;
                         request.UseMessageDatabase = true;
                         request.UseChatInfoDatabase = true;
                         request.UseFileDatabase = true;

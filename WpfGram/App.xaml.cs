@@ -1,4 +1,7 @@
 ﻿using System;
+using System.Diagnostics;
+using System.IO;
+using System.Security.Cryptography;
 using System.Threading;
 using System.Windows;
 
@@ -58,13 +61,74 @@ namespace WpfGram
                 return;
             }
 
+            if (!PrepareDatabase())
+            {
+                Shutdown(1);
+                return;
+            }
+
             var mainWindow = serviceProvider.GetService<MainWindow>();
             mainWindow.Show();
+        }
+
+        /// <summary>
+        /// Loads (or creates) the database encryption key. A database that exists without a usable key
+        /// was written unencrypted or with a lost key and cannot be opened, so it is reset and the user
+        /// is told to log in again. Returns false when startup cannot continue.
+        /// </summary>
+        private static bool PrepareDatabase()
+        {
+            DatabaseKey key;
+            try
+            {
+                key = serviceProvider.GetRequiredService<DatabaseKey>();
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is CryptographicException)
+            {
+                Debug.WriteLine($"[App.PrepareDatabase] {ex}");
+                MessageBox.Show(
+                    $"Ma'lumotlar bazasi kalitini yaratib bo'lmadi:\n{ex.Message}",
+                    "WpfGram", MessageBoxButton.OK, MessageBoxImage.Error);
+                return false;
+            }
+
+            if (!key.IsNew)
+                return true;
+
+            bool hasDatabase = AppPaths.HasDatabase();
+            bool hasLegacyDatabase = AppPaths.HasLegacyDatabase();
+            if (!hasDatabase && !hasLegacyDatabase)
+                return true; // first run
+
+            if (hasDatabase)
+            {
+                try
+                {
+                    AppPaths.ResetDatabase();
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                {
+                    Debug.WriteLine($"[App.PrepareDatabase] {ex}");
+                    MessageBox.Show(
+                        $"Eski ma'lumotlar bazasini o'chirib bo'lmadi (WpfGram boshqa oynada ochiq emasmi?):\n{ex.Message}",
+                        "WpfGram", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return false;
+                }
+            }
+
+            string message = "Ma'lumotlar bazasi endi shifrlanadi. Eski ma'lumotlar bazasini yangi kalit bilan ochib bo'lmaydi, " +
+                             "shuning uchun Telegram akkauntingizga qayta kirishingiz kerak.";
+            if (hasLegacyDatabase)
+                message += $"\n\nEski shifrlanmagan ma'lumotlar shu papkada qoldi, uni o'chirib tashlashingiz mumkin:\n{AppPaths.LegacyDatabaseDirectory}";
+
+            MessageBox.Show(message, "WpfGram", MessageBoxButton.OK, MessageBoxImage.Information);
+            return true;
         }
 
         private void ConfigureServices(ServiceCollection services)
         {
             services.AddSingleton(TelegramOptions.Load(AppContext.BaseDirectory));
+            services.AddSingleton(_ => DatabaseKey.LoadOrCreate(AppPaths.DatabaseKeyFile));
 
             services.AddSingleton<INavigationService, NavigationService>();
             services.AddSingleton<IPageService, PageService>();
