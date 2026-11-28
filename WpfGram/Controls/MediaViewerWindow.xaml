@@ -58,7 +58,7 @@
         <Button x:Name="btnNext" Click="btnNext_Click" Grid.Column="3" Grid.Row="1" >
             <ui:SymbolIcon Symbol="ChevronRight28"  FontSize="36" Height="36" Width="36"/>
         </Button>
-        <Image Grid.Column="1" Grid.RowSpan="2" Grid.ColumnSpan="2" VerticalAlignment="Center" Source="{Binding ElementName=imageList,Path=SelectedItem.Local.Path}" />
+        <Image Grid.Column="1" Grid.RowSpan="2" Grid.ColumnSpan="2" VerticalAlignment="Center" Source="{Binding ElementName=imageList,Path=SelectedItem.Local.Path, TargetNullValue={x:Null}}" />
         <!--<Border Grid.Column="1" Grid.RowSpan="2" Grid.ColumnSpan="2" VerticalAlignment="Center">
             <ContentPresenter Content="{Binding ElementName=imageList,Path=SelectedItem,Mode=OneWay}" />
         </Border>-->
@@ -87,7 +87,7 @@
                         <Setter.Value>
                             <ControlTemplate TargetType="{x:Type ListBoxItem}">
                                 <Border Margin="3" Height="{TemplateBinding Height}" Width="{TemplateBinding Width}" >
-                                    <Image Source="{Binding Local.Path}"/>
+                                    <Image Source="{Binding Local.Path, TargetNullValue={x:Null}}"/>
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsSelected" Value="True">
