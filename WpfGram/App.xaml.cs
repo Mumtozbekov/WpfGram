@@ -2,7 +2,6 @@
 using System.Threading;
 using System.Windows;
 
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 using Wpf.Ui;
@@ -61,28 +60,9 @@ namespace WpfGram
             mainWindow.Show();
         }
 
-        private static TelegramOptions LoadTelegramOptions()
-        {
-            IConfiguration configuration = new ConfigurationBuilder()
-                .SetBasePath(AppContext.BaseDirectory)
-                .AddJsonFile("appsettings.json", optional: true)
-                .AddJsonFile("appsettings.local.json", optional: true)
-                .AddEnvironmentVariables("WPFGRAM_")
-                .Build();
-
-            IConfigurationSection section = configuration.GetSection(TelegramOptions.SectionName);
-            int.TryParse(section["ApiId"], out int apiId);
-
-            return new TelegramOptions
-            {
-                ApiId = apiId,
-                ApiHash = section["ApiHash"] ?? ""
-            };
-        }
-
         private void ConfigureServices(ServiceCollection services)
         {
-            services.AddSingleton(LoadTelegramOptions());
+            services.AddSingleton(TelegramOptions.Load(AppContext.BaseDirectory));
 
             services.AddSingleton<INavigationService, NavigationService>();
             services.AddSingleton<IPageService, PageService>();
