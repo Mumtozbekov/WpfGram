@@ -38,6 +38,9 @@ namespace WpfGram.ViewModels
         private bool isRead;
         [ObservableProperty]
         private MessageSendState _sendState;
+        /// <summary>Briefly true after jumping to this message from a search result.</summary>
+        [ObservableProperty]
+        private bool _isHighlighted;
         /// <summary>Why sending failed (TDLib error message), for the tooltip of the red "!".</summary>
         [ObservableProperty]
         private string? _sendError;

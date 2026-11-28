@@ -17,6 +17,45 @@
       Title="MainPage">
     <Page.Resources>
         <utils:MessageTemplateSelector x:Key="MessageTemplateSelector" />
+
+        <Style x:Key="SearchSectionHeader" TargetType="TextBlock">
+            <Setter Property="Margin" Value="8,10,0,4"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{ui:ThemeResource TextFillColorSecondaryBrush}"/>
+        </Style>
+
+        <!-- 36 px round avatar of a ChatViewModel: first letter, photo on top when downloaded. -->
+        <DataTemplate x:Key="SearchAvatarTemplate">
+            <Grid Width="36" Height="36">
+                <Border CornerRadius="18" Background="{ui:ThemeResource SystemAccentColorSecondaryBrush}"/>
+                <TextBlock Text="{Binding Chat.Title, Converter={converters:GetFirstCharacterConverter}}" Foreground="White"
+                           FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <Image Source="{Binding Photo, TargetNullValue={x:Null}}" RenderOptions.BitmapScalingMode="Fant">
+                    <Image.Clip>
+                        <RectangleGeometry RadiusX="18" RadiusY="18" Rect="0,0,36,36"/>
+                    </Image.Clip>
+                </Image>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="SearchChatTemplate">
+            <ui:Button Appearance="Transparent" BorderThickness="0" Padding="8,6"
+                       HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                       Command="{Binding DataContext.OpenSearchChatCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                       CommandParameter="{Binding}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource SearchAvatarTemplate}" Margin="0,0,10,0"/>
+                    <emoji:EmojiTextBlock Grid.Column="1" Text="{Binding Chat.Title}" FontSize="14" VerticalAlignment="Center"
+                                          TextTrimming="CharacterEllipsis"
+                                          Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"/>
+                </Grid>
+            </ui:Button>
+        </DataTemplate>
     </Page.Resources>
     <Grid Margin="2">
         <Grid.RowDefinitions>
@@ -68,9 +107,10 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="auto"/>
                     <RowDefinition Height="auto"/>
+                    <RowDefinition Height="auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                <GridSplitter Grid.RowSpan="3" Grid.Column="1" Panel.ZIndex="5" Background="Transparent" Width="4" HorizontalAlignment="Left"/>
+                <GridSplitter Grid.RowSpan="4" Grid.Column="1" Panel.ZIndex="5" Background="Transparent" Width="4" HorizontalAlignment="Left"/>
                 <Grid Height="35">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="auto"/>
@@ -81,15 +121,6 @@
                         <ui:SymbolIcon Symbol="List24"/>
                     </ToggleButton>
                     <ui:TextBlock Grid.Column="2" Margin="12,0" Text="WpfGram" VerticalAlignment="Center" Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"/>
-                    <!-- Chat list switch. Folders come in a later step. -->
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0">
-                        <RadioButton Content="Barchasi" GroupName="ChatList" IsChecked="True"
-                                     Command="{Binding SelectChatListCommand}" CommandParameter="main"
-                                     Style="{StaticResource {x:Type ToggleButton}}" Padding="10,2" Margin="0,0,4,0"/>
-                        <RadioButton Content="Arxiv" GroupName="ChatList"
-                                     Command="{Binding SelectChatListCommand}" CommandParameter="archive"
-                                     Style="{StaticResource {x:Type ToggleButton}}" Padding="10,2"/>
-                    </StackPanel>
                 </Grid>
                 <Grid Grid.Row="1" >
                     <Grid.ColumnDefinitions>
@@ -97,20 +128,124 @@
                         <ColumnDefinition Width="auto"/>
                         <ColumnDefinition Width="auto"/>
                     </Grid.ColumnDefinitions>
-                    <ui:TextBox PlaceholderText="Search" Height="32" Margin="6,0"/>
-                    <ui:Button Height="30" BorderThickness="0" Appearance="Transparent" Margin="6,0" Grid.Column="0" FontSize="19" Icon="{ui:SymbolIcon Compose20}" HorizontalAlignment="Right"/>
+                    <!-- Search: 250 ms after typing stops; Esc leaves it, Ctrl+K / Ctrl+F focus it. -->
+                    <ui:TextBox x:Name="SearchBox" PlaceholderText="Qidirish (Ctrl+K)" Height="32" Margin="6,0,0,0"
+                                Icon="{ui:SymbolIcon Search20}"
+                                Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
+                    <ui:Button Height="30" BorderThickness="0" Appearance="Transparent" Margin="2,0" Grid.Column="1" FontSize="19" Icon="{ui:SymbolIcon Compose20}"/>
                     <ui:Button Height="32" BorderThickness="0" Appearance="Transparent" Grid.Column="2" Icon="{ui:SymbolIcon LockClosed20}" FontSize="19"/>
                 </Grid>
+                <!-- Folder tabs: Barchasi, the user's chat folders (in Telegram's order), Arxiv. -->
+                <ListView x:Name="FolderTabs" Grid.Row="2" Margin="6,6,0,0"
+                          ItemsSource="{Binding Folders}"
+                          SelectedItem="{Binding SelectedFolder}"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                          ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                          ScrollViewer.CanContentScroll="False"
+                          Visibility="{Binding IsSearchActive, Converter={converters:InverseBoolToVisibilityConverter}}">
+                    <ListView.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ListView.ItemsPanel>
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                            <Setter Property="Padding" Value="10,5"/>
+                            <Setter Property="Margin" Value="0,0,2,0"/>
+                            <Setter Property="Cursor" Value="Hand"/>
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" ToolTip="{Binding Name}">
+                                <ui:SymbolIcon Symbol="{Binding Icon}" FontSize="15" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                <emoji:EmojiTextBlock Text="{Binding Name}" FontSize="13" VerticalAlignment="Center"
+                                                      MaxWidth="120" TextTrimming="CharacterEllipsis"
+                                                      Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"/>
+                                <Border Margin="5,0,0,0" Padding="5,0" MinWidth="18" Height="18" CornerRadius="9" VerticalAlignment="Center"
+                                        Visibility="{Binding UnreadCount, Converter={converters:NonZeroToVisibilityConverter}}">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="{ui:ThemeResource SystemAccentColorPrimaryBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsUnreadMuted}" Value="True">
+                                                    <Setter Property="Background" Value="#8A8A8A"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding UnreadCount}" FontSize="11" Foreground="White"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+
+                <!-- Search results: Chatlar / Global / Xabarlar (more messages load at the end). -->
+                <ScrollViewer x:Name="SearchResultsScroll" Grid.Row="3" Margin="6,4,0,0"
+                              HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                              ScrollChanged="SearchResults_ScrollChanged"
+                              Visibility="{Binding IsSearchActive, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <StackPanel>
+                        <ui:ProgressRing IsIndeterminate="True" Width="24" Height="24" Margin="0,8"
+                                         Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibilityConverter}}"/>
+
+                        <TextBlock Text="Chatlar" Style="{StaticResource SearchSectionHeader}"
+                                   Visibility="{Binding SearchChatResults.Count, Converter={converters:NonZeroToVisibilityConverter}}"/>
+                        <ItemsControl ItemsSource="{Binding SearchChatResults}" ItemTemplate="{StaticResource SearchChatTemplate}"/>
+
+                        <TextBlock Text="Global" Style="{StaticResource SearchSectionHeader}"
+                                   Visibility="{Binding SearchGlobalResults.Count, Converter={converters:NonZeroToVisibilityConverter}}"/>
+                        <ItemsControl ItemsSource="{Binding SearchGlobalResults}" ItemTemplate="{StaticResource SearchChatTemplate}"/>
+
+                        <TextBlock Text="Xabarlar" Style="{StaticResource SearchSectionHeader}"
+                                   Visibility="{Binding SearchMessageResults.Count, Converter={converters:NonZeroToVisibilityConverter}}"/>
+                        <ItemsControl ItemsSource="{Binding SearchMessageResults}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <ui:Button Appearance="Transparent" BorderThickness="0" Padding="8,6"
+                                               HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                               Command="{Binding DataContext.OpenSearchMessageCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                               CommandParameter="{Binding}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <ContentControl Grid.RowSpan="2" Content="{Binding Chat}" ContentTemplate="{StaticResource SearchAvatarTemplate}" Margin="0,0,10,0"/>
+                                            <emoji:EmojiTextBlock Grid.Column="1" Text="{Binding Chat.Chat.Title}" FontSize="13"
+                                                                  TextTrimming="CharacterEllipsis"
+                                                                  Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding Date, StringFormat='{}{0:dd.MM.yy}'}" FontSize="11"
+                                                       Margin="6,0,0,0" Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"/>
+                                            <controls:MessagePreviewer Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                                                                       DataContext="{Binding Message.Content}" MaxHeight="20"
+                                                                       Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"/>
+                                        </Grid>
+                                    </ui:Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+
                 <ui:DynamicScrollViewer
-                     Grid.Row="2"
+                     Grid.Row="3"
                     Margin="6,4,0,0"
                     HorizontalScrollBarVisibility="Disabled"
+                    Visibility="{Binding IsSearchActive, Converter={converters:InverseBoolToVisibilityConverter}}"
                     ScrollChanged="{utils:MethodBinding ChatsScrollChanged, {utils:EventSender}}">
 
                     <ListView
                    
                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                    SelectedItem="{Binding SelectedChat}"
+                    SelectedItem="{Binding SelectedChat, Mode=OneWay}"
                     ScrollViewer.CanContentScroll="True"
                     utils:ScrollExt.SmoothScrolling="True"
                     VirtualizingPanel.IsVirtualizing="False"
@@ -243,10 +378,62 @@
 
                 <Grid Grid.Column="1" Grid.Row="1" Grid.RowSpan="3">
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="auto"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="auto"/>
                     </Grid.RowDefinitions>
+
+                    <!-- Chat header: title and 🔍; while searching, the in-chat search bar instead. -->
+                    <Border Background="{ui:ThemeResource ControlFillColorDefaultBrush}" Padding="12,4,6,4"
+                            Visibility="{Binding SelectedChat, Converter={converters:NullableToVisibilityConverter}}">
+                        <Grid MinHeight="34">
+                            <Grid Visibility="{Binding IsChatSearchOpen, Converter={converters:InverseBoolToVisibilityConverter}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <emoji:EmojiTextBlock Text="{Binding SelectedChat.Chat.Title}" FontSize="15" FontWeight="SemiBold"
+                                                      VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                      Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"/>
+                                <ui:Button Grid.Column="1" Appearance="Transparent" Width="32" Height="32" Padding="0"
+                                           ToolTip="Chatda qidirish" Command="{Binding OpenChatSearchCommand}">
+                                    <ui:SymbolIcon Symbol="Search20" FontSize="16"/>
+                                </ui:Button>
+                            </Grid>
+                            <Grid Visibility="{Binding IsChatSearchOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <ui:TextBox x:Name="ChatSearchBox" PlaceholderText="Chatda qidirish" Height="32"
+                                            Icon="{ui:SymbolIcon Search20}"
+                                            Text="{Binding ChatSearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                                            PreviewKeyDown="ChatSearchBox_PreviewKeyDown"/>
+                                <TextBlock Grid.Column="1" Text="{Binding ChatSearchStatus}" Margin="8,0" VerticalAlignment="Center"
+                                           Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"/>
+                                <ui:Button Grid.Column="2" Appearance="Transparent" Width="32" Height="32" Padding="0"
+                                           ToolTip="Eskiroq (Enter)" Command="{Binding ChatSearchOlderCommand}"
+                                           IsEnabled="{Binding CanChatSearchOlder}">
+                                    <ui:SymbolIcon Symbol="ChevronUp20" FontSize="16"/>
+                                </ui:Button>
+                                <ui:Button Grid.Column="3" Appearance="Transparent" Width="32" Height="32" Padding="0"
+                                           ToolTip="Yangiroq (Shift+Enter)" Command="{Binding ChatSearchNewerCommand}"
+                                           IsEnabled="{Binding CanChatSearchNewer}">
+                                    <ui:SymbolIcon Symbol="ChevronDown20" FontSize="16"/>
+                                </ui:Button>
+                                <ui:Button Grid.Column="4" Appearance="Transparent" Width="32" Height="32" Padding="0"
+                                           ToolTip="Yopish (Esc)" Command="{Binding CloseChatSearchCommand}">
+                                    <ui:SymbolIcon Symbol="Dismiss16" FontSize="14"/>
+                                </ui:Button>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
                     <controls:KeepItemsInViewListBox
+                            Grid.Row="1"
                             x:Name="messagesList"
                             ItemsSource="{Binding SelectedChat.Messages}"
                             BorderBrush="Transparent"
@@ -307,7 +494,7 @@
 
                     </controls:KeepItemsInViewListBox>
 
-                    <Border Grid.Row="1" Background="{ui:ThemeResource ControlFillColorDefaultBrush}" Padding="0,4">
+                    <Border Grid.Row="2" Background="{ui:ThemeResource ControlFillColorDefaultBrush}" Padding="0,4">
                       <StackPanel>
                         <!-- Reply / edit panel: what is being replied to or edited; ✕ or Esc cancels. -->
                         <Grid Margin="10,2,4,6"

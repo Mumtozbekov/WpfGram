@@ -44,8 +44,6 @@ namespace WpfGram.ViewModels
         [ObservableProperty]
         [NotifyCanExecuteChangedFor(nameof(SendMessageCommand))]
         private string _messageText = string.Empty;
-        [ObservableProperty]
-        private bool _isArchiveSelected;
 
         private readonly ChatStore _chatStore;
         private readonly ChatListRegistry _chatLists;
@@ -61,9 +59,10 @@ namespace WpfGram.ViewModels
         private object _attachment = new();
         private bool _isLoading;
 
-        public MainViewModel(UpdateRouter router, ChatStore chatStore, UserStore userStore, ChatListRegistry chatLists, ChatViewModelFactory chatFactory, ITelegramClient client, MessageDialogs dialogs)
+        public MainViewModel(UpdateRouter router, ChatStore chatStore, UserStore userStore, ChatListRegistry chatLists, ChatViewModelFactory chatFactory, ITelegramClient client, MessageDialogs dialogs, ChatFolderStore folders)
         {
             _client = client;
+            _folderStore = folders;
             _dialogs = dialogs;
             _chatStore = chatStore;
             _chatLists = chatLists;
@@ -87,11 +86,19 @@ namespace WpfGram.ViewModels
                         OnUi(() => OnMessagesDeleted(u.ChatId, u.MessageIds));
                 }),
             };
-            _chatStore.ChatChanged += (chatId, kind) => OnUi(() => FindChat(chatId)?.OnChatChanged(kind));
+            _chatStore.ChatChanged += (chatId, kind) => OnUi(() =>
+            {
+                FindChat(chatId)?.OnChatChanged(kind);
+                if (kind == ChatChangeKind.Unread)
+                    ScheduleUnreadRecount();
+            });
+            _folderStore.FoldersChanged += () => OnUi(SyncFolders);
+            _folderStore.UnreadChanged += key => OnUi(() => RefreshUnread(key));
             userStore.UserUpdated += user => OnUi(() => OnUserUpdated(user));
 
             _currentList = _chatLists.Main;
             AttachToCurrentList();
+            SyncFolders();
         }
 
         private static void OnUi(Action action) => Application.Current?.Dispatcher.InvokeAsync(action);
@@ -121,18 +128,6 @@ namespace WpfGram.ViewModels
         // Chat ids of the current list in display order (mirror of ChatListService). UI thread only.
         private readonly List<long> _order = new();
         private int _visibleLimit = InitialLoad;
-
-        [RelayCommand]
-        private void SelectChatList(string key)
-        {
-            bool archive = key == "archive";
-            if (archive == IsArchiveSelected && _currentListAttachment != null)
-                return;
-
-            IsArchiveSelected = archive;
-            _currentList = archive ? _chatLists.Archive : _chatLists.Main;
-            AttachToCurrentList(resetWindow: true);
-        }
 
         /// <summary>
         /// Takes the current list's snapshot and subscribes atomically, then keeps <see cref="_order"/>
@@ -335,10 +330,7 @@ namespace WpfGram.ViewModels
             if (vm == null)
                 return;
 
-            SelectedChat = vm;
-            if (vm.Messages.Count == 0)
-                vm.GetMessages(100, true).Forget();
-            vm.GetUser().Forget();
+            SelectedChat = vm; // OnSelectedChatChanged loads its messages
         }
 
         private void OnUserUpdated(User user)
@@ -356,10 +348,15 @@ namespace WpfGram.ViewModels
             {
                 if (parameter is ScrollViewer scv)
                 {
+                    // The list is drawn upside down: offset 0 is the newest end, the maximum the oldest.
                     if (scv.ScrollableHeight < 0 || scv.ScrollableHeight <= scv.VerticalOffset + 20)
                     {
                         if (SelectedChat != null)
                             await SelectedChat.GetMessages(5);
+                    }
+                    else if (scv.VerticalOffset <= 20 && SelectedChat is { HasGapToNewest: true } chat)
+                    {
+                        await chat.LoadNewerAsync();
                     }
                 }
             }
@@ -387,24 +384,17 @@ namespace WpfGram.ViewModels
                 Debug.WriteLine($"[MainViewModel.ChatsScrollChanged] {ex}");
             }
         }
-        internal void ChatSelectionChanged(SelectionChangedEventArgs e)
+        /// <summary>
+        /// The user picked a chat in the list. The list's SelectedItem binding is one-way, so a chat
+        /// opened from elsewhere (search, mention) that is not in the visible list stays open, and a
+        /// chat scrolled out of the window or a tab switch does not close the conversation.
+        /// </summary>
+        internal void SelectChatFromList(ChatViewModel chat)
         {
-            if (e.RemovedItems.Count == 0 || (e.RemovedItems[0] is ChatViewModel cv && !cv.Equals(_selectedChat)))
-            {
-
-                if (_selectedChat != null && _selectedChat.Messages.Count == 0)
-                {
-                    _selectedChat.GetMessages(100, true).Forget();
-                }
-                //_selectedChat.LoadChatInfo();
-
-                //ChatInfoFrame?.Navigate(new ChatInfoPage(_selectedChat));
-
-
-
-            }
-            _selectedChat?.GetUser().Forget();
+            if (!ReferenceEquals(chat, SelectedChat))
+                SelectedChat = chat;
         }
+
         #region Composer
 
         /// <summary>Reply or Edit, with the message it is about; shown as a panel above the input.</summary>
@@ -561,8 +551,15 @@ namespace WpfGram.ViewModels
 
             ResetComposer();
             MessageText = string.Empty;
+            CloseChatSearch();
             if (newValue != null)
+            {
                 RestoreDraft(newValue).Forget();
+                // A jump to a found message loads its own history instead.
+                if (newValue.Messages.Count == 0 && !_jumpPending)
+                    newValue.GetMessages(100, true).Forget();
+                newValue.GetUser().Forget();
+            }
         }
 
         /// <summary>SetChatDraftMessage with the input text (and reply target); clears a draft the user emptied.</summary>

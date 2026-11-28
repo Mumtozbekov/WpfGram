@@ -31,11 +31,18 @@ What works today:
 **Chat list**
 - Chats in Telegram's own order, pinned chats with a pin icon
 - Drafts shown as a red "Qoralama:" line
-- **All / Archive** switch
+- Chat folder tabs (Barchasi, your Telegram folders in their order, Arxiv) with unread chat counts
 - Unread badge (grey for muted chats)
 - Avatars, last message preview and time
 - Animated typing / action indicator
 - Loads 30 chats at start and more as you scroll
+
+**Search**
+- Search box above the chat list (Ctrl+K / Ctrl+F, Esc to leave): your chats, public chats and
+  messages, with more messages loaded as you scroll
+- Clicking a found message opens the chat at that message and highlights it
+- Search inside the open chat (🔍 in the chat header), ↑/↓ or Enter/Shift+Enter between matches
+- Clicking a hashtag searches for it in the chat
 
 **Messages**
 - History with loading on scroll
@@ -117,10 +124,9 @@ If no credentials are found, the app shows an error and exits.
 
 ## Roadmap
 
-- Hashtag search and custom emoji
+- Custom emoji
 - Forwarding several messages at once, server-side chat search in the forward dialog
-- Chat folders
-- Search (chats and messages)
+- Creating and editing chat folders
 - Voice messages
 - Notifications
 

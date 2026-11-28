@@ -38,6 +38,7 @@ namespace WpfGram
             serviceProvider.GetRequiredService<UserStore>();
             serviceProvider.GetRequiredService<ChatStore>();
             serviceProvider.GetRequiredService<FileStore>();
+            serviceProvider.GetRequiredService<ChatFolderStore>();
             router.Subscribe<TdApi.BaseObject>(TgClientHelper.OnUpdateReceived);
 
             AppPaths.EnsureCreated();
@@ -144,6 +145,7 @@ namespace WpfGram
             services.AddSingleton<UserStore>();
             services.AddSingleton<ChatStore>();
             services.AddSingleton<FileStore>();
+            services.AddSingleton<ChatFolderStore>();
             services.AddSingleton<ChatListRegistry>();
             services.AddSingleton<MessageViewModelFactory>();
             services.AddSingleton<ChatViewModelFactory>();

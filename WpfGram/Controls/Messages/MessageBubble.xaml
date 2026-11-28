@@ -28,6 +28,9 @@
                                 <ColumnDefinition Width="auto"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
+                            <!-- Highlight after jumping here from a search result (IsHighlighted, 1.5 s). -->
+                            <Border x:Name="Highlight" Grid.ColumnSpan="2" Margin="-8,-4,-9,-4" Opacity="0" IsHitTestVisible="False"
+                                    Background="{ui:ThemeResource SystemAccentColorPrimaryBrush}"/>
                             <Grid 
                 x:Name="PhotoGrid"
                 Visibility="{Binding RelativeSource={RelativeSource Mode=TemplatedParent},Path=ShowPhoto, Converter={StaticResource BoolToVisibilityConverter}}"
@@ -148,6 +151,9 @@
                             <Trigger Property="ShowBackground" Value="false">
                                 <Setter Property="Background" Value="Transparent" TargetName="BgBorder"/>
                             </Trigger>
+                            <DataTrigger Binding="{Binding IsHighlighted}" Value="true">
+                                <Setter Property="Opacity" Value="0.25" TargetName="Highlight"/>
+                            </DataTrigger>
                             <Trigger Property="ShowFooter" Value="false">
                                 <Setter Property="Visibility" Value="Collapsed" TargetName="Footer"/>
                             </Trigger>

@@ -88,6 +88,16 @@ namespace WpfGram.Services.Telegram
             return item;
         }
 
+        /// <summary>
+        /// Drops all shown messages (e.g. before showing the history around a found message). Retired
+        /// ids stay retired.
+        /// </summary>
+        public void Clear()
+        {
+            Items.Clear();
+            _byId.Clear();
+        }
+
         /// <summary>Removes the given messages (and retires their ids). Returns how many were shown.</summary>
         public int Remove(IEnumerable<long> ids)
         {

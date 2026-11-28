@@ -32,6 +32,18 @@ namespace WpfGram.Services.Telegram
                 ChatListKey.From(list),
                 _ => new Lazy<ChatListService>(() => new ChatListService(list, _client, _router, _chats))).Value;
 
+        /// <summary>The service for <paramref name="key"/> if it was already created (does not create one).</summary>
+        public bool TryGet(string key, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out ChatListService? service)
+        {
+            if (_lists.TryGetValue(key, out var lazy) && lazy.IsValueCreated)
+            {
+                service = lazy.Value;
+                return true;
+            }
+            service = null;
+            return false;
+        }
+
         public void Dispose()
         {
             foreach (var list in _lists.Values)

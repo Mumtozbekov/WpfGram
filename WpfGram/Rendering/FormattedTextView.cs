@@ -25,31 +25,36 @@ public static class FormattedTextView
 
     public static void SetText(DependencyObject element, TdApi.FormattedText? value) => element.SetValue(TextProperty, value);
 
-    private static ICommand? _mentionCommand;
+    private static MainViewModel? _main;
 
     private static void OnTextChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not EmojiTextBlock textBlock)
             return;
 
-        var options = new FormattedTextRenderOptions { MentionCommand = GetMentionCommand() };
+        var main = GetMain();
+        var options = new FormattedTextRenderOptions
+        {
+            MentionCommand = main?.OpenMentionCommand,
+            HashtagCommand = main?.SearchHashtagCommand,
+        };
         // A fresh set of inlines every time: inlines cannot be shared between TextBlocks.
         textBlock.InlinesSource = FormattedTextRenderer.Render(e.NewValue as TdApi.FormattedText, options);
     }
 
-    private static ICommand? GetMentionCommand()
+    private static MainViewModel? GetMain()
     {
-        if (_mentionCommand != null)
-            return _mentionCommand;
+        if (_main != null)
+            return _main;
         try
         {
-            _mentionCommand = App.GetRequiredService<MainViewModel>().OpenMentionCommand;
+            _main = App.GetRequiredService<MainViewModel>();
         }
         catch (Exception ex) when (ex is InvalidOperationException || ex is NullReferenceException)
         {
-            // Designer, or before DI is ready: mentions are shown but not clickable.
-            Debug.WriteLine($"[FormattedTextView] Mention command unavailable: {ex.Message}");
+            // Designer, or before DI is ready: mentions and hashtags are shown but not clickable.
+            Debug.WriteLine($"[FormattedTextView] MainViewModel unavailable: {ex.Message}");
         }
-        return _mentionCommand;
+        return _main;
     }
 }

@@ -27,6 +27,8 @@
     <Compile Include="..\WpfGram\Rendering\LinkPolicy.cs" Link="Shared\LinkPolicy.cs" />
     <Compile Include="..\WpfGram\Services\Telegram\MessageList.cs" Link="Shared\MessageList.cs" />
     <Compile Include="..\WpfGram\ViewModels\MessageActionRules.cs" Link="Shared\MessageActionRules.cs" />
+    <Compile Include="..\WpfGram\Services\Telegram\ChatFolderTabs.cs" Link="Shared\ChatFolderTabs.cs" />
+    <Compile Include="..\WpfGram\Services\Telegram\ChatSearchNavigator.cs" Link="Shared\ChatSearchNavigator.cs" />
   </ItemGroup>
 
 </Project>

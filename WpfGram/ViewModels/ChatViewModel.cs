@@ -150,6 +150,7 @@ namespace WpfGram.ViewModels
                 return;
 
             long fromMessageId = Messages.Count > 0 ? Messages.Last().Message.Id : 0;
+            int version = _historyVersion;
 
             Messages history;
             try
@@ -161,6 +162,10 @@ namespace WpfGram.ViewModels
                 Debug.WriteLine($"[ChatViewModel.GetMessages] chat {Chat.Id}: {ex}");
                 return;
             }
+
+            // The list was replaced meanwhile (jump to a found message): this page belongs to the old one.
+            if (version != _historyVersion)
+                return;
 
             // The await resumed on the UI thread, so the collection can be touched directly.
             foreach (var message in history.MessagesValue)
@@ -179,8 +184,119 @@ namespace WpfGram.ViewModels
             if (_messageFactory == null || !_messages.CanAdd(message.Id))
                 return;
 
+            if (HasGapToNewest)
+            {
+                // Showing older history (after a jump): a new message does not belong right above it.
+                // Our own message must be visible though, so go back to the latest messages.
+                if (!message.IsOutgoing)
+                    return;
+                ShowLatest();
+            }
+
             _messages.AddNewest(_messageFactory.Create(message, Chat));
             LastMessage = message;
+        }
+
+        // Bumped whenever the shown history is replaced; a history request that started before is ignored.
+        private int _historyVersion;
+        private bool _isLoadingNewer;
+
+        /// <summary>
+        /// True while the list shows history around a found message, not up to the latest message;
+        /// scrolling to the newest end then loads newer messages (<see cref="LoadNewerAsync"/>).
+        /// </summary>
+        [ObservableProperty]
+        private bool _hasGapToNewest;
+
+        /// <summary>Drops the shown history so the latest messages are loaded again. UI thread only.</summary>
+        private void ShowLatest()
+        {
+            _historyVersion++;
+            _messages.Clear();
+            HasGapToNewest = false;
+            GetMessages(50).Forget();
+        }
+
+        /// <summary>
+        /// Shows <paramref name="messageId"/>: if it is not loaded, replaces the list with the history
+        /// around it (GetChatHistory from it with offset -15: 15 newer messages, the message, older
+        /// ones). Returns its view model, or null if it could not be loaded. UI thread only.
+        /// </summary>
+        public async Task<MessageViewModel?> JumpToMessageAsync(long messageId)
+        {
+            if (_messages.TryGet(messageId, out var loaded))
+                return loaded;
+            if (_client == null || _messageFactory == null)
+                return null;
+
+            int version = ++_historyVersion;
+            Messages history;
+            try
+            {
+                history = await _client.SendAsync<Messages>(new GetChatHistory(Chat.Id, messageId, -15, 30, false));
+            }
+            catch (Exception ex) when (ex is TdException || ex is TimeoutException)
+            {
+                Debug.WriteLine($"[ChatViewModel.JumpToMessage] {Chat.Id}/{messageId}: {ex.Message}");
+                return null;
+            }
+            if (version != _historyVersion)
+                return null; // another jump (or ShowLatest) won
+
+            _messages.Clear();
+            foreach (var message in (history.MessagesValue ?? Array.Empty<Message>()).Where(m => m != null).OrderByDescending(m => m.Id))
+            {
+                if (_messages.CanAdd(message.Id))
+                    _messages.AddOldest(_messageFactory.Create(message, Chat));
+            }
+            UpdateGapToNewest();
+            return _messages.TryGet(messageId, out var vm) ? vm : null;
+        }
+
+        /// <summary>Scrolled to the newest end while <see cref="HasGapToNewest"/>: loads the next newer page.</summary>
+        public async Task LoadNewerAsync()
+        {
+            if (!HasGapToNewest || _isLoadingNewer || _client == null || _messageFactory == null || Messages.Count == 0)
+                return;
+
+            _isLoadingNewer = true;
+            int version = _historyVersion;
+            long newest = Messages[0].Message.Id;
+            try
+            {
+                // Negative offset: the messages newer than newest (and newest itself).
+                var history = await _client.SendAsync<Messages>(new GetChatHistory(Chat.Id, newest, -30, 31, false));
+                if (version != _historyVersion)
+                    return;
+
+                var newer = (history.MessagesValue ?? Array.Empty<Message>())
+                    .Where(m => m != null && m.Id > newest)
+                    .OrderBy(m => m.Id)
+                    .ToList();
+                foreach (var message in newer)
+                {
+                    if (_messages.CanAdd(message.Id))
+                        _messages.AddNewest(_messageFactory.Create(message, Chat));
+                }
+                if (newer.Count == 0)
+                    HasGapToNewest = false; // nothing newer: this is the end
+                else
+                    UpdateGapToNewest();
+            }
+            catch (Exception ex) when (ex is TdException || ex is TimeoutException)
+            {
+                Debug.WriteLine($"[ChatViewModel.LoadNewer] {Chat.Id}: {ex.Message}");
+            }
+            finally
+            {
+                _isLoadingNewer = false;
+            }
+        }
+
+        private void UpdateGapToNewest()
+        {
+            long last = Chat.LastMessage?.Id ?? 0;
+            HasGapToNewest = Messages.Count > 0 && last != 0 && Messages[0].Message.Id < last;
         }
 
         public bool TryGetMessage(long messageId, [NotNullWhen(true)] out MessageViewModel? vm) => _messages.TryGet(messageId, out vm);

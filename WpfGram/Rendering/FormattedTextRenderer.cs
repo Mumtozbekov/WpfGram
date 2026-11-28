@@ -23,6 +23,9 @@ public sealed class FormattedTextRenderOptions
 
     /// <summary>Executed with a <see cref="MentionTarget"/> when a mention is clicked. Without it mentions are only coloured.</summary>
     public ICommand? MentionCommand { get; init; }
+
+    /// <summary>Executed with the hashtag text ("#tag" or "$TAG") when one is clicked. Without it hashtags are only coloured.</summary>
+    public ICommand? HashtagCommand { get; init; }
 }
 
 /// <summary>
@@ -192,8 +195,12 @@ public static class FormattedTextRenderer
                     break;
                 case TdApi.TextEntityTypeHashtag:
                 case TdApi.TextEntityTypeCashtag:
+                    if (context.Options.HashtagCommand != null)
+                        link = entity; // clickable: searches the chat
+                    else
+                        run.SetResourceReference(TextElement.ForegroundProperty, AccentBrushKey);
+                    break;
                 case TdApi.TextEntityTypeBotCommand:
-                    // Search comes in a later step; for now only the colour.
                     run.SetResourceReference(TextElement.ForegroundProperty, AccentBrushKey);
                     break;
                 case TdApi.TextEntityTypeUrl:
@@ -236,6 +243,10 @@ public static class FormattedTextRenderer
                     : new MentionTarget(entityText.TrimStart('@'), null);
                 return new Hyperlink(run) { Command = command, CommandParameter = target };
             }
+
+            case TdApi.TextEntityTypeHashtag:
+            case TdApi.TextEntityTypeCashtag:
+                return new Hyperlink(run) { Command = context.Options.HashtagCommand, CommandParameter = entityText };
 
             default:
             {
