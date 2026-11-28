@@ -65,7 +65,8 @@ namespace WpfGram
                 case AuthorizationStateWaitTdlibParameters:
                     {
                         SetTdlibParameters request = new SetTdlibParameters();
-                        request.DatabaseDirectory = "tdlib";
+                        request.DatabaseDirectory = AppPaths.DatabaseDirectory;
+                        request.FilesDirectory = AppPaths.FilesDirectory;
                         request.UseMessageDatabase = true;
                         request.UseChatInfoDatabase = true;
                         request.UseFileDatabase = true;

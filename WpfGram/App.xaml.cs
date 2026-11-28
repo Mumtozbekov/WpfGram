@@ -28,10 +28,12 @@ namespace WpfGram
             ConfigureServices(services);
             serviceProvider = services.BuildServiceProvider();
 
+            AppPaths.EnsureCreated();
+
             Td.Client.Execute(new TdApi.SetLogVerbosityLevel(0));
-            if (Td.Client.Execute(new TdApi.SetLogStream(new TdApi.LogStreamFile("tdlib.log", 1 << 27, false))) is TdApi.Error)
+            if (Td.Client.Execute(new TdApi.SetLogStream(new TdApi.LogStreamFile(AppPaths.TdlibLogFile, 1 << 27, false))) is TdApi.Error)
             {
-                throw new System.IO.IOException("Write access to the current directory is required");
+                throw new System.IO.IOException($"Write access to {AppPaths.LogsDirectory} is required");
             }
             new Thread(() =>
             {
