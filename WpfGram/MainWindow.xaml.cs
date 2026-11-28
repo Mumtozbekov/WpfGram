@@ -78,6 +78,8 @@ namespace WpfGram
                         request.EnableStorageOptimizer = true;
                         TgClientHelper.TgClient.Send(request, new AuthorizationRequestHandler());
                         //NavigationService.Navigate(new RegistrationPage());
+                        // OnApplyTemplate can run more than once; -= first keeps a single subscription.
+                        TgClientHelper.AuthorizationStateUpdated -= TgClientHelper_AuthorizationStateUpdated;
                         TgClientHelper.AuthorizationStateUpdated += TgClientHelper_AuthorizationStateUpdated;
                     }
                     break;

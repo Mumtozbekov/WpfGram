@@ -13,7 +13,8 @@ namespace WpfGram.TgHandlers
             if (@object is TdApi.Error error)
             {
                 /// Print("Receive an error:" + _newLine + @object);
-                MessageBox.Show(error.Message);
+                // OnResult runs on the TDLib thread; UI must be shown from the dispatcher.
+                Application.Current?.Dispatcher.InvokeAsync(() => MessageBox.Show(error.Message));
                 TgClientHelper.OnAuthorizationStateUpdated(null); // repeat last action
             }
             else

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -60,95 +61,111 @@ namespace WpfGram.ViewModels
                 });
             }
         }
-        private async void TgClientHelper_UpdatedRecieved(BaseObject @obj)
+        /// <summary>
+        /// Raised on the TDLib thread. Everything that touches Chats, _chatsSet or a view model
+        /// is marshalled to the UI thread.
+        /// </summary>
+        private void TgClientHelper_UpdatedRecieved(BaseObject @obj)
         {
-            await Task.Run(async () =>
+            var dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher == null)
+                return;
+
+            switch (obj)
             {
-                if (obj is File photo)
+                case File photo:
+                    dispatcher.InvokeAsync(() => OnFileUpdated(photo));
+                    break;
+                case UpdateNewMessage msg:
+                    dispatcher.InvokeAsync(() => OnNewMessage(msg));
+                    break;
+                case UpdateUserStatus updateStatus:
+                    dispatcher.InvokeAsync(() => OnUserStatus(updateStatus));
+                    break;
+                case UpdateChatAction updateAction:
+                    dispatcher.InvokeAsync(() => FindChat(updateAction.ChatId)?.SetChatAction(updateAction.Action));
+                    break;
+                case UpdateChatReadOutbox updateRead:
+                    dispatcher.InvokeAsync(() => FindChat(updateRead.ChatId)?.MarkOutboxRead(updateRead.LastReadOutboxMessageId));
+                    break;
+                case UpdateAnimatedEmojiMessageClicked click:
+                    dispatcher.InvokeAsync(() => FindChat(click.ChatId)?.OnAnimatedEmojiClicked(click.MessageId));
+                    break;
+                case UpdateChatPosition pos:
+                    dispatcher.InvokeAsync(() => OnChatPosition(pos));
+                    break;
+            }
+        }
+
+        // UI thread only.
+        private ChatViewModel? FindChat(long chatId)
+        {
+            if (!_chatsSet.Contains(chatId))
+                return null;
+            return Chats.FirstOrDefault(c => c.Chat.Id == chatId);
+        }
+
+        private void OnFileUpdated(File photo)
+        {
+            var chatVm = Chats.FirstOrDefault(x => x.Chat.Photo?.Small.Id == photo.Id);
+            if (chatVm != null)
+            {
+                chatVm.Chat.Photo.Small.Local.Path = photo.Local.Path;
+            }
+        }
+
+        private async void OnNewMessage(UpdateNewMessage msg)
+        {
+            long chatId = msg.Message.ChatId;
+            try
+            {
+                if (_chatsSet.Contains(chatId))
                 {
-                    Application.Current?.Dispatcher.Invoke(() =>
-                    {
-                        var chatVm = Chats.FirstOrDefault(x => x.Chat.Photo?.Small.Id == photo.Id);
-                        if (chatVm != null)
-                        {
-                            chatVm.Chat.Photo.Small.Local.Path = photo.Local.Path;
-                        }
-                    });
+                    // Null while the chat is still being fetched below for an earlier message.
+                    FindChat(chatId)?.AddNewMessage(msg.Message);
+                    // SortChats();
+                    return;
                 }
 
-                switch (obj)
+                _chatsSet.Add(chatId);
+                var newChat = await TgClientHelper.GetChats([chatId]);
+                if (newChat.Count == 0)
                 {
-                    case UpdateNewMessage msg:
-                        if (_chatsSet.Contains(msg.Message.ChatId))
-                        {
-                            var chatVm = Chats.FirstOrDefault(x => x.Chat.Id == msg.Message.ChatId);
-
-                            await Task.Run(async () =>
-                            {
-
-                                await Application.Current.Dispatcher.InvokeAsync(async () =>
-                                {
-
-                                    if (chatVm != null)
-                                    {
-                                        chatVm.LastMessage = msg.Message;
-                                        chatVm.Messages.Insert(0, new MessageViewModel(msg.Message, chatVm.Chat));
-                                    }
-
-                                });
-                            });
-                        }
-                        else
-                        {
-                            _chatsSet.Add(msg.Message.ChatId);
-                            var newChat = await TgClientHelper.GetChats([msg.Message.ChatId]);
-                            Application.Current?.Dispatcher.Invoke(() =>
-                            {
-                                Chats.Add(new(newChat[0]));
-                            });
-                        }
-                        // SortChats();
-                        break;
-                    case UpdateUserStatus updateStatus:
-
-                        if (_chatsSet.Contains(updateStatus.UserId))
-                        {
-                            Chats.FirstOrDefault(c => c.Chat.Id == updateStatus.UserId).Status = updateStatus.Status;
-                        }
-                        break;
-                    case UpdateChatAction updateAction:
-                        if (_chatsSet.Contains(updateAction.ChatId))
-                        {
-                            var chat = Chats.FirstOrDefault(c => c.Chat.Id == updateAction.ChatId);
-                            chat.Action = updateAction.Action;
-                            chat.IsTyping = true;
-                            await Task.Delay(2000);
-                            chat.Action = null;
-                            chat.IsTyping = false;
-
-
-                        }
-                        break;
-
-                    case UpdateChatPosition pos:
-                        if (_chatsSet.Contains(pos.ChatId))
-                        {
-
-                            var updatedchat = Chats.FirstOrDefault(c => c.Chat.Id == pos.ChatId);
-                            if (updatedchat != null && updatedchat.Chat.Positions.Length > 0)
-                                updatedchat.Chat.Positions[0] = pos.Position;
-                            //  SortChats();
-                        }
-                        else
-                        {
-                            TgClientHelper.TgClient.Send(new GetChat(pos.ChatId), new UpdateHandler());
-
-                        }
-                        break;
-                   
-
+                    Debug.WriteLine($"[MainViewModel.OnNewMessage] Could not load chat {chatId}");
+                    _chatsSet.Remove(chatId);
+                    return;
                 }
-            });
+                Chats.Add(new(newChat[0]));
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[MainViewModel.OnNewMessage] chat {chatId}: {ex}");
+            }
+        }
+
+        private void OnUserStatus(UpdateUserStatus updateStatus)
+        {
+            // A user id matches a chat id only for private chats; for everyone else there is no chat.
+            var chatVm = FindChat(updateStatus.UserId);
+            if (chatVm != null)
+                chatVm.Status = updateStatus.Status;
+        }
+
+        private void OnChatPosition(UpdateChatPosition pos)
+        {
+            if (_chatsSet.Contains(pos.ChatId))
+            {
+
+                var updatedchat = Chats.FirstOrDefault(c => c.Chat.Id == pos.ChatId);
+                if (updatedchat != null && updatedchat.Chat.Positions.Length > 0)
+                    updatedchat.Chat.Positions[0] = pos.Position;
+                //  SortChats();
+            }
+            else
+            {
+                TgClientHelper.TgClient?.Send(new GetChat(pos.ChatId), new UpdateHandler());
+
+            }
         }
 
         public async void SortChats()

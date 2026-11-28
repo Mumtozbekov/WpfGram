@@ -83,11 +83,13 @@ namespace WpfGram.ViewModels
         #region NavigationAwareMethiods
         public void OnNavigatedFrom()
         {
-
+            TgClientHelper.AuthorizationStateUpdated -= OnAuthorizationStateUpdated;
         }
 
         public void OnNavigatedTo()
         {
+            // -= first so repeated navigation never stacks a second handler.
+            TgClientHelper.AuthorizationStateUpdated -= OnAuthorizationStateUpdated;
             TgClientHelper.AuthorizationStateUpdated += OnAuthorizationStateUpdated;
             Countries = Country.All;
         }

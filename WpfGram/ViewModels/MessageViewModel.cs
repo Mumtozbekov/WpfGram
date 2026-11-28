@@ -32,9 +32,10 @@ namespace WpfGram.ViewModels
         [ObservableProperty]
         private bool isRead;
 
+        // Updates for a single message (read state, animated emoji clicks) are routed
+        // MainViewModel -> ChatViewModel -> MessageViewModel, so no static event subscription here.
         public MessageViewModel()
         {
-            TgClientHelper.UpdatedRecieved += TgClientHelper_UpdatedRecieved;
         }
         public MessageViewModel(Message message, Chat chat) : this()
         {
@@ -49,23 +50,6 @@ namespace WpfGram.ViewModels
             IsRead = chat.LastReadOutboxMessageId >= _message.Id;
         }
 
-        private void TgClientHelper_UpdatedRecieved(BaseObject obj)
-        {
-            if (obj is UpdateAnimatedEmojiMessageClicked click)
-            {
-                if (click.MessageId == Message.Id)
-                    AnimationClicked = true;
-            }
-            switch (obj)
-            {
-                case UpdateChatReadOutbox updateRead:
-                    if (updateRead.ChatId == Message.ChatId && Message.Id <= updateRead.LastReadOutboxMessageId)
-                        IsRead = true;
-                    break;
-                default:
-                    break;
-            }
-        }
         private async void GetMessageReplyTo(MessageReplyToMessage replyToMessage)
         {
 

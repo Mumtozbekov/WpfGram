@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -27,14 +28,18 @@ namespace WpfGram.Helpers
         public static event Action<AuthorizationState> AuthorizationStateUpdated;
         public static event Action<BaseObject> UpdatedRecieved;
         public static event Action<BaseObject> CurrentUserUpdated;
-        private static Dictionary<long, Chat> _chats;
+        // Written from the TDLib thread, read from the UI thread.
+        private static readonly ConcurrentDictionary<long, Chat> _chats = new();
+        // Keeps arrival order so paging stays stable (ConcurrentDictionary has no order).
+        private static readonly ConcurrentQueue<Chat> _chatOrder = new();
 
         private static Td.Client Client =>
             TgClient ?? throw new InvalidOperationException("TDLib client has not been created yet.");
 
         public static void Init()
         {
-            _chats = new();
+            _chats.Clear();
+            _chatOrder.Clear();
         }
         public static void OnAuthorizationStateUpdated(AuthorizationState authorizationState)
         {
@@ -46,9 +51,9 @@ namespace WpfGram.Helpers
             UpdatedRecieved?.Invoke(@object);
             if (@object is Chat chat)
             {
-                if (!_chats.ContainsKey(chat.Id))
+                if (_chats.TryAdd(chat.Id, chat))
                 {
-                    _chats.Add(chat.Id, chat);
+                    _chatOrder.Enqueue(chat);
                 }
             }
         }
@@ -100,7 +105,8 @@ namespace WpfGram.Helpers
         }
         public static async Task<List<Chat>> GetChats(int page, int limit)
         {
-            return _chats.Select(x => x.Value).Skip((page - 1) * limit).Take(limit).ToList();
+            Chat[] snapshot = _chatOrder.ToArray();
+            return snapshot.Skip((page - 1) * limit).Take(limit).ToList();
         }
         public static async Task<List<Message>> GetMessages(long chatId, long fromMessageId, int offset, int limit)
         {

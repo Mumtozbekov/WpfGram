@@ -64,6 +64,8 @@ namespace WpfGram.ViewModels
         }
         public void OnNavigatedTo()
         {
+            // -= first so repeated navigation never stacks a second handler.
+            TgClientHelper.AuthorizationStateUpdated -= OnAuthorizationStateUpdated;
             TgClientHelper.AuthorizationStateUpdated += OnAuthorizationStateUpdated;
         }
 
@@ -71,6 +73,7 @@ namespace WpfGram.ViewModels
 
         public void OnNavigatedFrom()
         {
+            TgClientHelper.AuthorizationStateUpdated -= OnAuthorizationStateUpdated;
         }
     }
 }
