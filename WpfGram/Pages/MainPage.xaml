@@ -10,6 +10,7 @@
       xmlns:converters="clr-namespace:WpfGram.Converters"
       xmlns:utils="clr-namespace:WpfGram.Utils"
       xmlns:app="clr-namespace:WpfGram"
+      xmlns:vm="clr-namespace:WpfGram.ViewModels"
       mc:Ignorable="d" 
       ScrollViewer.CanContentScroll="False"
       d:DesignHeight="450" d:DesignWidth="800"
@@ -203,7 +204,20 @@
                                             </Border>
                                         </StackPanel>
 
+                                        <!-- Draft: red "Qoralama:" and the draft text instead of the last message. -->
+                                        <Grid Grid.Row="1" ClipToBounds="True"
+                                              Visibility="{Binding HasDraft, Converter={StaticResource BoolToVisibilityConverter}}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Qoralama: " Foreground="#E53935" FontSize="14" VerticalAlignment="Center"/>
+                                            <emoji:EmojiTextBlock Grid.Column="1" Text="{Binding DraftText}" FontSize="14" VerticalAlignment="Center"
+                                                                  TextTrimming="CharacterEllipsis"
+                                                                  Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"/>
+                                        </Grid>
                                         <controls:MessagePreviewer Grid.Row="1"
+                                                           Visibility="{Binding DataContext.HasDraft, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Converter={converters:InverseBoolToVisibilityConverter}}"
                                                            IsSelected="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem},Path=IsSelected, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
                                                            DataContext="{Binding LastMessage.Content,UpdateSourceTrigger=PropertyChanged}" 
                                                            Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"
@@ -294,6 +308,44 @@
                     </controls:KeepItemsInViewListBox>
 
                     <Border Grid.Row="1" Background="{ui:ThemeResource ControlFillColorDefaultBrush}" Padding="0,4">
+                      <StackPanel>
+                        <!-- Reply / edit panel: what is being replied to or edited; ✕ or Esc cancels. -->
+                        <Grid Margin="10,2,4,6"
+                              Visibility="{Binding IsComposerPanelVisible, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ui:SymbolIcon VerticalAlignment="Center" FontSize="20" Margin="0,0,10,0"
+                                           Foreground="{ui:ThemeResource SystemAccentColorPrimaryBrush}">
+                                <ui:SymbolIcon.Style>
+                                    <Style TargetType="ui:SymbolIcon">
+                                        <Setter Property="Symbol" Value="ArrowReply20"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ComposerMode}" Value="{x:Static vm:ComposerMode.Edit}">
+                                                <Setter Property="Symbol" Value="Edit20"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ui:SymbolIcon.Style>
+                            </ui:SymbolIcon>
+                            <Border Grid.Column="1" BorderThickness="2,0,0,0" Padding="8,0,0,0"
+                                    BorderBrush="{ui:ThemeResource SystemAccentColorPrimaryBrush}">
+                                <StackPanel>
+                                    <emoji:EmojiTextBlock Text="{Binding ComposerTitle}" FontSize="13" FontWeight="SemiBold"
+                                                          TextTrimming="CharacterEllipsis"
+                                                          Foreground="{ui:ThemeResource SystemAccentColorPrimaryBrush}"/>
+                                    <controls:MessagePreviewer DataContext="{Binding ComposerTarget.Content}" MaxHeight="20"
+                                                               Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"/>
+                                </StackPanel>
+                            </Border>
+                            <ui:Button Grid.Column="2" Appearance="Transparent" Height="28" Width="28" Padding="0"
+                                       VerticalAlignment="Center" ToolTip="Bekor qilish (Esc)"
+                                       Command="{Binding CancelComposerCommand}">
+                                <ui:SymbolIcon Symbol="Dismiss16" FontSize="14"/>
+                            </ui:Button>
+                        </Grid>
 
                         <Grid >
                             <Grid.ColumnDefinitions>
@@ -305,7 +357,11 @@
                             <ui:Button Appearance="Transparent" Height="32" Width="32" Padding="0">
                                 <ui:SymbolIcon Symbol="Attach24" FontSize="14"/>
                             </ui:Button>
-                            <ui:TextBox x:Name="tbMessage" Text="{Binding MessageText, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Write a message..." Grid.Column="1" Margin="4,0"/>
+                            <!-- Enter sends, Shift+Enter is a new line, Esc cancels reply/edit (MainPage.xaml.cs). -->
+                            <ui:TextBox x:Name="tbMessage" Text="{Binding MessageText, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Write a message..." Grid.Column="1" Margin="4,0"
+                                        AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="160"
+                                        VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Center"
+                                        PreviewKeyDown="TbMessage_PreviewKeyDown"/>
                             <ui:Button Grid.Column="2" Appearance="Transparent" Height="32" Width="32" Padding="0">
                                 <ui:SymbolIcon Symbol="Emoji24" FontSize="16"/>
                             </ui:Button>
@@ -313,9 +369,21 @@
                                 <ui:SymbolIcon Symbol="Mic24" FontSize="16"/>
                             </ui:Button>
                             <ui:Button x:Name="btnSend" Command="{Binding SendMessageCommand}" Grid.Column="3" Visibility="{Binding ElementName=tbMessage,Path=Text.Length, Converter={converters:NonZeroToVisibilityConverter}}" Appearance="Transparent" Height="32" Width="32" Padding="0">
-                                <ui:SymbolIcon Symbol="Send24" FontSize="16"/>
+                                <ui:SymbolIcon FontSize="16">
+                                    <ui:SymbolIcon.Style>
+                                        <Style TargetType="ui:SymbolIcon">
+                                            <Setter Property="Symbol" Value="Send24"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ComposerMode}" Value="{x:Static vm:ComposerMode.Edit}">
+                                                    <Setter Property="Symbol" Value="Checkmark24"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ui:SymbolIcon.Style>
+                                </ui:SymbolIcon>
                             </ui:Button>
                         </Grid>
+                      </StackPanel>
                     </Border>
                 </Grid>
             </Grid>

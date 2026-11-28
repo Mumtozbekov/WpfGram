@@ -15,6 +15,7 @@ namespace WpfGram.ViewModels
     public partial class MessageViewModel : ObservableObject
     {
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsEdited))]
         private Message _message;
         [ObservableProperty]
         private Chat _chat;
@@ -23,6 +24,7 @@ namespace WpfGram.ViewModels
         [ObservableProperty]
         private string replyToUserName;
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(Text))]
         private MessageContent content;
         [ObservableProperty]
         private string senderPhoto;
@@ -34,6 +36,11 @@ namespace WpfGram.ViewModels
         private bool animationClicked;
         [ObservableProperty]
         private bool isRead;
+        [ObservableProperty]
+        private MessageSendState _sendState;
+        /// <summary>Why sending failed (TDLib error message), for the tooltip of the red "!".</summary>
+        [ObservableProperty]
+        private string? _sendError;
 
         private readonly UserStore? _users;
         private readonly ChatStore? _chats;
@@ -50,15 +57,120 @@ namespace WpfGram.ViewModels
             _users = users;
             _chats = chats;
             _files = files;
+            _chat = chat;
             this.Message = message;
             this.Content = message.Content;
+            UpdateSendState(message);
             if (!message.IsOutgoing)
                 GetSender(_message).Forget();
 
             if (Message.ReplyTo is MessageReplyToMessage replyToMessage)
                 GetMessageReplyTo(replyToMessage).Forget();
 
-            IsRead = chat.LastReadOutboxMessageId >= _message.Id;
+            IsRead = SendState == MessageSendState.Sent && chat.LastReadOutboxMessageId >= _message.Id;
+        }
+
+        /// <summary>TDLib sets EditDate when the message was edited (UpdateMessageEdited).</summary>
+        public bool IsEdited => Message?.EditDate > 0;
+
+        /// <summary>The text of a text message, or the caption of a media message; null if there is none.</summary>
+        public FormattedText? Text => GetText(Content);
+
+        public static FormattedText? GetText(MessageContent? content) => content switch
+        {
+            MessageText t => t.Text,
+            MessagePhoto p => p.Caption,
+            MessageVideo v => v.Caption,
+            MessageAnimation a => a.Caption,
+            MessageDocument d => d.Caption,
+            MessageAudio a => a.Caption,
+            MessageVoiceNote v => v.Caption,
+            _ => null,
+        };
+
+        /// <summary>Messages drawn as a centred notice (members joined, title changed, ...), not as a bubble.</summary>
+        public bool IsServiceMessage => Content is not null && IsService(Content);
+
+        private static bool IsService(MessageContent content) =>
+            content.GetType().Name.StartsWith("MessageChat", System.StringComparison.Ordinal)
+            || content is MessagePinMessage
+            || content is MessageBasicGroupChatCreate
+            || content is MessageSupergroupChatCreate
+            || content is MessageContactRegistered
+            || content is MessageScreenshotTaken;
+
+        /// <summary>What can be done with this message right now (context menu).</summary>
+        public MessageActions Actions => MessageActionRules.For(Facts);
+
+        public MessageFacts Facts
+        {
+            get
+            {
+                var message = Message;
+                return new MessageFacts(
+                    SendState: SendState,
+                    CanRetry: message.SendingState is MessageSendingStateFailed { CanRetry: true },
+                    IsTextMessage: Content is MessageText,
+                    HasText: !string.IsNullOrEmpty(Text?.Text),
+                    IsServiceMessage: IsServiceMessage,
+                    CanBeEdited: message.CanBeEdited,
+                    CanBeForwarded: message.CanBeForwarded,
+                    CanBeDeletedOnlyForSelf: message.CanBeDeletedOnlyForSelf,
+                    CanBeDeletedForAllUsers: message.CanBeDeletedForAllUsers,
+                    IsSupergroupOrChannel: Chat?.Type is ChatTypeSupergroup,
+                    CanWriteToChat: CanWriteToChat(Chat, message));
+            }
+        }
+
+        // A heuristic (the exact answer needs the member status): in a channel only admins post, and
+        // an outgoing post there means we are one; in groups the default permissions apply.
+        private static bool CanWriteToChat(Chat? chat, Message message) => chat?.Type switch
+        {
+            ChatTypeSupergroup { IsChannel: true } => message.IsOutgoing,
+            ChatTypeSupergroup or ChatTypeBasicGroup => chat.Permissions?.CanSendBasicMessages ?? true,
+            _ => true,
+        };
+
+        /// <summary>
+        /// The message was sent (UpdateMessageSendSucceeded) or failed (UpdateMessageSendFailed) and
+        /// TDLib gave it a new id and state. UI thread only.
+        /// </summary>
+        public void ReplaceMessage(Message message, string? error = null)
+        {
+            Message = message;
+            Content = message.Content;
+            UpdateSendState(message);
+            if (SendState != MessageSendState.Failed)
+                SendError = null;
+            else if (!string.IsNullOrEmpty(error))
+                SendError = error;
+            IsRead = SendState == MessageSendState.Sent && Chat != null && Chat.LastReadOutboxMessageId >= message.Id;
+        }
+
+        /// <summary>UpdateMessageContent: new text, caption or media. UI thread only.</summary>
+        public void SetContent(MessageContent content)
+        {
+            Message.Content = content;
+            Content = content;
+        }
+
+        /// <summary>UpdateMessageEdited. UI thread only.</summary>
+        public void SetEdited(int editDate)
+        {
+            Message.EditDate = editDate;
+            OnPropertyChanged(nameof(IsEdited));
+        }
+
+        private void UpdateSendState(Message message)
+        {
+            SendState = message.SendingState switch
+            {
+                MessageSendingStatePending => MessageSendState.Pending,
+                MessageSendingStateFailed => MessageSendState.Failed,
+                _ => MessageSendState.Sent,
+            };
+            if (message.SendingState is MessageSendingStateFailed failed)
+                SendError = string.IsNullOrEmpty(failed.Error?.Message) ? "Yuborib bo'lmadi" : failed.Error.Message;
         }
 
         private async Task GetMessageReplyTo(MessageReplyToMessage replyToMessage)

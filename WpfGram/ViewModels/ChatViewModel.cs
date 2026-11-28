@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -23,8 +24,8 @@ namespace WpfGram.ViewModels
     {
         private static readonly TimeSpan TypingTimeout = TimeSpan.FromSeconds(6);
 
-        // Message id -> view model, for O(1) lookups when TDLib updates a single message.
-        private readonly Dictionary<long, MessageViewModel> _messagesById = new();
+        // Loaded messages (newest first) with O(1) lookup by id; handles temporary ids of sent messages.
+        private readonly MessageList<MessageViewModel> _messages = new(vm => vm.Message.Id);
         private CancellationTokenSource? _typingCts;
         [ObservableProperty]
         private Chat _chat;
@@ -32,8 +33,6 @@ namespace WpfGram.ViewModels
         private string photo;
         [ObservableProperty]
         private Message _lastMessage;
-        [ObservableProperty]
-        private ObservableCollection<MessageViewModel> _messages = new();
         [ObservableProperty]
         private UserStatus _status;
         [ObservableProperty]
@@ -48,7 +47,18 @@ namespace WpfGram.ViewModels
         [ObservableProperty]
         private bool _isPinned;
 
+        /// <summary>Loaded messages, newest first.</summary>
+        public ObservableCollection<MessageViewModel> Messages => _messages.Items;
+
         public int UnreadCount => Chat?.UnreadCount ?? 0;
+
+        /// <summary>The draft text (Chat.DraftMessage), shown in the chat list as "Qoralama: ...".</summary>
+        public string? DraftText =>
+            (Chat?.DraftMessage?.InputMessageText as InputMessageText)?.Text?.Text is { Length: > 0 } text
+                ? text.Replace("\r", "").Replace('\n', ' ')
+                : null;
+
+        public bool HasDraft => DraftText != null;
 
         /// <summary>Muted chats show a grey unread badge.</summary>
         public bool IsMuted => (Chat?.NotificationSettings?.MuteFor ?? 0) > 0;
@@ -110,8 +120,11 @@ namespace WpfGram.ViewModels
                 case ChatChangeKind.NotificationSettings:
                     OnPropertyChanged(nameof(IsMuted));
                     break;
-                case ChatChangeKind.Title:
                 case ChatChangeKind.Draft:
+                    OnPropertyChanged(nameof(DraftText));
+                    OnPropertyChanged(nameof(HasDraft));
+                    break;
+                case ChatChangeKind.Title:
                     // Re-evaluate bindings that read these fields through Chat.
                     OnPropertyChanged(nameof(Chat));
                     break;
@@ -152,33 +165,86 @@ namespace WpfGram.ViewModels
             // The await resumed on the UI thread, so the collection can be touched directly.
             foreach (var message in history.MessagesValue)
             {
-                if (!_messagesById.ContainsKey(message.Id))
-                {
-                    var vm = _messageFactory.Create(message, Chat);
-                    Messages.Add(vm);
-                    _messagesById.Add(message.Id, vm);
-                }
+                if (_messages.CanAdd(message.Id))
+                    _messages.AddOldest(_messageFactory.Create(message, Chat));
             }
         }
 
-        /// <summary>Adds a message that just arrived (newest first). UI thread only.</summary>
+        /// <summary>
+        /// Adds a message that just arrived (newest first): UpdateNewMessage, or the temporary message
+        /// returned by SendMessage. The same message comes both ways and is added once. UI thread only.
+        /// </summary>
         public void AddNewMessage(Message message)
         {
-            LastMessage = message;
-            if (_messagesById.ContainsKey(message.Id) || _messageFactory == null)
+            if (_messageFactory == null || !_messages.CanAdd(message.Id))
                 return;
 
-            var vm = _messageFactory.Create(message, Chat);
-            Messages.Insert(0, vm);
-            _messagesById.Add(message.Id, vm);
+            _messages.AddNewest(_messageFactory.Create(message, Chat));
+            LastMessage = message;
         }
+
+        public bool TryGetMessage(long messageId, [NotNullWhen(true)] out MessageViewModel? vm) => _messages.TryGet(messageId, out vm);
+
+        /// <summary>A loaded message, or one fetched from TDLib (not added to the list). UI thread only.</summary>
+        public async Task<MessageViewModel?> FindOrLoadMessageAsync(long messageId)
+        {
+            if (_messages.TryGet(messageId, out var vm))
+                return vm;
+            if (_client == null || _messageFactory == null)
+                return null;
+            try
+            {
+                var message = await _client.SendAsync<Message>(new GetMessage(Chat.Id, messageId));
+                return _messages.TryGet(messageId, out vm) ? vm : _messageFactory.Create(message, Chat);
+            }
+            catch (Exception ex) when (ex is TdException || ex is TimeoutException)
+            {
+                Debug.WriteLine($"[ChatViewModel.FindOrLoadMessage] {Chat.Id}/{messageId}: {ex.Message}");
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// UpdateMessageSendSucceeded / UpdateMessageSendFailed: the temporary message got its final id
+        /// (and state). The same view model stays in place with the new message. UI thread only.
+        /// </summary>
+        public void OnMessageSent(Message message, long oldMessageId, string? error = null)
+        {
+            var vm = _messages.ChangeId(oldMessageId, message.Id);
+            if (vm != null)
+            {
+                vm.ReplaceMessage(message, error);
+            }
+            else if (_messageFactory != null && Messages.Count > 0)
+            {
+                // Never saw the temporary message (the chat was opened meanwhile): show the result.
+                _messages.AddNewest(_messageFactory.Create(message, Chat));
+            }
+        }
+
+        /// <summary>UpdateMessageContent. UI thread only.</summary>
+        public void OnMessageContentChanged(long messageId, MessageContent content)
+        {
+            if (_messages.TryGet(messageId, out var vm))
+                vm.SetContent(content);
+        }
+
+        /// <summary>UpdateMessageEdited. UI thread only.</summary>
+        public void OnMessageEdited(long messageId, int editDate)
+        {
+            if (_messages.TryGet(messageId, out var vm))
+                vm.SetEdited(editDate);
+        }
+
+        /// <summary>UpdateDeleteMessages with IsPermanent (and not FromCache). UI thread only.</summary>
+        public void OnMessagesDeleted(long[] messageIds) => _messages.Remove(messageIds);
 
         /// <summary>Handles UpdateChatReadOutbox (ChatStore already updated the Chat). UI thread only.</summary>
         public void MarkOutboxRead(long lastReadOutboxMessageId)
         {
             foreach (var vm in Messages)
             {
-                if (!vm.IsRead && vm.Message.Id <= lastReadOutboxMessageId)
+                if (!vm.IsRead && vm.SendState == MessageSendState.Sent && vm.Message.Id <= lastReadOutboxMessageId)
                     vm.IsRead = true;
             }
         }
@@ -186,7 +252,7 @@ namespace WpfGram.ViewModels
         /// <summary>Handles UpdateAnimatedEmojiMessageClicked. UI thread only.</summary>
         public void OnAnimatedEmojiClicked(long messageId)
         {
-            if (_messagesById.TryGetValue(messageId, out var vm))
+            if (_messages.TryGet(messageId, out var vm))
                 vm.AnimationClicked = true;
         }
 

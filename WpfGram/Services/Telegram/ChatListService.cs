@@ -103,6 +103,15 @@ namespace WpfGram.Services.Telegram
             }
         }
 
+        /// <summary>The chat ids of the list in display order, at this moment.</summary>
+        public List<long> Snapshot()
+        {
+            lock (_gate)
+            {
+                return _order.Snapshot();
+            }
+        }
+
         public bool IsPinned(long chatId)
         {
             lock (_gate)

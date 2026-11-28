@@ -21,5 +21,7 @@ namespace WpfGram.Services.Telegram
                 ?? throw new InvalidOperationException("TDLib client has not been created yet.");
             return client.SendAsync<T>(fn, ct);
         }
+
+        public TdApi.BaseObject Execute(TdApi.Function fn) => Td.Client.Execute(fn);
     }
 }

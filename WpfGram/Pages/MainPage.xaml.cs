@@ -33,6 +33,36 @@ namespace WpfGram.Pages
         {
             DataContext = viewModel;
             //navigationService.SetNavigationControl(NavigationStore);
+            viewModel.ComposerFocusRequested += FocusComposer;
+            PreviewKeyDown += Page_PreviewKeyDown;
+        }
+
+        private void FocusComposer()
+        {
+            tbMessage.Focus();
+            tbMessage.CaretIndex = tbMessage.Text?.Length ?? 0;
+        }
+
+        // Enter sends (or saves the edit), Shift+Enter inserts a new line (AcceptsReturn).
+        private void TbMessage_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter || Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))
+                return;
+
+            e.Handled = true; // never a bare new line on Enter
+            var command = viewModel?.SendMessageCommand;
+            if (command != null && command.CanExecute(null))
+                command.Execute(null);
+        }
+
+        // Esc leaves reply/edit mode wherever the focus is on the page.
+        private void Page_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Escape && viewModel is { IsComposerPanelVisible: true } vm)
+            {
+                vm.CancelComposerCommand.Execute(null);
+                e.Handled = true;
+            }
         }
 
         private void ListView_SelectionChanged(object sender, SelectionChangedEventArgs e)

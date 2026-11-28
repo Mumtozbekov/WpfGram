@@ -151,6 +151,7 @@ namespace WpfGram
             services.AddSingleton<INavigationService, NavigationService>();
             services.AddSingleton<IPageService, PageService>();
             services.AddSingleton<IContentDialogService, ContentDialogService>();
+            services.AddSingleton<MessageDialogs>();
 
             services.AddSingleton<MainWindow>();
             services.AddSingleton<MainPage>();

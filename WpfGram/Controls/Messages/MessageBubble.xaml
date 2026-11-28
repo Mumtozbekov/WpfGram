@@ -4,7 +4,8 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:WpfGram.Controls" xmlns:converters="clr-namespace:WpfGram.Converters" xmlns:emoji="clr-namespace:EmojiRendering;assembly=EmojiRendering" xmlns:controls="clr-namespace:WpfGram.Controls" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-             mc:Ignorable="d" 
+             xmlns:vm="clr-namespace:WpfGram.ViewModels"
+             mc:Ignorable="d"
              d:DesignHeight="200" d:DesignWidth="500">
     <UserControl.Resources>
         <ResourceDictionary>
@@ -77,6 +78,30 @@
                                     </Grid.RowDefinitions>
                                     <local:MessageHeader/>
                                     <Border x:Name="ContentBorder" Padding="8,0,14,5"  Grid.Row="1"/>
+                                    <!-- Footer: "tahrirlangan", time and, for outgoing messages, the send state. -->
+                                    <StackPanel x:Name="Footer" Grid.Row="2" Orientation="Horizontal"
+                                                HorizontalAlignment="Right" Margin="8,0,8,4"
+                                                TextElement.FontSize="11"
+                                                TextElement.Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}">
+                                        <TextBlock Text="tahrirlangan" Margin="0,0,4,0" FontStyle="Italic"
+                                                   Visibility="{Binding IsEdited, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                        <TextBlock Text="{Binding Message.Date, Converter={converters:IntToDateTimeConverter}, StringFormat='{}{0:HH:mm}'}"/>
+                                        <Grid x:Name="SendStatus" Margin="4,0,0,0" VerticalAlignment="Center"
+                                              Visibility="{Binding Message.IsOutgoing, Converter={StaticResource BoolToVisibilityConverter}}">
+                                            <!-- Sent: one check; read: two. Pending: clock. Failed: red "!". -->
+                                            <Grid x:Name="Checks">
+                                                <ui:SymbolIcon Symbol="Checkmark16" FontSize="13"/>
+                                                <ui:SymbolIcon x:Name="SecondCheck" Symbol="Checkmark16" FontSize="13" Margin="5,0,0,0" Visibility="Collapsed"/>
+                                            </Grid>
+                                            <ui:SymbolIcon x:Name="PendingIcon" Symbol="Clock16" FontSize="13" Visibility="Collapsed"
+                                                           ToolTip="Yuborilmoqda..."/>
+                                            <Border x:Name="FailedIcon" Width="14" Height="14" CornerRadius="7" Background="#E53935"
+                                                    Visibility="Collapsed" ToolTip="{Binding SendError}">
+                                                <TextBlock Text="!" Foreground="White" FontWeight="Bold" FontSize="10"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </Grid>
+                                    </StackPanel>
                                 </Grid>
                             </Border>
                             <Path
@@ -123,6 +148,20 @@
                             <Trigger Property="ShowBackground" Value="false">
                                 <Setter Property="Background" Value="Transparent" TargetName="BgBorder"/>
                             </Trigger>
+                            <Trigger Property="ShowFooter" Value="false">
+                                <Setter Property="Visibility" Value="Collapsed" TargetName="Footer"/>
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsRead}" Value="true">
+                                <Setter Property="Visibility" Value="Visible" TargetName="SecondCheck"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding SendState}" Value="{x:Static vm:MessageSendState.Pending}">
+                                <Setter Property="Visibility" Value="Collapsed" TargetName="Checks"/>
+                                <Setter Property="Visibility" Value="Visible" TargetName="PendingIcon"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding SendState}" Value="{x:Static vm:MessageSendState.Failed}">
+                                <Setter Property="Visibility" Value="Collapsed" TargetName="Checks"/>
+                                <Setter Property="Visibility" Value="Visible" TargetName="FailedIcon"/>
+                            </DataTrigger>
 
 
 

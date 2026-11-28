@@ -15,9 +15,11 @@ using CommunityToolkit.Mvvm.Input;
 
 using Telegram.Td.Api;
 
+using WpfGram.Controls;
 using WpfGram.Extensions;
 using WpfGram.Helpers;
 using WpfGram.Rendering;
+using WpfGram.Services;
 using WpfGram.Services.Telegram;
 using WpfGram.TgHandlers;
 
@@ -49,6 +51,7 @@ namespace WpfGram.ViewModels
         private readonly ChatListRegistry _chatLists;
         private readonly ChatViewModelFactory _chatFactory;
         private readonly ITelegramClient _client;
+        private readonly MessageDialogs _dialogs;
         // Kept for the lifetime of this (singleton) view model.
         private readonly List<IDisposable> _subscriptions;
 
@@ -58,9 +61,10 @@ namespace WpfGram.ViewModels
         private object _attachment = new();
         private bool _isLoading;
 
-        public MainViewModel(UpdateRouter router, ChatStore chatStore, UserStore userStore, ChatListRegistry chatLists, ChatViewModelFactory chatFactory, ITelegramClient client)
+        public MainViewModel(UpdateRouter router, ChatStore chatStore, UserStore userStore, ChatListRegistry chatLists, ChatViewModelFactory chatFactory, ITelegramClient client, MessageDialogs dialogs)
         {
             _client = client;
+            _dialogs = dialogs;
             _chatStore = chatStore;
             _chatLists = chatLists;
             _chatFactory = chatFactory;
@@ -71,6 +75,17 @@ namespace WpfGram.ViewModels
                 router.Subscribe<UpdateNewMessage>(u => OnUi(() => FindChat(u.Message.ChatId)?.AddNewMessage(u.Message))),
                 router.Subscribe<UpdateChatAction>(u => OnUi(() => FindChat(u.ChatId)?.SetChatAction(u.Action))),
                 router.Subscribe<UpdateAnimatedEmojiMessageClicked>(u => OnUi(() => FindChat(u.ChatId)?.OnAnimatedEmojiClicked(u.MessageId))),
+                router.Subscribe<UpdateMessageSendSucceeded>(u => OnUi(() => FindChat(u.Message.ChatId)?.OnMessageSent(u.Message, u.OldMessageId))),
+                router.Subscribe<UpdateMessageSendFailed>(u => OnUi(() => FindChat(u.Message.ChatId)?.OnMessageSent(u.Message, u.OldMessageId, u.Error?.Message))),
+                router.Subscribe<UpdateMessageContent>(u => OnUi(() => FindChat(u.ChatId)?.OnMessageContentChanged(u.MessageId, u.NewContent))),
+                router.Subscribe<UpdateMessageEdited>(u => OnUi(() => FindChat(u.ChatId)?.OnMessageEdited(u.MessageId, u.EditDate))),
+                // FromCache: only dropped from TDLib's cache, the message still exists. Not permanent:
+                // e.g. a message left the chat history after a reload; not a deletion either.
+                router.Subscribe<UpdateDeleteMessages>(u =>
+                {
+                    if (u.IsPermanent && !u.FromCache)
+                        OnUi(() => OnMessagesDeleted(u.ChatId, u.MessageIds));
+                }),
             };
             _chatStore.ChatChanged += (chatId, kind) => OnUi(() => FindChat(chatId)?.OnChatChanged(kind));
             userStore.UserUpdated += user => OnUi(() => OnUserUpdated(user));
@@ -390,33 +405,350 @@ namespace WpfGram.ViewModels
             }
             _selectedChat?.GetUser().Forget();
         }
+        #region Composer
+
+        /// <summary>Reply or Edit, with the message it is about; shown as a panel above the input.</summary>
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsComposerPanelVisible), nameof(ComposerTitle))]
+        private ComposerMode _composerMode;
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsComposerPanelVisible), nameof(ComposerTitle))]
+        private MessageViewModel? _composerTarget;
+
+        // The input text from before editing started; put back when editing ends.
+        private string _textBeforeEdit = string.Empty;
+
+        public bool IsComposerPanelVisible => ComposerMode != ComposerMode.None && ComposerTarget != null;
+
+        public string ComposerTitle => ComposerMode switch
+        {
+            ComposerMode.Edit => "Tahrirlash",
+            ComposerMode.Reply when ComposerTarget?.Message.IsOutgoing == true => "Javob: Siz",
+            ComposerMode.Reply => $"Javob: {ComposerTarget?.SenderName ?? SelectedChat?.Chat.Title}",
+            _ => string.Empty,
+        };
+
+        /// <summary>Raised when the input should get the keyboard focus (reply or edit started).</summary>
+        public event Action? ComposerFocusRequested;
+
+        [RelayCommand]
+        private void Reply(MessageViewModel? message)
+        {
+            if (message == null || !message.Actions.HasFlag(MessageActions.Reply))
+                return;
+            if (ComposerMode == ComposerMode.Edit)
+                MessageText = _textBeforeEdit;
+
+            ComposerMode = ComposerMode.Reply;
+            ComposerTarget = message;
+            ComposerFocusRequested?.Invoke();
+        }
+
+        [RelayCommand]
+        private void Edit(MessageViewModel? message)
+        {
+            if (message == null || !message.Actions.HasFlag(MessageActions.Edit))
+                return;
+            if (ComposerMode != ComposerMode.Edit)
+                _textBeforeEdit = MessageText;
+
+            ComposerMode = ComposerMode.Edit;
+            ComposerTarget = message;
+            // Plain text: the entities are not turned back into Markdown (see ParseMarkdown).
+            MessageText = message.Text?.Text ?? string.Empty;
+            ComposerFocusRequested?.Invoke();
+        }
+
+        /// <summary>The ✕ button and Esc: leaves reply/edit mode (edit puts the previous input back).</summary>
+        [RelayCommand]
+        private void CancelComposer()
+        {
+            if (ComposerMode == ComposerMode.Edit)
+                MessageText = _textBeforeEdit;
+            ResetComposer();
+        }
+
+        private void ResetComposer()
+        {
+            ComposerMode = ComposerMode.None;
+            ComposerTarget = null;
+            _textBeforeEdit = string.Empty;
+        }
+
         private bool CanSendMessage() => SelectedChat != null && !string.IsNullOrWhiteSpace(MessageText);
 
-        // AsyncRelayCommand also disables the command while a send is in flight (no double sends).
+        /// <summary>
+        /// Enter / the send button: EditMessageText in edit mode, otherwise SendMessage (with the reply
+        /// target in reply mode). AsyncRelayCommand also disables the command while a send is in flight.
+        /// </summary>
         [RelayCommand(CanExecute = nameof(CanSendMessage))]
         private async Task SendMessageAsync()
         {
             var chat = SelectedChat;
-            var client = TgClientHelper.TgClient;
             string text = MessageText;
-            if (chat == null || client == null || string.IsNullOrWhiteSpace(text))
+            var mode = ComposerMode;
+            var target = ComposerTarget;
+            if (chat == null || string.IsNullOrWhiteSpace(text))
                 return;
 
-            InputMessageContent content = new InputMessageText(new FormattedText(text, null), new LinkPreviewOptions(), true);
+            var formatted = ParseMarkdown(text);
             try
             {
-                await client.SendAsync<Message>(new SendMessage(chat.Chat.Id, 0, null, null, null, content));
+                if (mode == ComposerMode.Edit && target != null)
+                {
+                    // UpdateMessageContent and UpdateMessageEdited then update the bubble.
+                    await _client.SendAsync<Message>(new EditMessageText(chat.Chat.Id, target.Message.Id, null,
+                        new InputMessageText(formatted, new LinkPreviewOptions(), false)));
+                    if (ReferenceEquals(ComposerTarget, target))
+                    {
+                        MessageText = _textBeforeEdit;
+                        ResetComposer();
+                    }
+                    return;
+                }
 
-                // Clear only if the user has not started typing something else meanwhile.
-                if (MessageText == text)
+                InputMessageReplyTo? replyTo = mode == ComposerMode.Reply && target != null
+                    ? new InputMessageReplyToMessage(0, target.Message.Id, null) // chat 0 = this chat
+                    : null;
+                var content = new InputMessageText(formatted, new LinkPreviewOptions(), true);
+
+                // Answers at once with a temporary message (SendingState = pending, a temporary id);
+                // UpdateMessageSendSucceeded / ...Failed follow. UpdateNewMessage brings the same
+                // temporary message, and ChatViewModel adds it only once.
+                var sent = await _client.SendAsync<Message>(new SendMessage(chat.Chat.Id, 0, replyTo, null, null, content));
+                chat.AddNewMessage(sent);
+
+                // Clear only if the user has not started typing something else (or switched chats) meanwhile.
+                if (SelectedChat == chat && MessageText == text)
                     MessageText = string.Empty;
+                if (mode == ComposerMode.Reply && ReferenceEquals(ComposerTarget, target))
+                    ResetComposer();
             }
             catch (Exception ex) when (ex is TdException || ex is TimeoutException)
             {
                 Debug.WriteLine($"[MainViewModel.SendMessage] chat {chat.Chat.Id}: {ex}");
-                MessageBox.Show($"Xabarni yuborib bo'lmadi:\n{ex.Message}", "WpfGram", MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowError(mode == ComposerMode.Edit ? "Xabarni tahrirlab bo'lmadi" : "Xabarni yuborib bo'lmadi", ex);
             }
         }
 
+        /// <summary>
+        /// Telegram MarkdownV2: *bold* _italic_ __underline__ ~strike~ ||spoiler|| `code` ```pre```
+        /// [text](url). ParseTextEntities is one of the synchronous TDLib functions (Execute). MarkdownV2
+        /// requires reserved characters such as . ! - ( ) to be escaped with a backslash; text that is not
+        /// valid MarkdownV2 (most ordinary text) is sent exactly as typed, without entities.
+        /// </summary>
+        private FormattedText ParseMarkdown(string text)
+        {
+            try
+            {
+                if (_client.Execute(new ParseTextEntities(text, new TextParseModeMarkdown(2))) is FormattedText parsed
+                    && !string.IsNullOrWhiteSpace(parsed.Text))
+                    return parsed;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[MainViewModel.ParseMarkdown] {ex.Message}");
+            }
+            return new FormattedText(text, Array.Empty<TextEntity>());
+        }
+
+        // Leaving a chat saves its draft, entering one restores it. CommunityToolkit calls this after
+        // SelectedChat changed.
+        partial void OnSelectedChatChanged(ChatViewModel? oldValue, ChatViewModel newValue)
+        {
+            if (oldValue != null)
+                SaveDraft(oldValue);
+
+            ResetComposer();
+            MessageText = string.Empty;
+            if (newValue != null)
+                RestoreDraft(newValue).Forget();
+        }
+
+        /// <summary>SetChatDraftMessage with the input text (and reply target); clears a draft the user emptied.</summary>
+        private void SaveDraft(ChatViewModel chat)
+        {
+            // While editing, the input holds the edited message, not a draft.
+            string text = ComposerMode == ComposerMode.Edit ? _textBeforeEdit : MessageText;
+            long replyToId = ComposerMode == ComposerMode.Reply && ComposerTarget != null ? ComposerTarget.Message.Id : 0;
+
+            var existing = chat.Chat.DraftMessage;
+            string existingText = (existing?.InputMessageText as InputMessageText)?.Text?.Text ?? string.Empty;
+            long existingReplyToId = (existing?.ReplyTo as InputMessageReplyToMessage)?.MessageId ?? 0;
+
+            bool empty = string.IsNullOrWhiteSpace(text);
+            if (empty && existing == null)
+                return;
+            // Unchanged: setting it again would only bump its date (and move the chat up the list).
+            if (!empty && text == existingText && replyToId == existingReplyToId)
+                return;
+
+            DraftMessage? draft = empty
+                ? null
+                : new DraftMessage(
+                    replyToId != 0 ? new InputMessageReplyToMessage(0, replyToId, null) : null,
+                    0,
+                    // Not parsed as Markdown: the draft comes back exactly as it was typed.
+                    new InputMessageText(new FormattedText(text, Array.Empty<TextEntity>()), null, false));
+            _client.SendAsync<Ok>(new SetChatDraftMessage(chat.Chat.Id, 0, draft)).Forget();
+        }
+
+        /// <summary>Fills the input from Chat.DraftMessage (and restores its reply target).</summary>
+        private async Task RestoreDraft(ChatViewModel chat)
+        {
+            var draft = chat.Chat.DraftMessage;
+            if (draft?.InputMessageText is InputMessageText input && !string.IsNullOrEmpty(input.Text?.Text))
+                MessageText = input.Text.Text;
+
+            if (draft?.ReplyTo is InputMessageReplyToMessage reply && reply.MessageId != 0
+                && (reply.ChatId == 0 || reply.ChatId == chat.Chat.Id))
+            {
+                var target = await chat.FindOrLoadMessageAsync(reply.MessageId);
+                if (target != null && SelectedChat == chat && ComposerMode == ComposerMode.None)
+                {
+                    ComposerMode = ComposerMode.Reply;
+                    ComposerTarget = target;
+                }
+            }
+        }
+
+        #endregion
+
+        #region Message actions (context menu)
+
+        [RelayCommand]
+        private void CopyText(MessageViewModel? message)
+        {
+            string? text = message?.Text?.Text;
+            if (!string.IsNullOrEmpty(text))
+                SetClipboard(text);
+        }
+
+        [RelayCommand]
+        private async Task CopyLinkAsync(MessageViewModel? message)
+        {
+            if (message == null)
+                return;
+            try
+            {
+                var link = await _client.SendAsync<MessageLink>(new GetMessageLink(message.Message.ChatId, message.Message.Id, 0, false, false));
+                SetClipboard(link.Link);
+            }
+            catch (Exception ex) when (ex is TdException || ex is TimeoutException)
+            {
+                ShowError("Havolani olib bo'lmadi", ex);
+            }
+        }
+
+        [RelayCommand]
+        private async Task ForwardAsync(MessageViewModel? message)
+        {
+            if (message == null)
+                return;
+
+            // The chats of the main list that are loaded so far, in list order.
+            var targets = new List<ForwardTarget>();
+            foreach (long chatId in _chatLists.Main.Snapshot())
+            {
+                if (!_chatStore.TryGet(chatId, out var chat))
+                    continue;
+                var photo = chat.Photo?.Small?.Local;
+                targets.Add(new ForwardTarget(chat.Id, chat.Title ?? string.Empty, photo?.IsDownloadingCompleted == true ? photo.Path : null));
+            }
+
+            long? toChatId = await _dialogs.PickForwardTargetAsync(targets);
+            if (toChatId == null)
+                return;
+            try
+            {
+                await _client.SendAsync<Messages>(new ForwardMessages(toChatId.Value, 0, message.Message.ChatId,
+                    new[] { message.Message.Id }, null, false, false));
+            }
+            catch (Exception ex) when (ex is TdException || ex is TimeoutException)
+            {
+                ShowError("Xabarni uzatib bo'lmadi", ex);
+            }
+        }
+
+        [RelayCommand]
+        private async Task DeleteAsync(MessageViewModel? message)
+        {
+            if (message == null)
+                return;
+
+            var scope = await _dialogs.AskDeleteAsync(MessageActionRules.DeleteScopes(message.Facts));
+            if (scope == null)
+                return;
+            try
+            {
+                // The bubble is removed on UpdateDeleteMessages.
+                await _client.SendAsync<Ok>(new DeleteMessages(message.Message.ChatId, new[] { message.Message.Id },
+                    scope == DeleteScope.ForEveryone));
+            }
+            catch (Exception ex) when (ex is TdException || ex is TimeoutException)
+            {
+                ShowError("Xabarni o'chirib bo'lmadi", ex);
+            }
+        }
+
+        /// <summary>
+        /// ResendMessages for a failed message. TDLib deletes the failed message (UpdateDeleteMessages)
+        /// and sends it again as a new one (UpdateNewMessage).
+        /// </summary>
+        [RelayCommand]
+        private async Task ResendAsync(MessageViewModel? message)
+        {
+            if (message == null || message.SendState != MessageSendState.Failed)
+                return;
+            try
+            {
+                long chatId = message.Message.ChatId, failedId = message.Message.Id;
+                var resent = await _client.SendAsync<Messages>(new ResendMessages(chatId, new[] { failedId }, null));
+
+                // The updates do the same; this only makes sure the failed copy never stays next to the new one.
+                var chat = FindChat(chatId);
+                chat?.OnMessagesDeleted(new[] { failedId });
+                foreach (var m in resent.MessagesValue ?? Array.Empty<Message>())
+                {
+                    if (m != null)
+                        chat?.AddNewMessage(m);
+                }
+            }
+            catch (Exception ex) when (ex is TdException || ex is TimeoutException)
+            {
+                ShowError("Qayta yuborib bo'lmadi", ex);
+            }
+        }
+
+        private void OnMessagesDeleted(long chatId, long[] messageIds)
+        {
+            FindChat(chatId)?.OnMessagesDeleted(messageIds);
+
+            // The message being replied to or edited is gone.
+            var target = ComposerTarget;
+            if (target != null && target.Message.ChatId == chatId && Array.IndexOf(messageIds, target.Message.Id) >= 0)
+                CancelComposer();
+        }
+
+        private static void SetClipboard(string text)
+        {
+            try
+            {
+                Clipboard.SetText(text);
+            }
+            catch (System.Runtime.InteropServices.ExternalException ex)
+            {
+                // Another app holds the clipboard open.
+                Debug.WriteLine($"[MainViewModel.SetClipboard] {ex.Message}");
+            }
+        }
+
+        private static void ShowError(string title, Exception ex)
+        {
+            Debug.WriteLine($"[MainViewModel] {title}: {ex}");
+            MessageBox.Show($"{title}:\n{ex.Message}", "WpfGram", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+
+        #endregion
     }
 }

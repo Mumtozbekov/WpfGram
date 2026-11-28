@@ -1,20 +1,13 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Interop;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 using Telegram.Td.Api;
+
+using Wpf.Ui.Controls;
 
 using WpfGram.ViewModels;
 
@@ -27,6 +20,7 @@ namespace WpfGram.Controls
     {
         private Border ContentBorder;
         private MessageViewModel _message;
+        private Type? _contentType;
 
         public bool ShowBackground
         {
@@ -47,10 +41,22 @@ namespace WpfGram.Controls
         public static readonly DependencyProperty ShowPhotoProperty =
             DependencyProperty.Register("ShowPhoto", typeof(bool), typeof(MessageBubble), new PropertyMetadata(false));
 
+        /// <summary>Time and send state under the content; off for service messages.</summary>
+        public bool ShowFooter
+        {
+            get { return (bool)GetValue(ShowFooterProperty); }
+            set { SetValue(ShowFooterProperty, value); }
+        }
+
+        public static readonly DependencyProperty ShowFooterProperty =
+            DependencyProperty.Register("ShowFooter", typeof(bool), typeof(MessageBubble), new PropertyMetadata(true));
 
         public MessageBubble()
         {
             InitializeComponent();
+            // WPF raises ContextMenuOpening only for an element that has a ContextMenu; it is filled there.
+            ContextMenu = new ContextMenu();
+            ContextMenuOpening += OnContextMenuOpening;
         }
         public override void OnApplyTemplate()
         {
@@ -62,12 +68,23 @@ namespace WpfGram.Controls
             if (_message != null)
             {
                 UpdateContent(_message);
+                // Weak: the view model outlives this bubble (virtualization recreates bubbles).
+                PropertyChangedEventManager.AddHandler(_message, OnMessageContentChanged, nameof(MessageViewModel.Content));
             }
+        }
+
+        // UpdateMessageContent: the text/caption bindings follow by themselves; only a different
+        // kind of content needs another control.
+        private void OnMessageContentChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (sender is MessageViewModel vm && ReferenceEquals(vm, _message) && vm.Content?.GetType() != _contentType)
+                UpdateContent(vm);
         }
 
         private void UpdateContent(MessageViewModel message)
         {
-            switch (message.Message.Content)
+            _contentType = message.Content?.GetType();
+            switch (message.Content)
             {
                 case MessageText:
                     ContentBorder.Child = new TextMessageContent(message);
@@ -80,7 +97,7 @@ namespace WpfGram.Controls
                     {
                         ShowBackground = false;
                         ContentBorder.MaxWidth = 414;
-                        if ((message.Message.Content is MessageSticker stick && stick.Sticker.Format is StickerFormatTgs) || message.Message.Content is MessageAnimatedEmoji)
+                        if ((message.Content is MessageSticker stick && stick.Sticker.Format is StickerFormatTgs) || message.Content is MessageAnimatedEmoji)
                             ContentBorder.Child = new AnimatedStickerView()
                             {
                                 DataContext = message.Message,
@@ -100,6 +117,7 @@ namespace WpfGram.Controls
                 case MessageChatChangeTitle:
                     ShowBackground = false;
                     ShowPhoto = false;
+                    ShowFooter = false;
                     HorizontalAlignment = HorizontalAlignment.Center;
                     ContentBorder.Child = new ChatUpdatesMessageContent(message);
                     break;
@@ -108,6 +126,61 @@ namespace WpfGram.Controls
                     //default:
                     //    return element.FindResource("unsupportedMessage") as DataTemplate;
             }
+        }
+
+        // Built when opened, so the items follow the message's current state (pending -> sent, edited...).
+        private void OnContextMenuOpening(object sender, ContextMenuEventArgs e)
+        {
+            if (DataContext is not MessageViewModel message)
+            {
+                e.Handled = true;
+                return;
+            }
+
+            MainViewModel main;
+            try
+            {
+                main = App.GetRequiredService<MainViewModel>();
+            }
+            catch (InvalidOperationException ex)
+            {
+                Debug.WriteLine($"[MessageBubble] No MainViewModel: {ex.Message}");
+                e.Handled = true;
+                return;
+            }
+
+            FillContextMenu(ContextMenu, message, main);
+            if (ContextMenu.Items.Count == 0)
+                e.Handled = true; // nothing to offer: do not open an empty menu
+        }
+
+        private static void FillContextMenu(ContextMenu menu, MessageViewModel message, MainViewModel main)
+        {
+            var actions = message.Actions;
+            menu.Items.Clear();
+
+            void Add(MessageActions action, string header, SymbolRegular icon, ICommand command)
+            {
+                if (!actions.HasFlag(action))
+                    return;
+                menu.Items.Add(new System.Windows.Controls.MenuItem
+                {
+                    Header = header,
+                    Icon = new SymbolIcon { Symbol = icon },
+                    Command = command,
+                    CommandParameter = message,
+                });
+            }
+
+            Add(MessageActions.Resend, "Qayta yuborish", SymbolRegular.ArrowClockwise20, main.ResendCommand);
+            Add(MessageActions.Reply, "Javob berish", SymbolRegular.ArrowReply20, main.ReplyCommand);
+            Add(MessageActions.Edit, "Tahrirlash", SymbolRegular.Edit20, main.EditCommand);
+            Add(MessageActions.CopyText, "Matnni nusxalash", SymbolRegular.Copy20, main.CopyTextCommand);
+            Add(MessageActions.CopyLink, "Havolani nusxalash", SymbolRegular.Link20, main.CopyLinkCommand);
+            Add(MessageActions.Forward, "Uzatish", SymbolRegular.ArrowForward20, main.ForwardCommand);
+            if (actions.HasFlag(MessageActions.Delete) && menu.Items.Count > 0)
+                menu.Items.Add(new Separator());
+            Add(MessageActions.Delete, "O'chirish", SymbolRegular.Delete20, main.DeleteCommand);
         }
     }
 }

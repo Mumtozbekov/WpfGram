@@ -20,11 +20,13 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
-  <!-- Only the pure ordering logic is shared; the WPF/TDLib app itself is not referenced. -->
+  <!-- Only pure logic (no WPF or TDLib types) is shared; the WPF/TDLib app itself is not referenced. -->
   <ItemGroup>
     <Compile Include="..\WpfGram\Services\Telegram\ChatListOrder.cs" Link="Shared\ChatListOrder.cs" />
     <Compile Include="..\WpfGram\Rendering\TextSegmenter.cs" Link="Shared\TextSegmenter.cs" />
     <Compile Include="..\WpfGram\Rendering\LinkPolicy.cs" Link="Shared\LinkPolicy.cs" />
+    <Compile Include="..\WpfGram\Services\Telegram\MessageList.cs" Link="Shared\MessageList.cs" />
+    <Compile Include="..\WpfGram\ViewModels\MessageActionRules.cs" Link="Shared\MessageActionRules.cs" />
   </ItemGroup>
 
 </Project>

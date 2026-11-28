@@ -16,5 +16,11 @@ namespace WpfGram.Services.Telegram
         /// <exception cref="WpfGram.Extensions.TdException">TDLib returned an error.</exception>
         /// <exception cref="System.TimeoutException">No answer in time.</exception>
         Task<T> SendAsync<T>(TdApi.Function fn, CancellationToken ct = default) where T : TdApi.BaseObject;
+
+        /// <summary>
+        /// Runs one of the few TDLib functions that work synchronously (e.g. ParseTextEntities) and
+        /// returns its result, which is <see cref="TdApi.Error"/> on failure. Does not need a client.
+        /// </summary>
+        TdApi.BaseObject Execute(TdApi.Function fn);
     }
 }

@@ -36,6 +36,7 @@
                            IsPaneOpen="False" PaneDisplayMode="Bottom"
                            IsPaneVisible="False" Grid.RowSpan="2" Grid.ColumnSpan="2"  x:Name="RootNavigation"/>
         
-        <ContentPresenter x:Name="RootContentDialog" Grid.Row="0" Grid.RowSpan="5" />
+        <!-- Host for ContentDialogs (delete, forward): must cover the whole window so they are centred. -->
+        <ContentPresenter x:Name="RootContentDialog" Grid.Row="0" Grid.RowSpan="2" Grid.ColumnSpan="2" Panel.ZIndex="100" />
     </Grid>
 </ui:FluentWindow>

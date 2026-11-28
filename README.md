@@ -30,6 +30,7 @@ What works today:
 
 **Chat list**
 - Chats in Telegram's own order, pinned chats with a pin icon
+- Drafts shown as a red "Qoralama:" line
 - **All / Archive** switch
 - Unread badge (grey for muted chats)
 - Avatars, last message preview and time
@@ -49,7 +50,15 @@ What works today:
 - Reactions (read-only)
 - Read state of outgoing messages
 - Service messages for members joining, leaving, being added or removed
-- Sending text messages
+- Sending text messages: Enter sends, Shift+Enter adds a line, optional Telegram MarkdownV2
+  (`*bold*`, `_italic_`, `||spoiler||`, `` `code` ``, `[text](url)`; text that is not valid
+  MarkdownV2 is sent as typed)
+- Send state of outgoing messages: clock while sending, red "!" if it failed (with **Resend**)
+- Message menu (right click): reply, edit, copy text, copy link (supergroups and channels),
+  forward to another chat, delete for me or for everyone, as far as Telegram allows
+- Reply and edit panel above the input, Esc cancels
+- Drafts: saved when you leave a chat, restored when you come back, shown in the chat list
+- Edited messages update in place and are marked "tahrirlangan"
 
 **Local data**
 - Everything is stored under `%LocalAppData%\WpfGram` (`tdlib\`, `files\`, `logs\`)
@@ -109,7 +118,7 @@ If no credentials are found, the app shows an error and exits.
 ## Roadmap
 
 - Hashtag search and custom emoji
-- Reply to, edit and delete messages
+- Forwarding several messages at once, server-side chat search in the forward dialog
 - Chat folders
 - Search (chats and messages)
 - Voice messages
