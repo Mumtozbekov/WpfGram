@@ -47,4 +47,5 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+# Binaries are stored in Git LFS (TDLib native libraries, Telegram.Td.dll)
 *.dll filter=lfs diff=lfs merge=lfs -text
