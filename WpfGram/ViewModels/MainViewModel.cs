@@ -17,6 +17,7 @@ using Telegram.Td.Api;
 
 using WpfGram.Extensions;
 using WpfGram.Helpers;
+using WpfGram.Rendering;
 using WpfGram.Services.Telegram;
 using WpfGram.TgHandlers;
 
@@ -47,6 +48,7 @@ namespace WpfGram.ViewModels
         private readonly ChatStore _chatStore;
         private readonly ChatListRegistry _chatLists;
         private readonly ChatViewModelFactory _chatFactory;
+        private readonly ITelegramClient _client;
         // Kept for the lifetime of this (singleton) view model.
         private readonly List<IDisposable> _subscriptions;
 
@@ -56,8 +58,9 @@ namespace WpfGram.ViewModels
         private object _attachment = new();
         private bool _isLoading;
 
-        public MainViewModel(UpdateRouter router, ChatStore chatStore, UserStore userStore, ChatListRegistry chatLists, ChatViewModelFactory chatFactory)
+        public MainViewModel(UpdateRouter router, ChatStore chatStore, UserStore userStore, ChatListRegistry chatLists, ChatViewModelFactory chatFactory, ITelegramClient client)
         {
+            _client = client;
             _chatStore = chatStore;
             _chatLists = chatLists;
             _chatFactory = chatFactory;
@@ -286,6 +289,42 @@ namespace WpfGram.ViewModels
         }
 
         #endregion
+
+        /// <summary>
+        /// Opens the chat behind a clicked mention: @username via SearchPublicChat, a user id
+        /// (TextEntityTypeMentionName) via CreatePrivateChat. Used by FormattedTextRenderer.
+        /// </summary>
+        [RelayCommand]
+        private async Task OpenMentionAsync(MentionTarget? target)
+        {
+            if (target == null)
+                return;
+            try
+            {
+                Chat chat = target.UserId is long userId
+                    ? await _client.SendAsync<Chat>(new CreatePrivateChat(userId, false))
+                    : await _client.SendAsync<Chat>(new SearchPublicChat(target.Username ?? string.Empty));
+                OpenChat(chat.Id);
+            }
+            catch (Exception ex) when (ex is TdException || ex is TimeoutException)
+            {
+                Debug.WriteLine($"[MainViewModel.OpenMention] {target}: {ex}");
+                MessageBox.Show($"Chatni ochib bo'lmadi:\n{ex.Message}", "WpfGram", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        }
+
+        /// <summary>Selects a chat even if it is not in the visible part of the list. UI thread only.</summary>
+        private void OpenChat(long chatId)
+        {
+            var vm = GetOrCreateChat(chatId);
+            if (vm == null)
+                return;
+
+            SelectedChat = vm;
+            if (vm.Messages.Count == 0)
+                vm.GetMessages(100, true).Forget();
+            vm.GetUser().Forget();
+        }
 
         private void OnUserUpdated(User user)
         {

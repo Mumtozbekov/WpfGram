@@ -6,7 +6,7 @@
       xmlns:local="clr-namespace:WpfGram.Pages" 
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" 
       xmlns:controls="clr-namespace:WpfGram.Controls" 
-      xmlns:emoji="clr-namespace:Emoji.Wpf;assembly=Emoji.Wpf" 
+      xmlns:emoji="clr-namespace:EmojiRendering;assembly=EmojiRendering" 
       xmlns:converters="clr-namespace:WpfGram.Converters"
       xmlns:utils="clr-namespace:WpfGram.Utils"
       xmlns:app="clr-namespace:WpfGram"
@@ -170,7 +170,7 @@
                                             <ColumnDefinition Width="auto"/>
                                         </Grid.ColumnDefinitions>
 
-                                        <emoji:TextBlock
+                                        <emoji:EmojiTextBlock
                                             Text="{Binding Chat.Title}"
                                             Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"
                                             FontSize="13" VerticalAlignment="Center"

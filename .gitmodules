@@ -1,0 +1,3 @@
+[submodule "external/EmojiRendering"]
+	path = external/EmojiRendering
+	url = https://github.com/Mumtozbekov/EmojiRendering.git

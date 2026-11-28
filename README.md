@@ -38,8 +38,11 @@ What works today:
 
 **Messages**
 - History with loading on scroll
-- Text messages with emoji
-- Photos: blurred preview, download, full-size media viewer
+- Formatted text: bold, italic, underline, strikethrough, inline code, code blocks with a Copy
+  button, quotes, spoilers (click to reveal), links, e-mail and phone links, mentions (click to open
+  the chat) and highlighted hashtags. Only http, https, tg, mailto and tel links are opened.
+- Colour emoji everywhere, drawn by [EmojiRendering](https://github.com/Mumtozbekov/EmojiRendering)
+- Photos: blurred preview, download, full-size media viewer, formatted captions
 - Stickers: static (WebP) and animated (TGS/Lottie), premium sticker animation
 - Animated emoji, including the click effect
 - Reply preview with the replied-to sender
@@ -63,12 +66,14 @@ To build it you also need the [.NET 8 SDK](https://dotnet.microsoft.com/download
 
 ## Build
 
-1. Clone with LFS so the native libraries are downloaded:
+1. Clone with LFS (native libraries) and submodules (EmojiRendering):
 
    ```
    git lfs install
-   git clone https://github.com/Mumtozbekov/WpfGram.git
+   git clone --recurse-submodules https://github.com/Mumtozbekov/WpfGram.git
    ```
+
+   In an existing clone: `git submodule update --init`.
 
 2. Get your own Telegram API credentials. Sign in at [my.telegram.org](https://my.telegram.org),
    open **API development tools** and create an application. Copy its `api_id` and `api_hash`.
@@ -103,7 +108,7 @@ If no credentials are found, the app shows an error and exits.
 
 ## Roadmap
 
-- Formatted text (bold, italic, links, mentions, code)
+- Hashtag search and custom emoji
 - Reply to, edit and delete messages
 - Chat folders
 - Search (chats and messages)

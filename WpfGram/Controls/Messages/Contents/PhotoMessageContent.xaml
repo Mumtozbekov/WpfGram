@@ -4,9 +4,10 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:WpfGram.Controls" 
-             xmlns:emoji="clr-namespace:Emoji.Wpf;assembly=Emoji.Wpf"
+             xmlns:emoji="clr-namespace:EmojiRendering;assembly=EmojiRendering"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:utils="clr-namespace:WpfGram.Utils"
+             xmlns:rendering="clr-namespace:WpfGram.Rendering"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Style>
@@ -38,7 +39,7 @@
                                     Background="#20000000" Height="42" Width="42" Padding="0">
                                 <ui:SymbolIcon Symbol="ArrowCircleDown24" FontSize="32"  Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}" />
                             </ui:Button>
-                            <emoji:TextBlock  Text="{Binding Content.Caption.Text}" 
+                            <emoji:EmojiTextBlock  rendering:FormattedTextView.Text="{Binding Content.Caption}" 
                                               Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}" 
                                               Grid.Row="1" MaxWidth="{Binding ElementName=Preview,Path=ActualWidth}" 
                                               Margin="5" TextWrapping="Wrap" />

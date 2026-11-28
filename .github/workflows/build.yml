@@ -21,10 +21,11 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - name: Checkout (with LFS binaries)
+      - name: Checkout (with LFS binaries and the EmojiRendering submodule)
         uses: actions/checkout@v4
         with:
           lfs: true
+          submodules: true
 
       - name: Setup .NET 8
         uses: actions/setup-dotnet@v4
@@ -48,10 +49,11 @@ jobs:
       contents: write
 
     steps:
-      - name: Checkout (with LFS binaries)
+      - name: Checkout (with LFS binaries and the EmojiRendering submodule)
         uses: actions/checkout@v4
         with:
           lfs: true
+          submodules: true
 
       - name: Setup .NET 8
         uses: actions/setup-dotnet@v4

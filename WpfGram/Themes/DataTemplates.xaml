@@ -4,7 +4,7 @@
     xmlns:local="clr-namespace:WpfGram"
     xmlns:converters="clr-namespace:WpfGram.Converters"
     xmlns:material="http://materialdesigninxaml.net/winfx/xaml/themes"
-    xmlns:emoji="clr-namespace:Emoji.Wpf;assembly=Emoji.Wpf" 
+    xmlns:emoji="clr-namespace:EmojiRendering;assembly=EmojiRendering" 
     xmlns:TdApi="clr-namespace:Telegram.Td.Api;assembly=Telegram.Td" 
     xmlns:viewModels ="clr-namespace:WpfGram.ViewModels"
     xmlns:controls="clr-namespace:WpfGram.Controls" 
@@ -162,7 +162,7 @@
                                 <Rectangle Width="2"  Margin="0" RadiusX="0" Grid.Row="0" RadiusY="2" Fill="{Binding ReplyToMessage.SenderId,Converter={converters:IdToColorConverter}}"/>
                                 <StackPanel Grid.Column="1" Margin="6,3" VerticalAlignment="Center" >
 
-                                    <emoji:TextBlock TextTrimming="CharacterEllipsis"
+                                    <emoji:EmojiTextBlock TextTrimming="CharacterEllipsis"
                                                  Text="{Binding ReplyToUserName}"
                                                  Grid.Column="1"
                                                  FontSize="16"
@@ -179,7 +179,7 @@
 
                             </Grid>
 
-                            <emoji:TextBlock
+                            <emoji:EmojiTextBlock
                             TextWrapping="Wrap"
                             Name="tbContent"
                             Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"
@@ -213,7 +213,7 @@
                                                         <Border  Padding="6,0,6,5"  >
                                                             <StackPanel Orientation="Horizontal">
 
-                                                                <emoji:TextBlock Text="{Binding Type.Emoji}"  FontSize="16" Height="22" Padding="0" />
+                                                                <emoji:EmojiTextBlock Text="{Binding Type.Emoji}"  FontSize="16" Height="22" Padding="0" />
                                                                 <TextBlock Text="{Binding TotalCount}"  Margin="2,0" Foreground="{ui:ThemeResource SystemAccentColorPrimaryBrush}"/>
                                                             </StackPanel>
                                                         </Border>
@@ -394,7 +394,7 @@
 
 
 
-                        <emoji:TextBlock
+                        <emoji:EmojiTextBlock
                             TextWrapping="Wrap"
                             Name="tbContent"
                             Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"
@@ -570,7 +570,7 @@
                 Margin="0,30"/>-->
                         <Image DataContext="{Binding Content, Converter={converters:ImageStickerConverter}}" Source="{Binding Path=Result}" Height="160" Width="160"  Stretch="Uniform"/>
 
-                        <!--<emoji:TextBlock
+                        <!--<emoji:EmojiTextBlock
                             TextWrapping="Wrap"
                             Name="tbContent"
                             Foreground="{DynamicResource SecondaryForeground}"
@@ -578,7 +578,7 @@
                             Margin="5"
                             Text="{Binding }" 
                             FontStyle="Italic"/>
-                        <emoji:TextBlock
+                        <emoji:EmojiTextBlock
                             Visibility="Hidden"
                             Text="{Binding Content,Converter={converters:StickerConverter}}" 
                             />-->
@@ -743,7 +743,7 @@
                             FileName="{Binding Path=Result}"
                 Margin="0,0"/>-->
 
-                        <!--<emoji:TextBlock
+                        <!--<emoji:EmojiTextBlock
                             TextWrapping="Wrap"
                             Name="tbContent"
                             Foreground="{DynamicResource SecondaryForeground}"
@@ -751,7 +751,7 @@
                             Margin="5"
                             Text="{Binding }" 
                             FontStyle="Italic"/>
-                        <emoji:TextBlock
+                        <emoji:EmojiTextBlock
                             Visibility="Hidden"
                             Text="{Binding Content,Converter={converters:StickerConverter}}" 
                             />-->

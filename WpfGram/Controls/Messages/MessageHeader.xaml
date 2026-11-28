@@ -4,7 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:WpfGram.Controls" 
-             xmlns:emoji="clr-namespace:Emoji.Wpf;assembly=Emoji.Wpf" 
+             xmlns:emoji="clr-namespace:EmojiRendering;assembly=EmojiRendering" 
              xmlns:converters="clr-namespace:WpfGram.Converters" 
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              mc:Ignorable="d" 
@@ -14,7 +14,7 @@
     <UserControl.Template>
         <ControlTemplate TargetType="UserControl">
             <StackPanel Margin="8,5,14,4">
-                <emoji:TextBlock Name="tbSenderName" Visibility="{Binding Message.IsOutgoing, Converter={converters:InverseBoolToVisibilityConverter}}" 
+                <emoji:EmojiTextBlock Name="tbSenderName" Visibility="{Binding Message.IsOutgoing, Converter={converters:InverseBoolToVisibilityConverter}}" 
                                  Text="{Binding SenderName}" FontSize="16"
                                  FontWeight="SemiBold"
                                  Foreground="{Binding SenderId,Converter={converters:IdToColorConverter}}"/>
@@ -33,7 +33,7 @@
                     <!--<Rectangle Width="2"   Margin="0" RadiusX="0" Grid.Row="0" RadiusY="4" Fill="{Binding ReplyToMessage.SenderId,Converter={converters:IdToColorConverter}}"/>-->
                     <StackPanel Grid.Column="1" Margin="6,3" VerticalAlignment="Center" >
 
-                        <emoji:TextBlock TextTrimming="CharacterEllipsis"
+                        <emoji:EmojiTextBlock TextTrimming="CharacterEllipsis"
                                Text="{Binding ReplyToUserName}"
                                Grid.Column="1"
                                FontSize="16"
