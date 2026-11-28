@@ -1,6 +1,8 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+
+using WpfGram.Utils;
 
 namespace WpfGram.Tests;
 
@@ -141,5 +143,67 @@ public class ThemeTokenTests
             return c <= 0.03928 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
         }
         return 0.2126 * Channel(0) + 0.7152 * Channel(2) + 0.0722 * Channel(4);
+    }
+}
+
+public class PeerColorTests
+{
+    [Theory]
+    [InlineData(0L, 0)]
+    [InlineData(7L, 0)]
+    [InlineData(8L, 1)]
+    [InlineData(123456789L, 123456789 % 7)]
+    public void User_ids_use_id_mod_7(long userId, int expected)
+    {
+        Assert.Equal(expected, PeerColor.Index(userId));
+        Assert.Equal((int)Math.Abs(userId % 7), PeerColor.Index(userId));
+    }
+
+    [Fact]
+    public void Basic_group_uses_its_bare_chat_id()
+    {
+        // TDLib chat id of basic group 12345 is -12345.
+        Assert.Equal(12345L, PeerColor.BareId(-12345));
+        Assert.Equal((int)(12345 % 7), PeerColor.Index(-12345));
+    }
+
+    [Fact]
+    public void Supergroup_and_channel_use_the_bare_channel_id()
+    {
+        // TDLib chat id of channel 1234567890 is -1001234567890.
+        Assert.Equal(1234567890L, PeerColor.BareId(-1001234567890));
+        Assert.Equal((int)(1234567890 % 7), PeerColor.Index(-1001234567890));
+        // The largest channel id TDLib allows (10^12 - 2^31 - 1).
+        Assert.Equal(997852516351L, PeerColor.BareId(-1997852516351));
+    }
+
+    [Fact]
+    public void Secret_chat_ids_stay_in_range()
+    {
+        int index = PeerColor.Index(-2000000000000 + 42);
+        Assert.InRange(index, 0, PeerColor.Count - 1);
+    }
+
+    [Fact]
+    public void Avatar_and_name_of_the_same_peer_have_the_same_hue()
+    {
+        // accent index -> avatar colour, sender-name token: red, orange, violet, green, cyan, blue, pink.
+        string[] expectedNames = { "WgSenderName7", "WgSenderName1", "WgSenderName2", "WgSenderName4",
+                                   "WgSenderName6", "WgSenderName3", "WgSenderName5" };
+        for (long id = 0; id < 7; id++)
+            Assert.Equal(expectedNames[id], PeerColor.SenderNameKey(id));
+        Assert.Equal(7, PeerColor.AvatarColors.Distinct().Count());
+    }
+
+    [Fact]
+    public void White_letter_is_readable_on_every_avatar()
+    {
+        // AA for large text (the letter is one big glyph) is 3:1. The design's orange #B87326 is the
+        // lowest at 3.81:1; the others are above 4.5:1.
+        foreach (string color in PeerColor.AvatarColors)
+        {
+            double ratio = ThemeTokenTests.Contrast("#FFFFFF", color);
+            Assert.True(ratio >= 3.0, $"{color}: {ratio:F2}:1");
+        }
     }
 }

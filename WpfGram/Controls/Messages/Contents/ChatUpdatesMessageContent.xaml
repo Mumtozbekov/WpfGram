@@ -9,10 +9,10 @@
              d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Resources>
         <DataTemplate x:Key="AddChatMemberTemplate">
-            <Border Background="{ui:ThemeResource ControlFillColorDefaultBrush}" Padding="6,4" CornerRadius="10" 
+            <Border Background="{DynamicResource WgPill}" Padding="6,4" CornerRadius="10" 
                     HorizontalAlignment="Center">
                 <ui:TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType=local:ChatUpdatesMessageContent},Path=TextContent}"
-                              Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"/>
+                              Foreground="{DynamicResource WgText}"/>
             </Border>
         </DataTemplate>
     </UserControl.Resources>

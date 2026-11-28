@@ -5,16 +5,6 @@
                     xmlns:converters="clr-namespace:WpfGram.Converters"
                     xmlns:utils="clr-namespace:WpfGram.Utils"
                     xmlns:sys="clr-namespace:System;assembly=netstandard">
-    <Color x:Key="MaterialDesignShadow">#000000</Color>
-    
-    <DropShadowEffect x:Key="MaterialDesignShadowDepth1"
-                    BlurRadius="5"
-                    Direction="270"
-                    Opacity=".42"
-                    RenderingBias="Performance"
-                    ShadowDepth="1"
-                    Color="{StaticResource MaterialDesignShadow}"
-                     />
     <Style TargetType="{x:Type ListBoxItem}" x:Key="hoverlessListItem">
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="Template">
@@ -34,12 +24,12 @@
         </Setter>
     </Style>
     <Style TargetType="{x:Type controls:DrawerHost}">
-        <Setter Property="BottomDrawerBackground" Value="{ui:ThemeResource ApplicationBackgroundBrush}" />
+        <Setter Property="BottomDrawerBackground" Value="{DynamicResource WgListBg}" />
         <Setter Property="ClipToBounds" Value="True" />
         <Setter Property="IsTabStop" Value="False" />
-        <Setter Property="LeftDrawerBackground" Value="{ui:ThemeResource ApplicationBackgroundBrush}" />
-        <Setter Property="OverlayBackground" Value="{ui:ThemeResource ApplicationBackgroundBrush}" />
-        <Setter Property="RightDrawerBackground" Value="{ui:ThemeResource ApplicationBackgroundBrush}" />
+        <Setter Property="LeftDrawerBackground" Value="{DynamicResource WgListBg}" />
+        <Setter Property="OverlayBackground" Value="{DynamicResource WgListBg}" />
+        <Setter Property="RightDrawerBackground" Value="{DynamicResource WgListBg}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type controls:DrawerHost}">
@@ -577,7 +567,7 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
-        <Setter Property="TopDrawerBackground" Value="{ui:ThemeResource ApplicationBackgroundBrush}" />
+        <Setter Property="TopDrawerBackground" Value="{DynamicResource WgListBg}" />
         <Setter Property="utils:ElevationAssist.Elevation" Value="Dp8" />
     </Style>
 

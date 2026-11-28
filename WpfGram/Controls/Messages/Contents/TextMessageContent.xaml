@@ -17,7 +17,7 @@
                         <emoji:EmojiTextBlock
                             TextWrapping="Wrap"
                             Name="tbContent"
-                            Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"
+                            Foreground="{DynamicResource WgText}"
                             FontSize="{DynamicResource MessageFontSize}"
                             Margin="0"
                             rendering:FormattedTextView.Text="{Binding Content.Text}" />

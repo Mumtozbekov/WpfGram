@@ -14,8 +14,8 @@
     <Grid>
         <StackPanel MaxWidth="360" VerticalAlignment="Center">
             <lottie:LottieAnimationView AutoPlay="True" FileName="{Binding AnimationSource}"/>
-            <TextBlock Text="{loc:Tr Auth_CodeTitle}" Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}" HorizontalAlignment="Center" FontSize="22" />
-            <TextBlock Text="{loc:Tr Auth_CodeHint}" Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" TextAlignment="Center" Margin="0,12" TextWrapping="Wrap" MaxWidth="300"  />
+            <TextBlock Text="{loc:Tr Auth_CodeTitle}" Foreground="{DynamicResource WgText}" HorizontalAlignment="Center" FontSize="22" />
+            <TextBlock Text="{loc:Tr Auth_CodeHint}" Foreground="{DynamicResource WgTextMuted}" TextAlignment="Center" Margin="0,12" TextWrapping="Wrap" MaxWidth="300"  />
             <ui:TextBox Text="{Binding ConfirmationCode, UpdateSourceTrigger=PropertyChanged}" Margin="0,12"/>
             <ui:Button Appearance="Primary" IsDefault="True" Command="{Binding ConfirmCodeCommand}" Content="{loc:Tr Common_Ok}"  HorizontalAlignment="Stretch"/>
         </StackPanel>

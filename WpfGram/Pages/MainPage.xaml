@@ -23,14 +23,14 @@
             <Setter Property="Margin" Value="8,10,0,4"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{ui:ThemeResource TextFillColorSecondaryBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource WgTextMuted}"/>
         </Style>
 
         <!-- 36 px round avatar of a ChatViewModel: first letter, photo on top when downloaded. -->
         <DataTemplate x:Key="SearchAvatarTemplate">
             <Grid Width="36" Height="36">
-                <Border CornerRadius="18" Background="{ui:ThemeResource SystemAccentColorSecondaryBrush}"/>
-                <TextBlock Text="{Binding Chat.Title, Converter={converters:GetFirstCharacterConverter}}" Foreground="White"
+                <Border CornerRadius="18" Background="{Binding Chat.Id, Converter={converters:IdToColorConverter}}"/>
+                <TextBlock Text="{Binding Chat.Title, Converter={converters:GetFirstCharacterConverter}}" Foreground="{DynamicResource WgOnAccent}"
                            FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 <Image Source="{Binding Photo, TargetNullValue={x:Null}}" RenderOptions.BitmapScalingMode="Fant">
                     <Image.Clip>
@@ -53,7 +53,7 @@
                     <ContentControl Content="{Binding}" ContentTemplate="{StaticResource SearchAvatarTemplate}" Margin="0,0,10,0"/>
                     <emoji:EmojiTextBlock Grid.Column="1" Text="{Binding Chat.Title}" FontSize="14" VerticalAlignment="Center"
                                           TextTrimming="CharacterEllipsis"
-                                          Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"/>
+                                          Foreground="{DynamicResource WgText}"/>
                 </Grid>
             </ui:Button>
         </DataTemplate>
@@ -92,7 +92,7 @@
                                 </Ellipse.Fill>
                             </Ellipse>
                             <StackPanel Grid.Column="2" VerticalAlignment="Center" >
-                                <ui:TextBlock FontSize="16" TextTrimming="CharacterEllipsis" Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}">
+                                <ui:TextBlock FontSize="16" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource WgText}">
                                     <ui:TextBlock.Text>
                                         <MultiBinding StringFormat="{}{0} {1}">
                                             <Binding Source="{x:Static app:Global.Data}" Path="User.FirstName"/>
@@ -100,7 +100,7 @@
                                         </MultiBinding>
                                     </ui:TextBlock.Text>
                                 </ui:TextBlock>
-                                <ui:TextBlock FontSize="14" Text="{Binding Source={x:Static app:Global.Data}, Path=User.PhoneNumber, StringFormat='+{0}'}" Foreground="{ui:ThemeResource TextFillColorTertiaryBrush}"/>
+                                <ui:TextBlock FontSize="14" Text="{Binding Source={x:Static app:Global.Data}, Path=User.PhoneNumber, StringFormat='+{0}'}" Foreground="{DynamicResource WgTextMuted}"/>
                             </StackPanel>
                         </Grid>
                     </Grid>
@@ -133,7 +133,7 @@
                     <ToggleButton x:Name="tgb"  VerticalAlignment="Top" >
                         <ui:SymbolIcon Symbol="List24"/>
                     </ToggleButton>
-                    <ui:TextBlock Grid.Column="2" Margin="12,0" Text="WpfGram" VerticalAlignment="Center" Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"/>
+                    <ui:TextBlock Grid.Column="2" Margin="12,0" Text="WpfGram" VerticalAlignment="Center" Foreground="{DynamicResource WgText}"/>
                 </Grid>
                 <Grid Grid.Row="1" >
                     <Grid.ColumnDefinitions>
@@ -174,20 +174,20 @@
                                 <ui:SymbolIcon Symbol="{Binding Icon}" FontSize="15" Margin="0,0,5,0" VerticalAlignment="Center"/>
                                 <emoji:EmojiTextBlock Text="{Binding Name}" FontSize="13" VerticalAlignment="Center"
                                                       MaxWidth="120" TextTrimming="CharacterEllipsis"
-                                                      Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"/>
+                                                      Foreground="{DynamicResource WgText}"/>
                                 <Border Margin="5,0,0,0" Padding="5,0" MinWidth="18" Height="18" CornerRadius="9" VerticalAlignment="Center"
                                         Visibility="{Binding UnreadCount, Converter={converters:NonZeroToVisibilityConverter}}">
                                     <Border.Style>
                                         <Style TargetType="Border">
-                                            <Setter Property="Background" Value="{ui:ThemeResource SystemAccentColorPrimaryBrush}"/>
+                                            <Setter Property="Background" Value="{DynamicResource WgAccent}"/>
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding IsUnreadMuted}" Value="True">
-                                                    <Setter Property="Background" Value="#8A8A8A"/>
+                                                    <Setter Property="Background" Value="{DynamicResource WgMutedBadge}"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
                                     </Border.Style>
-                                    <TextBlock Text="{Binding UnreadCount}" FontSize="11" Foreground="White"
+                                    <TextBlock Text="{Binding UnreadCount}" FontSize="11" Foreground="{DynamicResource WgOnAccent}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                             </StackPanel>
@@ -234,12 +234,12 @@
                                             <ContentControl Grid.RowSpan="2" Content="{Binding Chat}" ContentTemplate="{StaticResource SearchAvatarTemplate}" Margin="0,0,10,0"/>
                                             <emoji:EmojiTextBlock Grid.Column="1" Text="{Binding Chat.Chat.Title}" FontSize="13"
                                                                   TextTrimming="CharacterEllipsis"
-                                                                  Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"/>
+                                                                  Foreground="{DynamicResource WgText}"/>
                                             <TextBlock Grid.Column="2" Text="{loc:Date Date}" FontSize="11"
-                                                       Margin="6,0,0,0" Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"/>
+                                                       Margin="6,0,0,0" Foreground="{DynamicResource WgTextMuted}"/>
                                             <controls:MessagePreviewer Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
                                                                        DataContext="{Binding Message.Content}" MaxHeight="20"
-                                                                       Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"/>
+                                                                       Foreground="{DynamicResource WgTextMuted}"/>
                                         </Grid>
                                     </ui:Button>
                                 </DataTemplate>
@@ -283,14 +283,14 @@
                                         Height="46"
                                         Width="46"
                                         CornerRadius="25" ClipToBounds="True"
-                                        Background="{ui:ThemeResource SystemAccentColorSecondaryBrush}"/>
+                                        Background="{Binding Chat.Id, Converter={converters:IdToColorConverter}}"/>
 
 
                                         <TextBlock
                                         Padding="0"
                                         Name="tbTitle"
                                         Text="{Binding Chat.Title,Converter={converters:GetFirstCharacterConverter}}"
-                                        Foreground="White"
+                                        Foreground="{DynamicResource WgOnAccent}"
                                         FontSize="18"
                                         HorizontalAlignment="Center"
                                         VerticalAlignment="Center" />
@@ -302,7 +302,7 @@
                                             </Image.Clip>
                                         </Image>
 
-                                        <Rectangle Width="12" Height="12" Visibility="Collapsed" x:Name="rectOnline" Fill="#63b6ff" Margin="2,2,2,0" StrokeThickness="2" Stroke="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem},Path=Background}" RadiusX="5" RadiusY="5" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
+                                        <Rectangle Width="12" Height="12" Visibility="Collapsed" x:Name="rectOnline" Fill="{DynamicResource WgOnline}" Margin="2,2,2,0" StrokeThickness="2" Stroke="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem},Path=Background}" RadiusX="5" RadiusY="5" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
                                     </Grid>
 
                                     <Grid 
@@ -321,7 +321,7 @@
 
                                         <emoji:EmojiTextBlock
                                             Text="{Binding Chat.Title}"
-                                            Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"
+                                            Foreground="{DynamicResource WgText}"
                                             FontSize="13" VerticalAlignment="Center"
                                             TextTrimming="CharacterEllipsis"
                                             Padding="0" />
@@ -330,7 +330,7 @@
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
                                                     Grid.Row="1" Grid.Column="1">
                                             <ui:SymbolIcon Symbol="Pin20" FontSize="14" Margin="0,0,4,0" VerticalAlignment="Center"
-                                                           Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"
+                                                           Foreground="{DynamicResource WgTextMuted}"
                                                            Visibility="{Binding IsPinned,Converter={StaticResource BoolToVisibilityConverter}}"/>
                                             <Border x:Name="badge"
                                                 Visibility="{Binding UnreadCount,Converter={converters:NonZeroToVisibilityConverter},Mode=OneWay}"
@@ -338,17 +338,17 @@
                                                 Padding="6,2,6,0" Height="20" MinWidth="20" CornerRadius="10">
                                                 <Border.Style>
                                                     <Style TargetType="Border">
-                                                        <Setter Property="Background" Value="{ui:ThemeResource SystemAccentColorPrimaryBrush}"/>
+                                                        <Setter Property="Background" Value="{DynamicResource WgAccent}"/>
                                                         <Style.Triggers>
                                                             <!-- Muted chats: grey badge -->
                                                             <DataTrigger Binding="{Binding IsMuted}" Value="True">
-                                                                <Setter Property="Background" Value="#8A8A8A"/>
+                                                                <Setter Property="Background" Value="{DynamicResource WgMutedBadge}"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
                                                 </Border.Style>
 
-                                                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" FontWeight="Medium" Text="{Binding UnreadCount}"/>
+                                                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource WgOnAccent}" FontWeight="Medium" Text="{Binding UnreadCount}"/>
                                             </Border>
                                         </StackPanel>
 
@@ -359,16 +359,16 @@
                                                 <ColumnDefinition Width="Auto"/>
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{loc:Tr ChatList_Draft}" Foreground="#E53935" FontSize="14" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{loc:Tr ChatList_Draft}" Foreground="{DynamicResource WgDanger}" FontSize="14" VerticalAlignment="Center"/>
                                             <emoji:EmojiTextBlock Grid.Column="1" Text="{Binding DraftText}" FontSize="14" VerticalAlignment="Center"
                                                                   TextTrimming="CharacterEllipsis"
-                                                                  Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"/>
+                                                                  Foreground="{DynamicResource WgTextMuted}"/>
                                         </Grid>
                                         <controls:MessagePreviewer Grid.Row="1"
                                                            Visibility="{Binding DataContext.HasDraft, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Converter={converters:InverseBoolToVisibilityConverter}}"
                                                            IsSelected="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem},Path=IsSelected, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
                                                            DataContext="{Binding LastMessage.Content,UpdateSourceTrigger=PropertyChanged}" 
-                                                           Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"
+                                                           Foreground="{DynamicResource WgTextMuted}"
                                                            />
                                         <controls:ChatActionView x:Name="ActionView"
                                                         DataContext="{Binding Action,UpdateSourceTrigger=PropertyChanged}" 
@@ -377,7 +377,7 @@
                                         <TextBlock
                                         Text="{Binding Action,FallbackValue=Action}"
                                         Grid.Row="1"
-                                        Foreground="{ui:ThemeResource SystemAccentColorPrimaryBrush}"
+                                        Foreground="{DynamicResource WgAccentText}"
                                         FontSize="15"
                                         VerticalAlignment="Top" />
                                     </Grid>
@@ -399,7 +399,7 @@
                     </Grid.RowDefinitions>
 
                     <!-- Chat header: title and 🔍; while searching, the in-chat search bar instead. -->
-                    <Border Background="{ui:ThemeResource ControlFillColorDefaultBrush}" Padding="12,4,6,4"
+                    <Border Background="{DynamicResource WgListBg}" Padding="12,4,6,4"
                             Visibility="{Binding SelectedChat, Converter={converters:NullableToVisibilityConverter}}">
                         <Grid MinHeight="34">
                             <Grid Visibility="{Binding IsChatSearchOpen, Converter={converters:InverseBoolToVisibilityConverter}}">
@@ -409,7 +409,7 @@
                                 </Grid.ColumnDefinitions>
                                 <emoji:EmojiTextBlock Text="{Binding SelectedChat.Chat.Title}" FontSize="15" FontWeight="SemiBold"
                                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                                                      Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"/>
+                                                      Foreground="{DynamicResource WgText}"/>
                                 <ui:Button Grid.Column="1" Appearance="Transparent" Width="32" Height="32" Padding="0"
                                            ToolTip="{loc:Tr ChatSearch_Placeholder}" Command="{Binding OpenChatSearchCommand}">
                                     <ui:SymbolIcon Symbol="Search20" FontSize="16"/>
@@ -428,7 +428,7 @@
                                             Text="{Binding ChatSearchQuery, UpdateSourceTrigger=PropertyChanged}"
                                             PreviewKeyDown="ChatSearchBox_PreviewKeyDown"/>
                                 <TextBlock Grid.Column="1" Text="{Binding ChatSearchStatus}" Margin="8,0" VerticalAlignment="Center"
-                                           Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"/>
+                                           Foreground="{DynamicResource WgTextMuted}"/>
                                 <ui:Button Grid.Column="2" Appearance="Transparent" Width="32" Height="32" Padding="0"
                                            ToolTip="{loc:Tr ChatSearch_Older}" Command="{Binding ChatSearchOlderCommand}"
                                            IsEnabled="{Binding CanChatSearchOlder}">
@@ -509,7 +509,7 @@
 
                     </controls:KeepItemsInViewListBox>
 
-                    <Border Grid.Row="2" Background="{ui:ThemeResource ControlFillColorDefaultBrush}" Padding="0,4">
+                    <Border Grid.Row="2" Background="{DynamicResource WgListBg}" Padding="0,4">
                       <StackPanel>
                         <!-- Reply / edit panel: what is being replied to or edited; ✕ or Esc cancels. -->
                         <Grid Margin="10,2,4,6"
@@ -520,7 +520,7 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <ui:SymbolIcon VerticalAlignment="Center" FontSize="20" Margin="0,0,10,0"
-                                           Foreground="{ui:ThemeResource SystemAccentColorPrimaryBrush}">
+                                           Foreground="{DynamicResource WgAccentText}">
                                 <ui:SymbolIcon.Style>
                                     <Style TargetType="ui:SymbolIcon">
                                         <Setter Property="Symbol" Value="ArrowReply20"/>
@@ -533,13 +533,13 @@
                                 </ui:SymbolIcon.Style>
                             </ui:SymbolIcon>
                             <Border Grid.Column="1" BorderThickness="2,0,0,0" Padding="8,0,0,0"
-                                    BorderBrush="{ui:ThemeResource SystemAccentColorPrimaryBrush}">
+                                    BorderBrush="{DynamicResource WgAccentText}">
                                 <StackPanel>
                                     <emoji:EmojiTextBlock Text="{Binding ComposerTitle}" FontSize="13" FontWeight="SemiBold"
                                                           TextTrimming="CharacterEllipsis"
-                                                          Foreground="{ui:ThemeResource SystemAccentColorPrimaryBrush}"/>
+                                                          Foreground="{DynamicResource WgAccentText}"/>
                                     <controls:MessagePreviewer DataContext="{Binding ComposerTarget.Content}" MaxHeight="20"
-                                                               Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"/>
+                                                               Foreground="{DynamicResource WgTextMuted}"/>
                                 </StackPanel>
                             </Border>
                             <ui:Button Grid.Column="2" Appearance="Transparent" Height="28" Width="28" Padding="0"
@@ -570,23 +570,23 @@
                             </ui:Button>
                             <!-- While recording: red dot, time, and the slide-to-cancel hint over the input. -->
                             <Border Grid.Column="0" Grid.ColumnSpan="3" Margin="4,0" CornerRadius="4"
-                                    Background="{ui:ThemeResource ControlFillColorDefaultBrush}"
+                                    Background="{DynamicResource WgListBg}"
                                     Visibility="{Binding IsRecording, Converter={StaticResource BoolToVisibilityConverter}}">
                                 <Grid Margin="10,0">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Ellipse Width="10" Height="10" Fill="#E53935" Margin="0,0,8,0"/>
+                                        <Ellipse Width="10" Height="10" Fill="{DynamicResource WgDanger}" Margin="0,0,8,0"/>
                                         <TextBlock Text="{Binding RecordingTime}" FontSize="14" VerticalAlignment="Center"
-                                                   Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"/>
+                                                   Foreground="{DynamicResource WgText}"/>
                                     </StackPanel>
                                     <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Text" Value="{loc:Tr Composer_SlideToCancel}"/>
-                                                <Setter Property="Foreground" Value="{ui:ThemeResource TextFillColorSecondaryBrush}"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource WgTextMuted}"/>
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsRecordingCancelArmed}" Value="True">
                                                         <Setter Property="Text" Value="{loc:Tr Composer_ReleaseToCancel}"/>
-                                                        <Setter Property="Foreground" Value="#E53935"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource WgDanger}"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
@@ -606,7 +606,7 @@
                                         <Style TargetType="ui:SymbolIcon">
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding IsRecording}" Value="True">
-                                                    <Setter Property="Foreground" Value="#E53935"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource WgDanger}"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -7,6 +7,8 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+
+using WpfGram.Utils;
 
 using EmojiRendering;
 
@@ -36,11 +38,12 @@ public sealed class FormattedTextRenderOptions
 /// </summary>
 public static class FormattedTextRenderer
 {
-    private const string AccentBrushKey = "SystemAccentColorPrimaryBrush";
+    // Theme tokens (Themes/Colors.*.xaml), as resource references so they follow a theme switch.
+    private const string AccentBrushKey = "WgAccentText";
+    private const string CodeTextKey = "WgCodeText";
+    private const string SpoilerKey = "WgTextMuted";
 
     private static readonly FontFamily Monospace = new("Cascadia Mono, Consolas, Courier New");
-    private static readonly Brush CodeBackground = Freeze(new SolidColorBrush(Color.FromArgb(0x33, 0x80, 0x80, 0x80)));
-    private static readonly Brush SpoilerBackground = Freeze(new SolidColorBrush(Color.FromArgb(0xB0, 0x70, 0x70, 0x70)));
 
     public static IReadOnlyList<Inline> Render(TdApi.FormattedText? formattedText, FormattedTextRenderOptions? options = null)
     {
@@ -118,6 +121,7 @@ public static class FormattedTextRenderer
         else
         {
             content.FontFamily = Monospace;
+            content.SetResourceReference(TextElement.ForegroundProperty, CodeTextKey);
             string code = string.Concat(segments.Select(s => s.Text));
 
             var copy = new Button
@@ -142,12 +146,13 @@ public static class FormattedTextRenderer
 
             border = new Border
             {
-                Background = CodeBackground,
                 CornerRadius = new CornerRadius(4),
                 Padding = new Thickness(8, 6, 8, 6),
                 Margin = new Thickness(0, 2, 0, 2),
                 Child = grid,
             };
+            // WgCodeBg, or WgBubbleOutInner in an outgoing bubble (inherited from the bubble).
+            BubbleTheme.BindInnerBackground(border, Border.BackgroundProperty);
         }
 
         return new InlineUIContainer(border) { BaselineAlignment = BaselineAlignment.Top };
@@ -191,7 +196,8 @@ public static class FormattedTextRenderer
                     break;
                 case TdApi.TextEntityTypeCode:
                     run.FontFamily = Monospace;
-                    run.Background = CodeBackground;
+                    BubbleTheme.BindInnerBackground(run, TextElement.BackgroundProperty);
+                    run.SetResourceReference(TextElement.ForegroundProperty, CodeTextKey);
                     break;
                 case TdApi.TextEntityTypeHashtag:
                 case TdApi.TextEntityTypeCashtag:
@@ -296,12 +302,6 @@ public static class FormattedTextRenderer
         }
     }
 
-    private static Brush Freeze(Brush brush)
-    {
-        brush.Freeze();
-        return brush;
-    }
-
     /// <summary>State for one Render call: options, entity texts and spoiler groups.</summary>
     private sealed class RenderContext
     {
@@ -347,7 +347,7 @@ public static class FormattedTextRenderer
         public void Hide(Span span, Func<Inline> createContent)
         {
             _parts.Add((span, createContent));
-            span.Background = SpoilerBackground;
+            span.SetResourceReference(TextElement.BackgroundProperty, SpoilerKey);
             span.Foreground = Brushes.Transparent;
             EmojiTextBlock.SetIsEmojiHidden(span, true);
             span.Cursor = Cursors.Hand;

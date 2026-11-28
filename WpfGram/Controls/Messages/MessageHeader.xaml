@@ -17,7 +17,7 @@
                 <emoji:EmojiTextBlock Name="tbSenderName" Visibility="{Binding Message.IsOutgoing, Converter={converters:InverseBoolToVisibilityConverter}}" 
                                  Text="{Binding SenderName}" FontSize="16"
                                  FontWeight="SemiBold"
-                                 Foreground="{Binding SenderId,Converter={converters:IdToColorConverter}}"/>
+                                 converters:PeerName.Id="{Binding SenderId}"/>
                 <Grid Visibility="{Binding Message.ReplyTo,Converter={converters:NonZeroToVisibilityConverter}}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="auto"/>
@@ -26,9 +26,9 @@
                     <!-- Reply background: the sender colour at 10% opacity. Opacity is set on this element
                          rather than binding inside a SolidColorBrush, which has no governing element. -->
                     <Border Grid.ColumnSpan="2" CornerRadius="4" Opacity="0.1"
-                            Background="{Binding ReplyToMessage.SenderId,Converter={converters:IdToColorConverter}}"/>
+                            Background="{DynamicResource WgAccentText}"/>
                     <Border Grid.ColumnSpan="2" Name="repluBg" BorderThickness="3,0,0,0"
-                            BorderBrush="{Binding ReplyToMessage.SenderId,Converter={converters:IdToColorConverter}}"
+                            BorderBrush="{DynamicResource WgAccentText}"
                             CornerRadius="4" />
                     <!--<Rectangle Width="2"   Margin="0" RadiusX="0" Grid.Row="0" RadiusY="4" Fill="{Binding ReplyToMessage.SenderId,Converter={converters:IdToColorConverter}}"/>-->
                     <StackPanel Grid.Column="1" Margin="6,3" VerticalAlignment="Center" >
@@ -38,13 +38,13 @@
                                Grid.Column="1"
                                FontSize="16"
                                TextWrapping="WrapWithOverflow"
-                               Foreground="{Binding ReplyToMessage.SenderId,Converter={converters:IdToColorConverter}}"/>
+                               Foreground="{DynamicResource WgAccentText}"/>
                         <local:MessagePreviewer 
                                DataContext="{Binding ReplyToMessage.Content}"
                                Grid.Column="1"
                                Padding="0"
                                MaxHeight="40"
-                               Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"/>
+                               Foreground="{DynamicResource WgText}"/>
                     </StackPanel>
 
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -39,8 +39,8 @@ namespace WpfGram.Shell
                 IconSource = new GeneratedIconSource
                 {
                     Text = "W",
-                    Foreground = Brushes.White,
-                    Background = new SolidColorBrush(Color.FromRgb(0x2A, 0x8B, 0xD8)),
+                    Foreground = ThemeBrush.Snapshot("WgOnAccent"),
+                    Background = ThemeBrush.Snapshot("WgAccent"),
                     FontWeight = FontWeights.Bold,
                     Size = 64,
                     CornerRadius = new CornerRadius(32),

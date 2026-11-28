@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -44,6 +44,7 @@
     <Compile Include="..\WpfGram\Localization\Plural.cs" Link="Shared\Plural.cs" />
     <Compile Include="..\WpfGram\Localization\RelativeDate.cs" Link="Shared\RelativeDate.cs" />
     <Compile Include="..\WpfGram\Localization\Languages.cs" Link="Shared\Languages.cs" />
+    <Compile Include="..\WpfGram\Utils\PeerColor.cs" Link="Shared\PeerColor.cs" />
   </ItemGroup>
 
 </Project>

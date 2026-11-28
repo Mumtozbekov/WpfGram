@@ -22,12 +22,12 @@
             <Button x:Name="PlayButton" Click="PlayButton_Click" Cursor="Hand" ToolTip="{loc:Tr Voice_Play}">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
-                        <Border CornerRadius="21" Background="{ui:ThemeResource SystemAccentColorPrimaryBrush}">
+                        <Border CornerRadius="21" Background="{DynamicResource WgAccent}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                     </ControlTemplate>
                 </Button.Template>
-                <ui:SymbolIcon x:Name="PlayIcon" Symbol="Play24" Filled="True" FontSize="20" Foreground="White"/>
+                <ui:SymbolIcon x:Name="PlayIcon" Symbol="Play24" Filled="True" FontSize="20" Foreground="{DynamicResource WgOnAccent}"/>
             </Button>
             <ui:ProgressRing x:Name="DownloadRing" IsIndeterminate="True" Width="42" Height="42"
                              Visibility="Collapsed" IsHitTestVisible="False"/>
@@ -35,28 +35,28 @@
 
         <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
             <local:WaveformView x:Name="Wave" Height="24"
-                                PlayedBrush="{ui:ThemeResource SystemAccentColorPrimaryBrush}"
-                                RemainingBrush="{ui:ThemeResource TextFillColorTertiaryBrush}"/>
+                                PlayedBrush="{DynamicResource WgWavePlayed}"
+                                RemainingBrush="{DynamicResource WgWave}"/>
             <Grid Margin="0,3,0,0">
-                <TextBlock x:Name="TimeText" FontSize="12" Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"/>
+                <TextBlock x:Name="TimeText" FontSize="12" Foreground="{DynamicResource WgTextMuted}"/>
                 <!-- Speed: 1x → 1.5x → 2x (shared by all voice notes). -->
                 <Button x:Name="SpeedButton" HorizontalAlignment="Right" Click="SpeedButton_Click" Cursor="Hand"
                         ToolTip="{loc:Tr Voice_Speed}" Visibility="Collapsed">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
-                            <Border CornerRadius="4" Padding="5,0" Background="#30808080">
+                            <Border CornerRadius="4" Padding="5,0" Background="{DynamicResource WgSelected}">
                                 <ContentPresenter/>
                             </Border>
                         </ControlTemplate>
                     </Button.Template>
                     <TextBlock x:Name="SpeedText" Text="1x" FontSize="11" FontWeight="SemiBold"
-                               Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"/>
+                               Foreground="{DynamicResource WgText}"/>
                 </Button>
             </Grid>
         </StackPanel>
 
         <emoji:EmojiTextBlock Grid.Row="1" Grid.ColumnSpan="2" Margin="0,6,0,0" TextWrapping="Wrap"
-                              FontSize="15" Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"
+                              FontSize="15" Foreground="{DynamicResource WgText}"
                               rendering:FormattedTextView.Text="{Binding Content.Caption}"/>
     </Grid>
 </UserControl>

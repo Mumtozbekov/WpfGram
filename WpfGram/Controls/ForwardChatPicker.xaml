@@ -24,9 +24,9 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <Grid Width="36" Height="36">
-                            <Border CornerRadius="18" Background="{ui:ThemeResource SystemAccentColorSecondaryBrush}"/>
+                            <Border CornerRadius="18" Background="{Binding ChatId, Converter={converters:IdToColorConverter}}"/>
                             <TextBlock Text="{Binding Title, Converter={converters:GetFirstCharacterConverter}}"
-                                       Foreground="White" FontSize="16"
+                                       Foreground="{DynamicResource WgOnAccent}" FontSize="16"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             <Image Source="{Binding PhotoPath, TargetNullValue={x:Null}}" RenderOptions.BitmapScalingMode="Fant">
                                 <Image.Clip>
@@ -36,7 +36,7 @@
                         </Grid>
                         <emoji:EmojiTextBlock Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center"
                                               Text="{Binding Title}" FontSize="14" TextTrimming="CharacterEllipsis"
-                                              Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"/>
+                                              Foreground="{DynamicResource WgText}"/>
                     </Grid>
                 </DataTemplate>
             </ListBox.ItemTemplate>

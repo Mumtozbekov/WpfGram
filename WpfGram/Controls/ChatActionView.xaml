@@ -9,10 +9,10 @@
              d:DesignHeight="450" d:DesignWidth="800">
     <Grid>
         <StackPanel Orientation="Horizontal">
-            <TextBlock x:Name="prefix"  Foreground="{DynamicResource LinksForeground}"/>
+            <TextBlock x:Name="prefix"  Foreground="{DynamicResource WgAccentText}"/>
             <!--<lottie:LottieAnimationView Name="Player" Height="20"  VerticalAlignment="Center" Repeat="Restart" RepeatCount="7" Width="20" />-->
             <!--<ContentControl x:Name="Animation"/>-->
-            <TextBlock x:Name="postfix"   Foreground="{DynamicResource LinksForeground}"/>
+            <TextBlock x:Name="postfix"   Foreground="{DynamicResource WgAccentText}"/>
         </StackPanel>
     </Grid>
 </UserControl>

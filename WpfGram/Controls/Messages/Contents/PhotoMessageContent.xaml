@@ -28,7 +28,7 @@
 
                                 </Image>
                             </Border>
-                            <Border Background="#24000000" Visibility="{Binding ElementName=DownloadButton,Path=Visibility}"/>
+                            <Border Background="{DynamicResource WgMediaScrimLight}" Visibility="{Binding ElementName=DownloadButton,Path=Visibility}"/>
                             <ui:Button Style="{StaticResource ButtonWithRing}" 
                                     BorderBrush="Transparent" 
                                     Cursor="Hand"   
@@ -36,11 +36,11 @@
                                     utils:ButtonsAssist.IsIndeterminate="true"
                                     utils:ButtonsAssist.IsBusy="{Binding RelativeSource={RelativeSource AncestorType=local:PhotoMessageContent},Path=IsSaving}"
                                     Name="DownloadButton"  
-                                    Background="#20000000" Height="42" Width="42" Padding="0">
-                                <ui:SymbolIcon Symbol="ArrowCircleDown24" FontSize="32"  Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}" />
+                                    Background="{DynamicResource WgMediaScrim}" Height="42" Width="42" Padding="0">
+                                <ui:SymbolIcon Symbol="ArrowCircleDown24" FontSize="32"  Foreground="{DynamicResource WgOnMedia}" />
                             </ui:Button>
                             <emoji:EmojiTextBlock  rendering:FormattedTextView.Text="{Binding Content.Caption}" 
-                                              Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}" 
+                                              Foreground="{DynamicResource WgText}" 
                                               Grid.Row="1" MaxWidth="{Binding ElementName=Preview,Path=ActualWidth}" 
                                               Margin="5" TextWrapping="Wrap" />
 

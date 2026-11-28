@@ -3,6 +3,8 @@ using System;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
+using System.Linq;
+using System.Windows.Media;
 using System.Windows.Media.Effects;
 
 namespace WpfGram.Utils;
@@ -31,6 +33,12 @@ internal static class ElevationInfo
     {
         const string shadowsUri = "pack://application:,,,/WpfGram;component/Themes/MaterialDesignTheme.Shadows.xaml";
         var resourceDictionary = new ResourceDictionary { Source = new Uri(shadowsUri, UriKind.Absolute) };
+        // Shadow colour token (black in both themes).
+        if (Application.Current?.TryFindResource("WgShadowColor") is Color shadow)
+        {
+            foreach (var effect in resourceDictionary.Values.OfType<DropShadowEffect>())
+                effect.Color = shadow;
+        }
 
         ShadowsDictionary = new Dictionary<Elevation, DropShadowEffect?>
         {

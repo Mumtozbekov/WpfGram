@@ -9,14 +9,14 @@
         xmlns:controls="clr-namespace:WpfGram.Controls"
         mc:Ignorable="d"
         WindowStyle="None"
-        Background="#5D4d4d4d"
+        Background="{DynamicResource WgMediaViewerBg}"
         WindowState="Maximized"
         AllowsTransparency="True"
         Title="WpfGram" Height="700" Width="1600">
     <Window.Resources>
         <Style TargetType="{x:Type Button}">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="Gray"/>
+            <Setter Property="Foreground" Value="{DynamicResource WgOnMediaMuted}"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="Template">
@@ -29,8 +29,8 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#4d000000"/>
-                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="Background" Value="{DynamicResource WgMediaScrim}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource WgOnMedia}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -148,7 +148,7 @@
         </controls:CenteredListBox>
 
         <!-- Video mode (ShowVideo): covers the photo viewer. Space = play/pause, F/double click = full screen, Esc = close. -->
-        <Grid x:Name="VideoPanel" Grid.RowSpan="3" Grid.ColumnSpan="4" Background="Black" Visibility="Collapsed">
+        <Grid x:Name="VideoPanel" Grid.RowSpan="3" Grid.ColumnSpan="4" Background="{DynamicResource WgMediaBlack}" Visibility="Collapsed">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
@@ -160,7 +160,7 @@
                     HorizontalAlignment="Right" VerticalAlignment="Top" ToolTip="{loc:Tr Common_CloseEsc}">
                 <ui:SymbolIcon Symbol="Dismiss28" FontSize="28"/>
             </Button>
-            <Grid x:Name="VideoControls" Grid.Row="1" Background="#CC000000">
+            <Grid x:Name="VideoControls" Grid.Row="1" Background="{DynamicResource WgMediaControlsBg}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
@@ -173,7 +173,7 @@
                 <Button x:Name="btnPlayPause" Click="btnPlayPause_Click" Width="48" Height="44" ToolTip="{loc:Tr Viewer_PlayPause}">
                     <ui:SymbolIcon x:Name="PlayPauseIcon" Symbol="Pause24" Filled="True" FontSize="22"/>
                 </Button>
-                <TextBlock x:Name="VideoTime" Grid.Column="1" Foreground="White" VerticalAlignment="Center" Margin="6,0,10,0"/>
+                <TextBlock x:Name="VideoTime" Grid.Column="1" Foreground="{DynamicResource WgOnMedia}" VerticalAlignment="Center" Margin="6,0,10,0"/>
                 <Slider x:Name="SeekSlider" Grid.Column="2" VerticalAlignment="Center" Minimum="0" Maximum="1" IsMoveToPointEnabled="True"
                         Thumb.DragStarted="SeekSlider_DragStarted" Thumb.DragCompleted="SeekSlider_DragCompleted"
                         PreviewMouseLeftButtonUp="SeekSlider_PreviewMouseLeftButtonUp"/>

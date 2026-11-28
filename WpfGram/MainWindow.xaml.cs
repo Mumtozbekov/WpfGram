@@ -44,7 +44,8 @@ namespace WpfGram
             TdLifecycle lifecycle,
             SettingsViewModel settings,
             ForegroundState foreground,
-            UnreadCounter unread) : this()
+            UnreadCounter unread,
+            Shell.ThemeService theme) : this()
         {
             _settings = settings;
             _foreground = foreground;
@@ -71,6 +72,7 @@ namespace WpfGram
             TaskbarItemInfo = new TaskbarItemInfo();
             unread.Changed += count => Dispatcher.InvokeAsync(() => TaskbarItemInfo.Overlay = BadgeRenderer.Create(count));
             TaskbarItemInfo.Overlay = BadgeRenderer.Create(unread.Count);
+            theme.Changed += _ => TaskbarItemInfo.Overlay = BadgeRenderer.Create(unread.Count); // badge colours
         }
 
         /// <summary>Shows the window from the tray (or brings it to the front) and gives it focus.</summary>

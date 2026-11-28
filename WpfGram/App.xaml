@@ -110,11 +110,11 @@
                                     TextElement.Foreground="{TemplateBinding Foreground}" />
                                         <Viewbox Stretch="Uniform" Grid.Column="1" >
                                             <Grid>
-                                                <ui:ProgressRing HorizontalAlignment="Center" Foreground="White"  x:Name="Ring" Visibility="Collapsed" 
+                                                <ui:ProgressRing HorizontalAlignment="Center" Foreground="{DynamicResource WgOnMedia}"  x:Name="Ring" Visibility="Collapsed" 
                                                              Progress="{Binding RelativeSource={RelativeSource AncestorType=ui:Button},Path=(utils:ButtonsAssist.ProgressValue)}" 
                                                              VerticalAlignment="Center" Margin="0" 
                                                              IsIndeterminate="{Binding RelativeSource={RelativeSource AncestorType=ui:Button},Path=(utils:ButtonsAssist.IsIndeterminate)}"/>
-                                                <Path x:Name="StopIcon" HorizontalAlignment="Center" Visibility="Collapsed"  Margin="-3,-1,0,0" VerticalAlignment="Center" Data="M4.75 3C3.7835 3 3 3.7835 3 4.75V19.25C3 20.2165 3.7835 21 4.75 21H19.25C20.2165 21 21 20.2165 21 19.25V4.75C21 3.7835 20.2165 3 19.25 3H4.75Z" Fill="White"/>
+                                                <Path x:Name="StopIcon" HorizontalAlignment="Center" Visibility="Collapsed"  Margin="-3,-1,0,0" VerticalAlignment="Center" Data="M4.75 3C3.7835 3 3 3.7835 3 4.75V19.25C3 20.2165 3.7835 21 4.75 21H19.25C20.2165 21 21 20.2165 21 19.25V4.75C21 3.7835 20.2165 3 19.25 3H4.75Z" Fill="{DynamicResource WgOnMedia}"/>
                                             </Grid>
                                         </Viewbox>
                                     </Grid>
@@ -171,180 +171,8 @@
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
-                <Style.Triggers>
-                    <!--  TRANSPARENT  -->
-                    <Trigger Property="Appearance" Value="Transparent">
-                        <Setter Property="Background" Value="Transparent" />
-                    </Trigger>
-
-                    <!--  PRIMARY  -->
-                    <Trigger Property="Appearance" Value="Primary">
-                        <Setter Property="Background">
-                            <Setter.Value>
-                                <SolidColorBrush Color="{DynamicResource SystemAccentColorSecondary}" />
-                            </Setter.Value>
-                        </Setter>
-                        <Setter Property="MouseOverBackground">
-                            <Setter.Value>
-                                <SolidColorBrush Opacity="0.9" Color="{DynamicResource SystemAccentColorSecondary}" />
-                            </Setter.Value>
-                        </Setter>
-                        <Setter Property="PressedBackground">
-                            <Setter.Value>
-                                <SolidColorBrush Opacity="0.7" Color="{DynamicResource SystemAccentColorSecondary}" />
-                            </Setter.Value>
-                        </Setter>
-                        <Setter Property="Foreground">
-                            <Setter.Value>
-                                <SolidColorBrush Color="{DynamicResource TextOnAccentFillColorPrimary}" />
-                            </Setter.Value>
-                        </Setter>
-                        <Setter Property="PressedForeground">
-                            <Setter.Value>
-                                <SolidColorBrush Color="{DynamicResource TextOnAccentFillColorSecondary}" />
-                            </Setter.Value>
-                        </Setter>
-                    </Trigger>
-
-                    <!--  DARK  -->
-                    <Trigger Property="Appearance" Value="Dark">
-                        <Setter Property="Background">
-                            <Setter.Value>
-                                <SolidColorBrush Color="{DynamicResource ControlStrongFillColorDark}" />
-                            </Setter.Value>
-                        </Setter>
-                        <Setter Property="MouseOverBackground">
-                            <Setter.Value>
-                                <SolidColorBrush Color="#62000000" />
-                            </Setter.Value>
-                        </Setter>
-                        <Setter Property="PressedBackground">
-                            <Setter.Value>
-                                <SolidColorBrush Color="#52000000" />
-                            </Setter.Value>
-                        </Setter>
-                        <Setter Property="Foreground">
-                            <Setter.Value>
-                                <SolidColorBrush Color="{DynamicResource TextFillColorLightPrimary}" />
-                            </Setter.Value>
-                        </Setter>
-                        <Setter Property="PressedForeground">
-                            <Setter.Value>
-                                <SolidColorBrush Color="{DynamicResource TextFillColorLightSecondary}" />
-                            </Setter.Value>
-                        </Setter>
-                    </Trigger>
-
-                    <!--  LIGHT  -->
-                    <Trigger Property="Appearance" Value="Light">
-                        <Setter Property="Background">
-                            <Setter.Value>
-                                <SolidColorBrush Color="{DynamicResource ControlStrongFillColorLight}" />
-                            </Setter.Value>
-                        </Setter>
-                        <Setter Property="MouseOverBackground">
-                            <Setter.Value>
-                                <SolidColorBrush Color="#D3FFFFFF" />
-                            </Setter.Value>
-                        </Setter>
-                        <Setter Property="PressedBackground">
-                            <Setter.Value>
-                                <SolidColorBrush Color="#F3FFFFFF" />
-                            </Setter.Value>
-                        </Setter>
-                        <Setter Property="Foreground">
-                            <Setter.Value>
-                                <SolidColorBrush Color="{DynamicResource TextFillColorDarkPrimary}" />
-                            </Setter.Value>
-                        </Setter>
-                        <Setter Property="PressedForeground">
-                            <Setter.Value>
-                                <SolidColorBrush Color="{DynamicResource TextFillColorDarkSecondary}" />
-                            </Setter.Value>
-                        </Setter>
-                    </Trigger>
-
-                    <!--  INFO  -->
-                    <Trigger Property="Appearance" Value="Info">
-                        <Setter Property="Background">
-                            <Setter.Value>
-                                <SolidColorBrush Color="{DynamicResource PaletteLightBlueColor}" />
-                            </Setter.Value>
-                        </Setter>
-                        <Setter Property="MouseOverBackground">
-                            <Setter.Value>
-                                <SolidColorBrush Opacity="0.9" Color="{DynamicResource PaletteLightBlueColor}" />
-                            </Setter.Value>
-                        </Setter>
-                        <Setter Property="PressedBackground">
-                            <Setter.Value>
-                                <SolidColorBrush Opacity="0.7" Color="{DynamicResource PaletteLightBlueColor}" />
-                            </Setter.Value>
-                        </Setter>
-                        <Setter Property="Foreground">
-                            <Setter.Value>
-                                <SolidColorBrush Color="{DynamicResource TextFillColorLightPrimary}" />
-                            </Setter.Value>
-                        </Setter>
-                    </Trigger>
-
-                    <!--  DANGER  -->
-                    <Trigger Property="Appearance" Value="Danger">
-                        <Setter Property="Background">
-                            <Setter.Value>
-                                <SolidColorBrush Color="{DynamicResource PaletteRedColor}" />
-                            </Setter.Value>
-                        </Setter>
-                        <Setter Property="MouseOverBackground">
-                            <Setter.Value>
-                                <SolidColorBrush Opacity="0.9" Color="{DynamicResource PaletteRedColor}" />
-                            </Setter.Value>
-                        </Setter>
-                        <Setter Property="PressedBackground">
-                            <Setter.Value>
-                                <SolidColorBrush Opacity="0.7" Color="{DynamicResource PaletteRedColor}" />
-                            </Setter.Value>
-                        </Setter>
-                    </Trigger>
-
-                    <!--  SUCCESS  -->
-                    <Trigger Property="Appearance" Value="Success">
-                        <Setter Property="Background">
-                            <Setter.Value>
-                                <SolidColorBrush Color="{DynamicResource PaletteGreenColor}" />
-                            </Setter.Value>
-                        </Setter>
-                        <Setter Property="MouseOverBackground">
-                            <Setter.Value>
-                                <SolidColorBrush Opacity="0.9" Color="{DynamicResource PaletteGreenColor}" />
-                            </Setter.Value>
-                        </Setter>
-                        <Setter Property="PressedBackground">
-                            <Setter.Value>
-                                <SolidColorBrush Opacity="0.7" Color="{DynamicResource PaletteGreenColor}" />
-                            </Setter.Value>
-                        </Setter>
-                    </Trigger>
-
-                    <!--  CAUTION  -->
-                    <Trigger Property="Appearance" Value="Caution">
-                        <Setter Property="Background">
-                            <Setter.Value>
-                                <SolidColorBrush Color="{DynamicResource PaletteOrangeColor}" />
-                            </Setter.Value>
-                        </Setter>
-                        <Setter Property="MouseOverBackground">
-                            <Setter.Value>
-                                <SolidColorBrush Opacity="0.9" Color="{DynamicResource PaletteOrangeColor}" />
-                            </Setter.Value>
-                        </Setter>
-                        <Setter Property="PressedBackground">
-                            <Setter.Value>
-                                <SolidColorBrush Opacity="0.7" Color="{DynamicResource PaletteOrangeColor}" />
-                            </Setter.Value>
-                        </Setter>
-                    </Trigger>
-                </Style.Triggers>
+                <!-- Only used by the photo download button (default appearance): WPF-UI's other
+                     Appearance variants are not copied here. -->
             </Style>
 
         </ResourceDictionary>

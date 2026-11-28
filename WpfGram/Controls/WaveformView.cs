@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -9,7 +9,7 @@ namespace WpfGram.Controls
 {
     /// <summary>
     /// Draws a voice note waveform (unpacked 0..31 values) as rounded bars; bars before
-    /// <see cref="Progress"/> use <see cref="PlayedBrush"/>. Clicking raises <see cref="SeekRequested"/>.
+    /// <see cref="Progress"/> use <see cref="PlayedBrush"/> (set from XAML: WgWavePlayed / WgWave). Clicking raises <see cref="SeekRequested"/>.
     /// </summary>
     public sealed class WaveformView : FrameworkElement
     {
@@ -27,11 +27,11 @@ namespace WpfGram.Controls
 
         public static readonly DependencyProperty PlayedBrushProperty = DependencyProperty.Register(
             nameof(PlayedBrush), typeof(Brush), typeof(WaveformView),
-            new FrameworkPropertyMetadata(Brushes.DodgerBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
         public static readonly DependencyProperty RemainingBrushProperty = DependencyProperty.Register(
             nameof(RemainingBrush), typeof(Brush), typeof(WaveformView),
-            new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
         public int[] Values
         {

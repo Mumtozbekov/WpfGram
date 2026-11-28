@@ -6,6 +6,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:WpfGram.Controls" xmlns:converters="clr-namespace:WpfGram.Converters" xmlns:emoji="clr-namespace:EmojiRendering;assembly=EmojiRendering" xmlns:controls="clr-namespace:WpfGram.Controls" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:vm="clr-namespace:WpfGram.ViewModels"
+             xmlns:utils="clr-namespace:WpfGram.Utils"
              mc:Ignorable="d"
              d:DesignHeight="200" d:DesignWidth="500">
     <UserControl.Resources>
@@ -31,7 +32,7 @@
                             </Grid.ColumnDefinitions>
                             <!-- Highlight after jumping here from a search result (IsHighlighted, 1.5 s). -->
                             <Border x:Name="Highlight" Grid.ColumnSpan="2" Margin="-8,-4,-9,-4" Opacity="0" IsHitTestVisible="False"
-                                    Background="{ui:ThemeResource SystemAccentColorPrimaryBrush}"/>
+                                    Background="{DynamicResource WgAccent}"/>
                             <Grid 
                 x:Name="PhotoGrid"
                 Visibility="{Binding RelativeSource={RelativeSource Mode=TemplatedParent},Path=ShowPhoto, Converter={StaticResource BoolToVisibilityConverter}}"
@@ -42,13 +43,13 @@
                     Height="34"
                     Width="34"
                     CornerRadius="17" ClipToBounds="True"
-                    Background="{ui:ThemeResource SystemAccentColorSecondaryBrush}"/>
+                    Background="{Binding SenderId, Converter={converters:IdToColorConverter}}"/>
 
                                 <TextBlock
                     Padding="0"
                     Name="tbTitle"
                     Text="{Binding SenderName,Converter={converters:GetFirstCharacterConverter}}"
-                    Foreground="White"
+                    Foreground="{DynamicResource WgOnAccent}"
                     FontSize="18"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center" />
@@ -71,7 +72,8 @@
                     Grid.Row="1"
                     HorizontalAlignment="Left"
                     MaxWidth="414"
-                    Background="{ui:ThemeResource ControlFillColorDefaultBrush}"
+                    Background="{DynamicResource WgBubbleIn}"
+                    utils:BubbleTheme.InnerBackground="{DynamicResource WgCodeBg}"
                     CornerRadius="5 5 5 0"
                     Margin="6,0">
                                 <Grid>
@@ -86,7 +88,7 @@
                                     <StackPanel x:Name="Footer" Grid.Row="2" Orientation="Horizontal"
                                                 HorizontalAlignment="Right" Margin="8,0,8,4"
                                                 TextElement.FontSize="11"
-                                                TextElement.Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}">
+                                                TextElement.Foreground="{DynamicResource WgMeta}">
                                         <!-- Upload of a file being sent (UpdateFile -> Remote.UploadedSize). -->
                                         <StackPanel Orientation="Horizontal" Margin="0,0,8,0" VerticalAlignment="Center"
                                                     Visibility="{Binding UploadProgress, Converter={converters:NullableToVisibilityConverter}}">
@@ -107,9 +109,9 @@
                                             </Grid>
                                             <ui:SymbolIcon x:Name="PendingIcon" Symbol="Clock16" FontSize="13" Visibility="Collapsed"
                                                            ToolTip="{loc:Tr Message_Sending}"/>
-                                            <Border x:Name="FailedIcon" Width="14" Height="14" CornerRadius="7" Background="#E53935"
+                                            <Border x:Name="FailedIcon" Width="14" Height="14" CornerRadius="7" Background="{DynamicResource WgDanger}"
                                                     Visibility="Collapsed" ToolTip="{Binding SendError}">
-                                                <TextBlock Text="!" Foreground="White" FontWeight="Bold" FontSize="10"
+                                                <TextBlock Text="!" Foreground="{DynamicResource WgOnAccent}" FontWeight="Bold" FontSize="10"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Border>
                                         </Grid>
@@ -154,8 +156,10 @@
                         TargetName="BgBorder" />
                                 <Setter
                         Property="Background"
-                        Value="{ui:ThemeResource SystemAccentColorSecondaryBrush}"
+                        Value="{DynamicResource WgBubbleOut}"
                         TargetName="BgBorder" />
+                                <Setter Property="utils:BubbleTheme.InnerBackground" Value="{DynamicResource WgBubbleOutInner}" TargetName="BgBorder"/>
+                                <Setter Property="TextElement.Foreground" Value="{DynamicResource WgBubbleOutMeta}" TargetName="Footer"/>
                             </DataTrigger>
                             <Trigger Property="ShowBackground" Value="false">
                                 <Setter Property="Background" Value="Transparent" TargetName="BgBorder"/>

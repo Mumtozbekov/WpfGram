@@ -25,12 +25,12 @@
             <Button x:Name="ActionButton" Click="ActionButton_Click" Cursor="Hand">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
-                        <Border CornerRadius="23" Background="{ui:ThemeResource SystemAccentColorPrimaryBrush}">
+                        <Border CornerRadius="23" Background="{DynamicResource WgAccent}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                     </ControlTemplate>
                 </Button.Template>
-                <ui:SymbolIcon x:Name="ActionIcon" Symbol="Document24" FontSize="22" Foreground="White"/>
+                <ui:SymbolIcon x:Name="ActionIcon" Symbol="Document24" FontSize="22" Foreground="{DynamicResource WgOnAccent}"/>
             </Button>
             <ui:ProgressRing x:Name="ProgressRing" Width="46" Height="46" IsHitTestVisible="False"
                              Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVis}}"/>
@@ -38,9 +38,9 @@
 
         <StackPanel Grid.Column="1" Margin="10,2,0,0" VerticalAlignment="Center">
             <emoji:EmojiTextBlock x:Name="NameText" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
-                                  Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"/>
+                                  Foreground="{DynamicResource WgText}"/>
             <TextBlock x:Name="DetailsText" FontSize="12" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"
-                       Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"/>
+                       Foreground="{DynamicResource WgTextMuted}"/>
         </StackPanel>
 
         <!-- After the download: open (with a warning for programs and scripts) or show in Explorer. -->
@@ -51,6 +51,6 @@
         </StackPanel>
 
         <emoji:EmojiTextBlock x:Name="CaptionText" Grid.Row="2" Grid.ColumnSpan="2" Margin="0,6,0,0" TextWrapping="Wrap"
-                              FontSize="15" Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"/>
+                              FontSize="15" Foreground="{DynamicResource WgText}"/>
     </Grid>
 </UserControl>

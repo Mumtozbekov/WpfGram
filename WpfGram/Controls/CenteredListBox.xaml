@@ -24,7 +24,7 @@
         </ListBox.RenderTransform>
         <ListBox.ItemsPanel>
             <ItemsPanelTemplate>
-                <VirtualizingStackPanel Background="Red"  x:Name="SPanel1" IsItemsHost="True" Orientation="{Binding RelativeSource={RelativeSource AncestorType=local:CenteredListBox},Path=Orientation}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                <VirtualizingStackPanel  x:Name="SPanel1" IsItemsHost="True" Orientation="{Binding RelativeSource={RelativeSource AncestorType=local:CenteredListBox},Path=Orientation}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
             </ItemsPanelTemplate>
         </ListBox.ItemsPanel>
 

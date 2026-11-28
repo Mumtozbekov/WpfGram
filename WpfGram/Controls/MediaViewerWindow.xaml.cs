@@ -96,7 +96,7 @@ namespace WpfGram
         private MediaViewerWindow(bool isVideo) : this()
         {
             AllowsTransparency = false; // can only be changed before the window is shown
-            Background = Brushes.Black;
+            SetResourceReference(BackgroundProperty, "WgMediaBlack");
             VideoPanel.Visibility = Visibility.Visible;
             imageList.Visibility = Visibility.Collapsed;
             btnPrev.Visibility = btnNext.Visibility = btnClose.Visibility = Visibility.Collapsed;

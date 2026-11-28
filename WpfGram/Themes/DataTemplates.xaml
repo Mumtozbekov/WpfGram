@@ -78,7 +78,7 @@
             </Grid.RowDefinitions>
 
 
-            <Border x:Name="TrackBackground" VerticalAlignment="Center" Margin="0,-10,0,0" Background="White" Height="{TemplateBinding Height}"   Grid.Row="1"  BorderThickness="1"/>
+            <Border x:Name="TrackBackground" VerticalAlignment="Center" Margin="0,-10,0,0" Background="{DynamicResource WgWave}" Height="{TemplateBinding Height}"   Grid.Row="1"  BorderThickness="1"/>
             <Track Grid.Row="1" x:Name="PART_Track" Margin="0,-10,0,0"  >
                 <Track.DecreaseRepeatButton >
                     <RepeatButton Height="21" Style="{StaticResource SliderRepeatButton1}"  Command="Slider.DecreaseLarge" />
@@ -90,7 +90,7 @@
                     <RepeatButton  Height="21" Style="{StaticResource SliderRepeatButton}" Command="Slider.IncreaseLarge" />
                 </Track.IncreaseRepeatButton>
             </Track>
-            <TickBar x:Name="BottomTick" Fill="LightGray"   SnapsToDevicePixels="True" Grid.Row="2"   Placement="Bottom" Height="4" Visibility="Collapsed" />
+            <TickBar x:Name="BottomTick" Fill="{DynamicResource WgWave}"   SnapsToDevicePixels="True" Grid.Row="2"   Placement="Bottom" Height="4" Visibility="Collapsed" />
         </Grid>
         <ControlTemplate.Triggers>
 
@@ -135,7 +135,7 @@
                     Padding="14,10,3.5,3.5"
                     HorizontalAlignment="Left"
                     MaxWidth="414"
-                    Background="{ui:ThemeResource ControlFillColorDefaultBrush}"
+                    Background="{DynamicResource WgBubbleIn}"
                     CornerRadius="5 5 5 0"
                     Margin="6,0">
                     <Grid
@@ -160,7 +160,7 @@
                                     <ColumnDefinition Width="auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <Rectangle Width="2"  Margin="0" RadiusX="0" Grid.Row="0" RadiusY="2" Fill="{Binding ReplyToMessage.SenderId,Converter={converters:IdToColorConverter}}"/>
+                                <Rectangle Width="2"  Margin="0" RadiusX="0" Grid.Row="0" RadiusY="2" Fill="{DynamicResource WgAccentText}"/>
                                 <StackPanel Grid.Column="1" Margin="6,3" VerticalAlignment="Center" >
 
                                     <emoji:EmojiTextBlock TextTrimming="CharacterEllipsis"
@@ -168,13 +168,13 @@
                                                  Grid.Column="1"
                                                  FontSize="16"
                                                      TextWrapping="WrapWithOverflow"
-                                                 Foreground="{Binding ReplyToMessage.SenderId,Converter={converters:IdToColorConverter}}"/>
+                                                 Foreground="{DynamicResource WgAccentText}"/>
                                     <controls:MessagePreviewer 
                                                  DataContext="{Binding ReplyToMessage.Content}"
                                                  Grid.Column="1"
                                                      Padding="0"
                                         MaxHeight="40"
-                                                 Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"/>
+                                                 Foreground="{DynamicResource WgText}"/>
                                 </StackPanel>
 
 
@@ -183,7 +183,7 @@
                             <emoji:EmojiTextBlock
                             TextWrapping="Wrap"
                             Name="tbContent"
-                            Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"
+                            Foreground="{DynamicResource WgText}"
                             FontSize="15"
                             Margin="0"
                             Text="{Binding Content.Text.Text}" />
@@ -208,14 +208,14 @@
                                             <Setter.Value>
                                                 <ControlTemplate TargetType="{x:Type ListBoxItem}">
                                                     <Grid Height="22">
-                                                        <Border CornerRadius="11" Background="{ui:ThemeResource SystemAccentColorPrimaryBrush}" Margin="2,0" Opacity="0.3">
+                                                        <Border CornerRadius="11" Background="{DynamicResource WgAccent}" Margin="2,0" Opacity="0.3">
 
                                                         </Border>
                                                         <Border  Padding="6,0,6,5"  >
                                                             <StackPanel Orientation="Horizontal">
 
                                                                 <emoji:EmojiTextBlock Text="{Binding Type.Emoji}"  FontSize="16" Height="22" Padding="0" />
-                                                                <TextBlock Text="{Binding TotalCount}"  Margin="2,0" Foreground="{ui:ThemeResource SystemAccentColorPrimaryBrush}"/>
+                                                                <TextBlock Text="{Binding TotalCount}"  Margin="2,0" Foreground="{DynamicResource WgAccentText}"/>
                                                             </StackPanel>
                                                         </Border>
                                                     </Grid>
@@ -246,14 +246,14 @@
                                 <TextBlock
                                     Padding="0"
                                     Text="{loc:Date Message.Date, Mode=Time}" ToolTip="{loc:Date Message.Date, Mode=DayAndTime}"
-                                    Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"
+                                    Foreground="{DynamicResource WgTextMuted}"
                                     VerticalAlignment="Bottom" />
                                 <!--<TextBlock Text="&#xEA03;&#x00A0;"/>-->
                                 <ui:SymbolIcon x:Name="checkIcon"
                                     Margin="5,0,0,0"
                                     Symbol="ChevronDoubleUp20"
                                     Height="14"
-                                    Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"
+                                    Foreground="{DynamicResource WgText}"
                                     Width="14"/>
                             </StackPanel>
                         </Grid>
@@ -296,7 +296,7 @@
                     TargetName="ContentBorder" />
                 <Setter
                     Property="Background"
-                    Value="{ui:ThemeResource SystemAccentColorSecondaryBrush}"
+                    Value="{DynamicResource WgBubbleOut}"
                     TargetName="ContentBorder" />
                 <Setter
                     Property="Visibility"
@@ -343,7 +343,7 @@
                 <Setter
                     Property="Background"
                     TargetName="dateBg"
-                    Value="{ui:ThemeResource ControlFillColorDefaultBrush}" />
+                    Value="{DynamicResource WgBubbleIn}" />
                 <Setter
                     Property="Grid.Row"
                     TargetName="dateGrid"
@@ -375,7 +375,7 @@
                     Padding="3.5"
                     HorizontalAlignment="Left"
                     MaxWidth="414"
-                    Background="{ui:ThemeResource ControlFillColorDefaultBrush}"
+                    Background="{DynamicResource WgBubbleIn}"
                     CornerRadius="5 5 5 0"
                     Margin="6,0">
                     <Grid
@@ -398,7 +398,7 @@
                         <emoji:EmojiTextBlock
                             TextWrapping="Wrap"
                             Name="tbContent"
-                            Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"
+                            Foreground="{DynamicResource WgTextMuted}"
                             FontSize="15"
                             Margin="5"
                             Text="{loc:Tr Message_Unsupported}" 
@@ -418,14 +418,14 @@
                                 <TextBlock
                                     Padding="0"
                                     Text="{loc:Date Message.Date, Mode=Time}" ToolTip="{loc:Date Message.Date, Mode=DayAndTime}"
-                                    Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"
+                                    Foreground="{DynamicResource WgTextMuted}"
                                     VerticalAlignment="Bottom" />
                                 <!--<TextBlock Text="&#xEA03;&#x00A0;"/>-->
                                 <ui:SymbolIcon x:Name="checkIcon"
                                             Margin="5,0,0,0"
                                             Symbol="ChevronDoubleUp20"
                                             Height="14"
-                                            Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"
+                                            Foreground="{DynamicResource WgText}"
                                             Width="14"/>
                             </StackPanel>
                         </Grid>
@@ -468,7 +468,7 @@
                     TargetName="ContentBorder" />
                 <Setter
                     Property="Background"
-                    Value="{ui:ThemeResource SystemAccentColorSecondaryBrush}"
+                    Value="{DynamicResource WgBubbleOut}"
                     TargetName="ContentBorder" />
                 <Setter
                     Property="Visibility"
@@ -511,7 +511,7 @@
                 <Setter
                     Property="Background"
                     TargetName="dateBg"
-                    Value="{ui:ThemeResource ControlFillColorDefaultBrush}" />
+                    Value="{DynamicResource WgBubbleIn}" />
                 <Setter
                     Property="Grid.Row"
                     TargetName="dateGrid"
@@ -574,7 +574,7 @@
                         <!--<emoji:EmojiTextBlock
                             TextWrapping="Wrap"
                             Name="tbContent"
-                            Foreground="{DynamicResource SecondaryForeground}"
+                            Foreground="{DynamicResource WgTextMuted}"
                             FontSize="15"
                             Margin="5"
                             Text="{Binding }" 
@@ -592,7 +592,7 @@
                             <Border
                                 x:Name="dateBg"
                                 CornerRadius="4"
-                                Background="{ui:ThemeResource ControlFillColorDefaultBrush}"
+                                Background="{DynamicResource WgBubbleIn}"
                                 Opacity="0.7" />
                             <StackPanel
                                 Orientation="Horizontal"
@@ -600,7 +600,7 @@
                                 <TextBlock
                                     Padding="0"
                                     Text="{loc:Date Message.Date, Mode=Time}" ToolTip="{loc:Date Message.Date, Mode=DayAndTime}"
-                                    Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"
+                                    Foreground="{DynamicResource WgTextMuted}"
                                     VerticalAlignment="Bottom" />
                                 <!--<TextBlock Text="&#xEA03;&#x00A0;"/>-->
                                
@@ -608,7 +608,7 @@
                                                Margin="5,0,0,0"
                                                Symbol="ChevronDoubleUp20"
                                                Height="14"
-                                               Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"
+                                               Foreground="{DynamicResource WgText}"
                                                Width="14"/>
                             </StackPanel>
                         </Grid>
@@ -747,7 +747,7 @@
                         <!--<emoji:EmojiTextBlock
                             TextWrapping="Wrap"
                             Name="tbContent"
-                            Foreground="{DynamicResource SecondaryForeground}"
+                            Foreground="{DynamicResource WgTextMuted}"
                             FontSize="15"
                             Margin="5"
                             Text="{Binding }" 
@@ -765,7 +765,7 @@
                             <Border
                                 x:Name="dateBg"
                                 CornerRadius="4"
-                                Background="{ui:ThemeResource ControlFillColorDefaultBrush}"
+                                Background="{DynamicResource WgBubbleIn}"
                                 Opacity="0.7" />
                             <StackPanel
                                 Orientation="Horizontal"
@@ -773,7 +773,7 @@
                                 <TextBlock
                                     Padding="0"
                                     Text="{loc:Date Message.Date, Mode=Time}" ToolTip="{loc:Date Message.Date, Mode=DayAndTime}"
-                                    Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"
+                                    Foreground="{DynamicResource WgTextMuted}"
                                     VerticalAlignment="Bottom" />
                                 <!--<TextBlock Text="&#xEA03;&#x00A0;"/>-->
                              
@@ -781,7 +781,7 @@
                                                Margin="5,0,0,0"
                                                Symbol="ChevronDoubleUp20"
                                                Height="14"
-                                               Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"
+                                               Foreground="{DynamicResource WgText}"
                                                Width="14"/>
                             </StackPanel>
                         </Grid>

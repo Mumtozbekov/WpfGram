@@ -13,8 +13,8 @@
 
     <Page.Resources>
         <Style x:Key="Card" TargetType="Border">
-            <Setter Property="Background" Value="{ui:ThemeResource CardBackgroundFillColorDefaultBrush}" />
-            <Setter Property="BorderBrush" Value="{ui:ThemeResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="Background" Value="{DynamicResource WgListBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource WgBorder}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Padding" Value="16" />
@@ -24,17 +24,17 @@
             <Setter Property="FontSize" Value="18" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Margin" Value="2,20,0,8" />
-            <Setter Property="Foreground" Value="{ui:ThemeResource TextFillColorPrimaryBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource WgText}" />
         </Style>
         <Style x:Key="Hint" TargetType="TextBlock">
             <Setter Property="FontSize" Value="12" />
             <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="Margin" Value="0,4,0,0" />
-            <Setter Property="Foreground" Value="{ui:ThemeResource TextFillColorTertiaryBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource WgTextMuted}" />
         </Style>
         <Style x:Key="Label" TargetType="TextBlock">
             <Setter Property="Margin" Value="0,10,0,4" />
-            <Setter Property="Foreground" Value="{ui:ThemeResource TextFillColorSecondaryBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource WgTextMuted}" />
         </Style>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
     </Page.Resources>
@@ -47,7 +47,7 @@
                 <ui:Button x:Name="BackButton" Appearance="Transparent" Icon="{ui:SymbolIcon ArrowLeft24}"
                            ToolTip="{loc:Tr Common_Back}" Click="OnBack" Padding="8" />
                 <TextBlock Text="{loc:Tr Settings_Title}" FontSize="26" FontWeight="SemiBold" Margin="8,0,0,0"
-                           VerticalAlignment="Center" Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}" />
+                           VerticalAlignment="Center" Foreground="{DynamicResource WgText}" />
             </StackPanel>
 
             <!-- Profile -->
@@ -59,7 +59,7 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Margin="0,4,20,0">
-                        <Ellipse Width="96" Height="96" Fill="{ui:ThemeResource ControlFillColorSecondaryBrush}" />
+                        <Ellipse Width="96" Height="96" Fill="{DynamicResource WgInput}" />
                         <Ellipse Width="96" Height="96" Margin="0,-96,0,0">
                             <Ellipse.Fill>
                                 <ImageBrush ImageSource="{Binding Avatar}" Stretch="UniformToFill" />
@@ -80,7 +80,7 @@
                                 <Style TargetType="TextBlock" BasedOn="{StaticResource Hint}">
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding UsernameStatusIsError}" Value="True">
-                                            <Setter Property="Foreground" Value="#FFE5534B" />
+                                            <Setter Property="Foreground" Value="{DynamicResource WgDanger}" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
@@ -93,7 +93,7 @@
                         <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
                             <ui:Button Appearance="Primary" Content="{loc:Tr Common_Save}" Command="{Binding SaveProfileCommand}" MinWidth="120" />
                             <TextBlock Text="{Binding ProfileStatus}" VerticalAlignment="Center" Margin="12,0,0,0"
-                                       Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" />
+                                       Foreground="{DynamicResource WgTextMuted}" />
                         </StackPanel>
                     </StackPanel>
                 </Grid>
@@ -112,15 +112,15 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <TextBlock Text="{loc:Tr Settings_Language}" VerticalAlignment="Center" Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}" />
+                    <TextBlock Text="{loc:Tr Settings_Language}" VerticalAlignment="Center" Foreground="{DynamicResource WgText}" />
                     <ComboBox Grid.Column="1" ItemsSource="{Binding LanguageList}" DisplayMemberPath="NativeName"
                               SelectedValuePath="Code" SelectedValue="{Binding Language}" />
                     <TextBlock Grid.Row="1" Text="{loc:Tr Settings_Theme}" VerticalAlignment="Center" Margin="0,10,0,0"
-                               Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}" />
+                               Foreground="{DynamicResource WgText}" />
                     <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,10,0,0" ItemsSource="{Binding Themes}" DisplayMemberPath="Label"
                               SelectedValuePath="Value" SelectedValue="{Binding Theme}" />
                     <TextBlock Grid.Row="2" Text="{loc:Tr Settings_FontSize}" VerticalAlignment="Center" Margin="0,10,0,0"
-                               Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}" />
+                               Foreground="{DynamicResource WgText}" />
                     <ComboBox Grid.Row="2" Grid.Column="1" Margin="0,10,0,0" ItemsSource="{Binding TextSizes}" DisplayMemberPath="Label"
                               SelectedValuePath="Value" SelectedValue="{Binding TextSize}" />
                 </Grid>
@@ -155,10 +155,10 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock Text="{loc:Tr Storage_Files}" Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}" />
-                        <TextBlock Grid.Column="1" Text="{Binding FilesSize}" Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" />
-                        <TextBlock Grid.Row="1" Text="{loc:Tr Storage_Database}" Margin="0,6,0,0" Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}" />
-                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DatabaseSize}" Margin="0,6,0,0" Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Text="{loc:Tr Storage_Files}" Foreground="{DynamicResource WgText}" />
+                        <TextBlock Grid.Column="1" Text="{Binding FilesSize}" Foreground="{DynamicResource WgTextMuted}" />
+                        <TextBlock Grid.Row="1" Text="{loc:Tr Storage_Database}" Margin="0,6,0,0" Foreground="{DynamicResource WgText}" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DatabaseSize}" Margin="0,6,0,0" Foreground="{DynamicResource WgTextMuted}" />
                     </Grid>
 
                     <TextBlock Text="{loc:Tr Storage_ByChatType}" Style="{StaticResource Label}" Margin="0,16,0,4" />
@@ -171,8 +171,8 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
-                                        <TextBlock Text="{Binding Label}" Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}" />
-                                        <TextBlock Text="{Binding Details}" FontSize="12" Foreground="{ui:ThemeResource TextFillColorTertiaryBrush}" />
+                                        <TextBlock Text="{Binding Label}" Foreground="{DynamicResource WgText}" />
+                                        <TextBlock Text="{Binding Details}" FontSize="12" Foreground="{DynamicResource WgTextMuted}" />
                                     </StackPanel>
                                     <ui:Button Grid.Column="1" Content="{loc:Tr Storage_Clear}" VerticalAlignment="Center"
                                                Command="{Binding DataContext.ClearCategoryCommand, RelativeSource={RelativeSource AncestorType=Page}}"
@@ -198,9 +198,9 @@
                 <StackPanel>
                     <TextBlock Text="{loc:Tr Sessions_Current}" Style="{StaticResource Label}" Margin="0,0,0,4" />
                     <StackPanel DataContext="{Binding CurrentSession}">
-                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}" />
-                        <TextBlock Text="{Binding Device}" Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" />
-                        <TextBlock Text="{Binding Place}" FontSize="12" Foreground="{ui:ThemeResource TextFillColorTertiaryBrush}" />
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{DynamicResource WgText}" />
+                        <TextBlock Text="{Binding Device}" Foreground="{DynamicResource WgTextMuted}" />
+                        <TextBlock Text="{Binding Place}" FontSize="12" Foreground="{DynamicResource WgTextMuted}" />
                     </StackPanel>
 
                     <TextBlock Text="{loc:Tr Sessions_Other}" Style="{StaticResource Label}" Margin="0,16,0,4" />
@@ -215,10 +215,10 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
-                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}" />
-                                        <TextBlock Text="{Binding Device}" Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" />
-                                        <TextBlock Text="{Binding Place}" FontSize="12" Foreground="{ui:ThemeResource TextFillColorTertiaryBrush}" />
-                                        <TextBlock Text="{Binding LastActive}" FontSize="12" Foreground="{ui:ThemeResource TextFillColorTertiaryBrush}" />
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{DynamicResource WgText}" />
+                                        <TextBlock Text="{Binding Device}" Foreground="{DynamicResource WgTextMuted}" />
+                                        <TextBlock Text="{Binding Place}" FontSize="12" Foreground="{DynamicResource WgTextMuted}" />
+                                        <TextBlock Text="{Binding LastActive}" FontSize="12" Foreground="{DynamicResource WgTextMuted}" />
                                     </StackPanel>
                                     <ui:Button Grid.Column="1" Content="{loc:Tr Sessions_Terminate}" VerticalAlignment="Center"
                                                Command="{Binding DataContext.TerminateSessionCommand, RelativeSource={RelativeSource AncestorType=Page}}"

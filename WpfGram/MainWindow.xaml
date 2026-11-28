@@ -4,10 +4,13 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:WpfGram"
+        xmlns:utils="clr-namespace:WpfGram.Utils"
         mc:Ignorable="d"
         ExtendsContentIntoTitleBar="True"
         WindowBackdropType="None"
         Background="{DynamicResource WgWindowBg}"
+        Foreground="{DynamicResource WgText}"
+        utils:BubbleTheme.InnerBackground="{DynamicResource WgCodeBg}"
         WindowCornerPreference="Round"
         WindowStartupLocation="CenterScreen"
         Title="WpfGram" Height="450" Width="800">

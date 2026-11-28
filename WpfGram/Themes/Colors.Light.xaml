@@ -120,9 +120,18 @@
     <!-- Media viewer window -->
     <Color x:Key="WgMediaViewerBgColor">#E6000000</Color>
     <SolidColorBrush x:Key="WgMediaViewerBg" Color="#E6000000"/>
+    <!-- Behind a playing video -->
+    <Color x:Key="WgMediaBlackColor">#000000</Color>
+    <SolidColorBrush x:Key="WgMediaBlack" Color="#000000"/>
     <!-- Text/icon over media -->
     <Color x:Key="WgOnMediaColor">#FFFFFF</Color>
     <SolidColorBrush x:Key="WgOnMedia" Color="#FFFFFF"/>
+    <!-- Idle buttons of the media viewer -->
+    <Color x:Key="WgOnMediaMutedColor">#B3FFFFFF</Color>
+    <SolidColorBrush x:Key="WgOnMediaMuted" Color="#B3FFFFFF"/>
+    <!-- Drop shadows (drawer) -->
+    <Color x:Key="WgShadowColor">#000000</Color>
+    <SolidColorBrush x:Key="WgShadow" Color="#000000"/>
     <!-- Chat list hover: WgSelected at 50% -->
     <SolidColorBrush x:Key="WgSelectedHover" Color="#E3EDFD" Opacity="0.5"/>
 </ResourceDictionary>
