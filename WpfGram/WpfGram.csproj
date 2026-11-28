@@ -2,7 +2,10 @@
 
 	<PropertyGroup>
 		<OutputType>WinExe</OutputType>
-		<TargetFramework>net8.0-windows</TargetFramework>
+		<!-- Windows SDK projection for toast notifications (CommunityToolkit.WinUI.Notifications ships its
+		     desktop build only for net5.0-windows10.0.18362+). The app still runs on Windows 10 1809. -->
+		<TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+		<SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>disable</ImplicitUsings>
 		<UseWPF>true</UseWPF>
