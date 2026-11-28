@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Globalization;
 using System.Threading.Tasks;
 using System.Windows.Data;
@@ -38,16 +39,27 @@ namespace WpfGram.Converters
                         var task = Task.Run(async () =>
                         {
 
-                            var stickerPath = await TgClientHelper.DownloadFile(msg.Sticker.StickerValue.Id);
-                            if (string.IsNullOrEmpty(stickerPath))
-                                return null;
+                            try
+                            {
+                                var stickerPath = await TgClientHelper.DownloadFile(msg.Sticker.StickerValue.Id);
+                                if (string.IsNullOrEmpty(stickerPath))
+                                    return null;
 
-                            return LoadWebP(stickerPath); 
+                                return LoadWebP(stickerPath);
+                            }
+                            catch (Exception ex)
+                            {
+                                Debug.WriteLine($"[ImageStickerConverter] Sticker download failed: {ex}");
+                                return null;
+                            }
                         });
                         return new TaskCompletionNotifier<BitmapSource>(task);
                     }
                 }
-                catch (Exception ex) { }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"[ImageStickerConverter] Convert failed: {ex}");
+                }
 
             }
             return string.Empty;

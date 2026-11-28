@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -82,11 +83,19 @@ namespace WpfGram.Controls
                     AnimatedStickerPath = await Task.Run(async () =>
                     {
 
-                        var stickerPath = await TgClientHelper.DownloadFile(sticker.StickerValue.Id);
-                        if (string.IsNullOrEmpty(stickerPath))
+                        try
+                        {
+                            var stickerPath = await TgClientHelper.DownloadFile(sticker.StickerValue.Id);
+                            if (string.IsNullOrEmpty(stickerPath))
+                                return string.Empty;
+                            stickerPath = ZipUtils.ExtractEntry(stickerPath, sticker.Id.ToString());
+                            return stickerPath;
+                        }
+                        catch (Exception ex)
+                        {
+                            Debug.WriteLine($"[AnimatedStickerView] Sticker download failed: {ex}");
                             return string.Empty;
-                        stickerPath = ZipUtils.ExtractEntry(stickerPath, sticker.Id.ToString());
-                        return stickerPath;
+                        }
                     });
                 }
                 AnimatedStickerPlayer.FileName = AnimatedStickerPath;
@@ -111,11 +120,19 @@ namespace WpfGram.Controls
                     PremiumAnimationPath = await Task.Run(async () =>
                     {
 
-                        var stickerPath = await TgClientHelper.DownloadFile(file.Id);
-                        if (string.IsNullOrEmpty(stickerPath))
+                        try
+                        {
+                            var stickerPath = await TgClientHelper.DownloadFile(file.Id);
+                            if (string.IsNullOrEmpty(stickerPath))
+                                return string.Empty;
+                            stickerPath = ZipUtils.ExtractEntry(stickerPath, file.Id.ToString());
+                            return stickerPath;
+                        }
+                        catch (Exception ex)
+                        {
+                            Debug.WriteLine($"[AnimatedStickerView] Premium animation download failed: {ex}");
                             return string.Empty;
-                        stickerPath = ZipUtils.ExtractEntry(stickerPath, file.Id.ToString());
-                        return stickerPath;
+                        }
                     });
                 }
                 PremiumPlayer.FileName = PremiumAnimationPath;

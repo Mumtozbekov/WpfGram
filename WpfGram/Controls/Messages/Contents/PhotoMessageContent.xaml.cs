@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -104,7 +105,11 @@ namespace WpfGram.Controls
                     }
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[PhotoMessageContent] Photo download failed: {ex}");
+                IsSaving = false;
+            }
 
 
         }

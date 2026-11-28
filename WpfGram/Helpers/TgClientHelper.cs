@@ -1,12 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
 using Telegram.Td.Api;
 
+using WpfGram.Extensions;
 using WpfGram.TgHandlers;
 
 using Td = Telegram.Td;
@@ -16,6 +19,9 @@ namespace WpfGram.Helpers
 {
     public class TgClientHelper
     {
+        // Synchronous downloads can take far longer than the default request timeout.
+        private static readonly TimeSpan DownloadTimeout = TimeSpan.FromMinutes(5);
+
         public static Td.Client? TgClient = null;
         private static AuthorizationState _authorizationState;
         public static event Action<AuthorizationState> AuthorizationStateUpdated;
@@ -23,10 +29,12 @@ namespace WpfGram.Helpers
         public static event Action<BaseObject> CurrentUserUpdated;
         private static Dictionary<long, Chat> _chats;
 
+        private static Td.Client Client =>
+            TgClient ?? throw new InvalidOperationException("TDLib client has not been created yet.");
+
         public static void Init()
         {
             _chats = new();
-            TgClient = Td.Client.Create(new UpdateHandler());
         }
         public static void OnAuthorizationStateUpdated(AuthorizationState authorizationState)
         {
@@ -62,7 +70,16 @@ namespace WpfGram.Helpers
             if (@object is User user)
             {
                 if (user.ProfilePhoto != null && string.IsNullOrEmpty(user.ProfilePhoto.Big.Local.Path))
-                    await DownloadFile(user.ProfilePhoto.Big.Id);
+                {
+                    try
+                    {
+                        await DownloadFile(user.ProfilePhoto.Big.Id);
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"[TgClientHelper.OnCurrentUserUpdated] Profile photo download failed: {ex}");
+                    }
+                }
 
                 Global.Data.User = user;
             }
@@ -85,213 +102,53 @@ namespace WpfGram.Helpers
         {
             return _chats.Select(x => x.Value).Skip((page - 1) * limit).Take(limit).ToList();
         }
-        public static List<Message> GetMessages(long chatId, long fromMessageId, int offset, int limit)
+        public static async Task<List<Message>> GetMessages(long chatId, long fromMessageId, int offset, int limit)
         {
-            var gotMessagesEvent = new ManualResetEventSlim(false);
-
-            var messages = new List<Message>();
-
-            TgClient?.Send(new GetChatHistory { ChatId = chatId, FromMessageId = fromMessageId, Offset = offset, Limit = limit, OnlyLocal = false }, new CustomUpdateHandler(result =>
-            {
-                if (result is Messages res)
-                {
-                    foreach (var message in res.MessagesValue)
-                    {
-                        messages.Add(message);
-                    }
-                }
-                // Set the event to indicate that we got the response
-                gotMessagesEvent.Set();
-
-
-            }));
-
-            // Wait for the response
-            gotMessagesEvent.Wait();
-
-            return messages;
+            var messages = await TrySendAsync<Messages>(new GetChatHistory { ChatId = chatId, FromMessageId = fromMessageId, Offset = offset, Limit = limit, OnlyLocal = false });
+            return messages?.MessagesValue?.ToList() ?? new List<Message>();
         }
         public static async Task<List<Chat>> GetChats(long[] ids)
         {
-            var chats = new List<Chat>();
-
-            await Task.Run(() =>
-            {
-                foreach (var chatId in ids)
-                {
-
-                    var gotMessagesEvent = new ManualResetEventSlim(false);
-
-                    TgClient?.Send(new GetChat(chatId), new CustomUpdateHandler(result =>
-                    {
-                        if (result is TdApi.Chat res)
-                        {
-
-                            chats.Add(res);
-
-                        }
-                        // Set the event to indicate that we got the response
-                        gotMessagesEvent.Set();
-
-
-                    }));
-                    gotMessagesEvent.Wait();
-                }
-            });
-
-            // Wait for the response
-
-            return chats;
+            var results = await Task.WhenAll(ids.Select(id => TrySendAsync<TdApi.Chat>(new GetChat(id))));
+            return results.Where(chat => chat != null).Select(chat => chat!).ToList();
         }
 
+        /// <summary>
+        /// Downloads the file synchronously (from TDLib's point of view) and returns its local path.
+        /// </summary>
+        /// <exception cref="TdException">TDLib could not download the file.</exception>
+        /// <exception cref="TimeoutException">The download did not finish in time.</exception>
         public async static Task<string> DownloadFile(int fileId)
         {
-            var gotMessagesEvent = new AutoResetEvent(false);
-
-            string path = string.Empty;
-            await Task.Run(() =>
-            {
-
-                // Request the last 50 messages from the chat
-                TgClient?.Send(new DownloadFile(fileId, 1, 0, 0, true), new CustomUpdateHandler(result =>
-                {
-                    if (result is File f)
-                    {
-                        path = f.Local.Path;
-                        gotMessagesEvent.Set();
-                    }
-
-
-                    // Set the event to indicate that we got the response
-                }));
-
-                // Wait for the response
-                gotMessagesEvent.WaitOne();
-            });
-            return path;
+            var file = await Client.SendAsync<TdApi.File>(new TdApi.DownloadFile(fileId, 1, 0, 0, true), DownloadTimeout);
+            return file.Local.Path;
         }
 
-        public async static Task<Message> GetMessage(long chatId, long messageId)
+        public static Task<Message?> GetMessage(long chatId, long messageId)
         {
-            var gotMessagesEvent = new AutoResetEvent(false);
-
-            Message message = null;
-            await Task.Run(() =>
-            {
-                TgClient?.Send(new GetMessage(chatId, messageId), new CustomUpdateHandler(result =>
-                {
-                    if (result is Message m)
-                    {
-                        message = m;
-                    }
-                    gotMessagesEvent.Set();
-                }));
-
-                gotMessagesEvent.WaitOne();
-            });
-            return message;
+            return TrySendAsync<Message>(new TdApi.GetMessage(chatId, messageId));
         }
 
-        public async static Task<TdApi.User> GetUser(long userId)
+        public static Task<TdApi.User?> GetUser(long userId)
         {
-            var gotMessagesEvent = new AutoResetEvent(false);
-
-            TdApi.User user = null;
-            await Task.Run(() =>
-            {
-                TgClient?.Send(new GetUser(userId), new CustomUpdateHandler(result =>
-                {
-                    if (result is TdApi.User u)
-                    {
-                        user = u;
-                    }
-                    gotMessagesEvent.Set();
-                }));
-
-                gotMessagesEvent.WaitOne();
-            });
-            return user;
+            return TrySendAsync<TdApi.User>(new TdApi.GetUser(userId));
         }
 
-        public async static Task<TdApi.Chat> GetChat(long chatId)
+        public static Task<TdApi.Chat?> GetChat(long chatId)
         {
-            var gotMessagesEvent = new AutoResetEvent(false);
-
-            TdApi.Chat? chat = null;
-            await Task.Run(() =>
-            {
-                TgClient?.Send(new GetChat(chatId), new CustomUpdateHandler(result =>
-                {
-                    if (result is TdApi.Chat c)
-                    {
-                        chat = c;
-                    }
-                    gotMessagesEvent.Set();
-                }));
-
-                gotMessagesEvent.WaitOne();
-            });
-            return chat;
+            return TrySendAsync<TdApi.Chat>(new TdApi.GetChat(chatId));
         }
-        public async static Task<TdApi.BasicGroupFullInfo> GetBasigGroupInfo(long groupId)
+        public static Task<TdApi.BasicGroupFullInfo?> GetBasicGroupFullInfo(long groupId)
         {
-            var gotMessagesEvent = new AutoResetEvent(false);
-
-            TdApi.BasicGroupFullInfo group = null;
-            await Task.Run(() =>
-            {
-                TgClient?.Send(new GetBasicGroupFullInfo(groupId), new CustomUpdateHandler(result =>
-                {
-                    if (result is TdApi.BasicGroupFullInfo c)
-                    {
-                        group = c;
-                    }
-                    gotMessagesEvent.Set();
-                }));
-
-                gotMessagesEvent.WaitOne();
-            });
-            return group;
+            return TrySendAsync<TdApi.BasicGroupFullInfo>(new TdApi.GetBasicGroupFullInfo(groupId));
         }
-        public async static Task<TdApi.SupergroupFullInfo> GetSupergroupFullInfo(long groupId)
+        public static Task<TdApi.SupergroupFullInfo?> GetSupergroupFullInfo(long groupId)
         {
-            var gotMessagesEvent = new AutoResetEvent(false);
-
-            TdApi.SupergroupFullInfo group = null;
-            await Task.Run(() =>
-            {
-                TgClient?.Send(new GetSupergroupFullInfo(groupId), new CustomUpdateHandler(result =>
-                {
-                    if (result is TdApi.SupergroupFullInfo c)
-                    {
-                        group = c;
-                    }
-                    gotMessagesEvent.Set();
-                }));
-
-                gotMessagesEvent.WaitOne();
-            });
-            return group;
+            return TrySendAsync<TdApi.SupergroupFullInfo>(new TdApi.GetSupergroupFullInfo(groupId));
         }
-        public async static Task<TdApi.UserFullInfo> GetUserFullInfo(long userId)
+        public static Task<TdApi.UserFullInfo?> GetUserFullInfo(long userId)
         {
-            var gotMessagesEvent = new AutoResetEvent(false);
-
-            TdApi.UserFullInfo user = null;
-            await Task.Run(() =>
-            {
-                TgClient?.Send(new GetUserFullInfo(userId), new CustomUpdateHandler(result =>
-                {
-                    if (result is TdApi.UserFullInfo c)
-                    {
-                        user = c;
-                    }
-                    gotMessagesEvent.Set();
-                }));
-
-                gotMessagesEvent.WaitOne();
-            });
-            return user;
+            return TrySendAsync<TdApi.UserFullInfo>(new TdApi.GetUserFullInfo(userId));
         }
 
         public async static Task<string> GetSenderName(MessageSender sender)
@@ -312,27 +169,27 @@ namespace WpfGram.Helpers
             return senderName;
         }
 
-        internal async static Task<FoundChatMessages> GetChatShared(long chatId, TdApi.SearchMessagesFilter _filter, long _fromMessageId = 0)
+        internal static Task<FoundChatMessages?> GetChatShared(long chatId, TdApi.SearchMessagesFilter _filter, long _fromMessageId = 0)
         {
-            var gotMessagesEvent = new AutoResetEvent(false);
-
-            TdApi.FoundChatMessages result = null;
-            await Task.Run(() =>
-            {
-                TgClient?.Send(new SearchChatMessages(chatId, "", null, _fromMessageId, 0, 10, _filter, 0), new CustomUpdateHandler(obj =>
-                {
-                    if (obj is TdApi.FoundChatMessages cms)
-                    {
-                        result = cms;
-                    }
-                    gotMessagesEvent.Set();
-                }));
-
-                gotMessagesEvent.WaitOne();
-            });
-            return result;
+            return TrySendAsync<FoundChatMessages>(new SearchChatMessages(chatId, "", null, _fromMessageId, 0, 10, _filter, 0));
         }
 
-
+        /// <summary>
+        /// Sends a request and returns null (after logging) when TDLib answers with an error or times out,
+        /// matching the null-on-failure behaviour these helpers always had.
+        /// </summary>
+        private static async Task<T?> TrySendAsync<T>(TdApi.Function fn, [CallerMemberName] string caller = "")
+            where T : class, TdApi.BaseObject
+        {
+            try
+            {
+                return await Client.SendAsync<T>(fn);
+            }
+            catch (Exception ex) when (ex is TdException || ex is TimeoutException)
+            {
+                Debug.WriteLine($"[TgClientHelper.{caller}] {fn.GetType().Name} failed: {ex}");
+                return null;
+            }
+        }
     }
 }
