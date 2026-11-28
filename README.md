@@ -3,23 +3,78 @@
   <h3 align="center">WpfGram</h3>
 
   <p align="center">
-    Telegram for Windows in WPF
+    An unofficial Telegram desktop client for Windows, built with WPF and TDLib.
   </p>
 </p>
-<br>
 
-<a name="screenshots"></a>
+<p align="center">
+  <a href="https://github.com/Mumtozbekov/WpfGram/actions/workflows/build.yml"><img src="https://github.com/Mumtozbekov/WpfGram/actions/workflows/build.yml/badge.svg" alt="Build"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
+</p>
+
+WpfGram is an early-stage, work-in-progress client. It uses [TDLib](https://github.com/tdlib/td) for the
+Telegram protocol and [WPF UI](https://github.com/lepoco/wpfui) for a Fluent, dark-themed interface.
+
 ## Screenshots
-![1](/ScreenShots/Screen1.png)
-![2](/ScreenShots/Screen2.png)
 
-<a name="build"></a>
+![Chat list and conversation](/ScreenShots/Screen1.png)
+![Conversation](/ScreenShots/Screen2.png)
+
+## Features
+
+What works today:
+
+**Sign-in**
+- Phone number with a country picker
+- Login code and two-step verification password
+
+**Chat list**
+- Chats in Telegram's own order, pinned chats with a pin icon
+- **All / Archive** switch
+- Unread badge (grey for muted chats)
+- Avatars, last message preview and time
+- Animated typing / action indicator
+- Loads 30 chats at start and more as you scroll
+
+**Messages**
+- History with loading on scroll
+- Text messages with emoji
+- Photos: blurred preview, download, full-size media viewer
+- Stickers: static (WebP) and animated (TGS/Lottie), premium sticker animation
+- Animated emoji, including the click effect
+- Reply preview with the replied-to sender
+- Reactions (read-only)
+- Read state of outgoing messages
+- Service messages for members joining, leaving, being added or removed
+- Sending text messages
+
+**Local data**
+- Everything is stored under `%LocalAppData%\WpfGram` (`tdlib\`, `files\`, `logs\`)
+- The TDLib database is encrypted with a key protected by Windows DPAPI for the current user
+
+## Requirements
+
+- Windows 10 or later
+- [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) **x86** to run it
+- The app is built for **x86** (the bundled TDLib libraries are 32-bit)
+
+To build it you also need the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) and
+[Git LFS](https://git-lfs.com/). The TDLib binaries are stored in LFS.
+
 ## Build
 
-WpfGram needs your own Telegram API credentials. They are not stored in the repository.
+1. Clone with LFS so the native libraries are downloaded:
 
-1. Sign in at [my.telegram.org](https://my.telegram.org), open **API development tools** and create an application. Copy its `api_id` and `api_hash`.
-2. Create `WpfGram/appsettings.local.json` next to `appsettings.json` (this file is git-ignored):
+   ```
+   git lfs install
+   git clone https://github.com/Mumtozbekov/WpfGram.git
+   ```
+
+2. Get your own Telegram API credentials. Sign in at [my.telegram.org](https://my.telegram.org),
+   open **API development tools** and create an application. Copy its `api_id` and `api_hash`.
+
+3. Create `WpfGram/appsettings.local.json` next to `appsettings.json`. This file is git-ignored and is
+   never included in published packages.
 
    ```json
    {
@@ -30,10 +85,12 @@ WpfGram needs your own Telegram API credentials. They are not stored in the repo
    }
    ```
 
-3. Build and run:
+4. Build, test and run:
 
    ```
    dotnet build WpfGram.sln
+   dotnet test
+   dotnet run --project WpfGram
    ```
 
 Settings are read in this order, each overriding the previous one:
@@ -43,3 +100,26 @@ Settings are read in this order, each overriding the previous one:
 3. Environment variables `WPFGRAM_Telegram__ApiId` and `WPFGRAM_Telegram__ApiHash`
 
 If no credentials are found, the app shows an error and exits.
+
+## Roadmap
+
+- Formatted text (bold, italic, links, mentions, code)
+- Reply to, edit and delete messages
+- Chat folders
+- Search (chats and messages)
+- Voice messages
+- Notifications
+
+## Contributing
+
+Issues and pull requests are welcome.
+
+- Branch from `develop` and open the pull request against `develop`.
+- Make sure `dotnet build` and `dotnet test` pass; CI runs both on every push and pull request.
+- Follow the style in `.editorconfig`.
+- Never commit API keys: put them in `appsettings.local.json`.
+- For larger changes, open an issue first so the approach can be discussed.
+
+## License
+
+[MIT](LICENSE) © 2024 Sarvar Mumtozbekov
