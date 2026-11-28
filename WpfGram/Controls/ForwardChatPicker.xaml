@@ -1,6 +1,7 @@
 <UserControl x:Class="WpfGram.Controls.ForwardChatPicker"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:loc="clr-namespace:WpfGram.Localization"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:emoji="clr-namespace:EmojiRendering;assembly=EmojiRendering"
              xmlns:converters="clr-namespace:WpfGram.Converters"
@@ -10,7 +11,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="360"/>
         </Grid.RowDefinitions>
-        <ui:TextBox x:Name="SearchBox" PlaceholderText="Qidirish" Margin="0,0,0,8"
+        <ui:TextBox x:Name="SearchBox" PlaceholderText="{loc:Tr Common_Search}" Margin="0,0,0,8"
                     Icon="{ui:SymbolIcon Search20}" TextChanged="SearchBox_TextChanged"/>
         <ListBox x:Name="ChatsList" Grid.Row="1"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"

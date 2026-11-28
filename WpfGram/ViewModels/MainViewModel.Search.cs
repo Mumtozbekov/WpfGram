@@ -282,7 +282,7 @@ namespace WpfGram.ViewModels
         [ObservableProperty]
         private string _chatSearchQuery = string.Empty;
 
-        /// <summary>"3 / 17", "Topilmadi" or "".</summary>
+        /// <summary>"3 / 17", "Not found" (in the UI language) or "".</summary>
         [ObservableProperty]
         private string _chatSearchStatus = string.Empty;
 
@@ -413,7 +413,7 @@ namespace WpfGram.ViewModels
 
         private void UpdateChatSearchState()
         {
-            ChatSearchStatus = _chatSearch.Status(_chatSearched);
+            ChatSearchStatus = _chatSearch.Status(_chatSearched, WpfGram.Localization.L.Tr("ChatSearch_NotFound"));
             CanChatSearchOlder = _chatSearch.CanGoOlder;
             CanChatSearchNewer = _chatSearch.CanGoNewer;
         }

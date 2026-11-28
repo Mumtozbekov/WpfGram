@@ -30,13 +30,12 @@ namespace WpfGram.Pages
         {
             InitializeComponent();
         }
-        public MainPage(INavigationService navigationService, IPageService pageService, MainViewModel viewModel,
-            WpfGram.Shell.SettingsViewModel settings) : this()
+        private readonly INavigationService? _navigation;
+
+        public MainPage(INavigationService navigationService, IPageService pageService, MainViewModel viewModel) : this()
         {
             DataContext = viewModel;
-            SettingsPanel.DataContext = settings;
-            // The registry entry may have been removed outside the app; re-read it when the drawer opens.
-            tgb.Checked += (_, _) => settings.Refresh();
+            _navigation = navigationService;
             //navigationService.SetNavigationControl(NavigationStore);
             viewModel.ComposerFocusRequested += FocusComposer;
             viewModel.SearchFocusRequested += FocusSearch;
@@ -110,6 +109,12 @@ namespace WpfGram.Pages
 
         // Ctrl+K / Ctrl+F: the chat search box. Esc closes one thing at a time: the search the focus is
         // in first, then reply/edit, then the in-chat search, then the chat search.
+        private void OnOpenSettings(object sender, RoutedEventArgs e)
+        {
+            tgb.IsChecked = false; // close the drawer
+            _navigation?.Navigate(typeof(SettingsPage));
+        }
+
         private void Page_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             var vm = viewModel;

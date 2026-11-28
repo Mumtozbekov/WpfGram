@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="WpfGram.Controls.MessageBubble"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:loc="clr-namespace:WpfGram.Localization"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:WpfGram.Controls" xmlns:converters="clr-namespace:WpfGram.Converters" xmlns:emoji="clr-namespace:EmojiRendering;assembly=EmojiRendering" xmlns:controls="clr-namespace:WpfGram.Controls" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
@@ -94,9 +95,9 @@
                                                          Value="{Binding UploadProgress, Mode=OneWay, TargetNullValue=0}"/>
                                             <TextBlock Margin="4,0,0,0" Text="{Binding UploadProgress, StringFormat='{}{0:P0}'}"/>
                                         </StackPanel>
-                                        <TextBlock Text="tahrirlangan" Margin="0,0,4,0" FontStyle="Italic"
+                                        <TextBlock Text="{loc:Tr Message_Edited}" Margin="0,0,4,0" FontStyle="Italic"
                                                    Visibility="{Binding IsEdited, Converter={StaticResource BoolToVisibilityConverter}}"/>
-                                        <TextBlock Text="{Binding Message.Date, Converter={converters:IntToDateTimeConverter}, StringFormat='{}{0:HH:mm}'}"/>
+                                        <TextBlock Text="{loc:Date Message.Date, Mode=Time}" ToolTip="{loc:Date Message.Date, Mode=DayAndTime}"/>
                                         <Grid x:Name="SendStatus" Margin="4,0,0,0" VerticalAlignment="Center"
                                               Visibility="{Binding Message.IsOutgoing, Converter={StaticResource BoolToVisibilityConverter}}">
                                             <!-- Sent: one check; read: two. Pending: clock. Failed: red "!". -->
@@ -105,7 +106,7 @@
                                                 <ui:SymbolIcon x:Name="SecondCheck" Symbol="Checkmark16" FontSize="13" Margin="5,0,0,0" Visibility="Collapsed"/>
                                             </Grid>
                                             <ui:SymbolIcon x:Name="PendingIcon" Symbol="Clock16" FontSize="13" Visibility="Collapsed"
-                                                           ToolTip="Yuborilmoqda..."/>
+                                                           ToolTip="{loc:Tr Message_Sending}"/>
                                             <Border x:Name="FailedIcon" Width="14" Height="14" CornerRadius="7" Background="#E53935"
                                                     Visibility="Collapsed" ToolTip="{Binding SendError}">
                                                 <TextBlock Text="!" Foreground="White" FontWeight="Bold" FontSize="10"

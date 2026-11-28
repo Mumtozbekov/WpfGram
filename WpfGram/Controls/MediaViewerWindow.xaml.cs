@@ -139,7 +139,7 @@ namespace WpfGram
 
         private void VideoPlayer_MediaFailed(object? sender, ExceptionRoutedEventArgs e)
         {
-            MessageBox.Show(this, $"Videoni o'ynatib bo'lmadi:\n{e.ErrorException?.Message}", "WpfGram", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, WpfGram.Localization.L.Format("Viewer_PlayFailed", e.ErrorException?.Message), "WpfGram", MessageBoxButton.OK, MessageBoxImage.Error);
             Close();
         }
 

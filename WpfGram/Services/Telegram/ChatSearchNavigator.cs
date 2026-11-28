@@ -84,13 +84,13 @@ namespace WpfGram.Services.Telegram
             return SearchStep.Moved;
         }
 
-        /// <summary>"3 / 17", "Topilmadi", or "" before anything was searched.</summary>
-        public string Status(bool searched)
+        /// <summary>"3 / 17", <paramref name="notFound"/> when nothing matched, or "" before anything was searched.</summary>
+        public string Status(bool searched, string notFound = "")
         {
             if (!searched)
                 return string.Empty;
             if (_ids.Count == 0)
-                return "Topilmadi";
+                return notFound;
             int total = Math.Max(TotalCount, _ids.Count);
             return Index >= 0 ? $"{Index + 1} / {total}" : $"{total}";
         }

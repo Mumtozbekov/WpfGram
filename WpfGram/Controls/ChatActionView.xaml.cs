@@ -86,12 +86,12 @@ namespace WpfGram.Controls
                     {
                         case TdApi.ChatActionTyping:
                           //  Player.FileName = $"{Global.AppLocationPath}resources/animations/Typing";
-                            postfix.Text = "typing";
+                            postfix.Text = WpfGram.Localization.L.Tr("ChatAction_Typing");
                             break;
                         case TdApi.ChatActionChoosingSticker:
                            // prefix.Text = "ch";
                            // Player.FileName = $"{Global.AppLocationPath}resources/animations/Look";
-                            postfix.Text = "choosing a sticker";
+                            postfix.Text = WpfGram.Localization.L.Tr("ChatAction_ChoosingSticker");
 
                             break;
                         case TdApi.ChatActionCancel:

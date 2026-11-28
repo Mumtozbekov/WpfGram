@@ -4,6 +4,7 @@
              xmlns:local="clr-namespace:WpfGram" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:utils ="clr-namespace:WpfGram.Utils"
              xmlns:controls="clr-namespace:WpfGram.Controls"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
              Startup="OnStartup">
     <Application.Resources>
         <ResourceDictionary>
@@ -16,6 +17,8 @@
 
             </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+            <!-- Message text size; replaced from the settings at start-up (Shell/AppearanceService). -->
+            <sys:Double x:Key="MessageFontSize">15</sys:Double>
             <Style TargetType="controls:PhoneTextBox"
                     BasedOn="{StaticResource DefaultTextBoxStyle}" />
 

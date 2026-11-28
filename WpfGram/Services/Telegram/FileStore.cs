@@ -30,6 +30,18 @@ namespace WpfGram.Services.Telegram
 
         public void Dispose() => _subscription.Dispose();
 
+        /// <summary>Forgets every file and cancels waiting downloads (after a log-out; file ids are per account).</summary>
+        public void Reset()
+        {
+            foreach (var fileId in _pending.Keys)
+            {
+                if (_pending.TryRemove(fileId, out var pending))
+                    pending.Completion.TrySetCanceled();
+            }
+            _downloads.Clear();
+            _files.Clear();
+        }
+
         /// <summary>
         /// Returns the local path of the file, downloading it first if needed.
         /// Concurrent calls for the same file share one download; cancelling

@@ -1,0 +1,681 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so the three languages always have the same keys.
+     Plural keys end in _one/_few/_many/_other (see Localization/Plural.cs). -->
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Common_Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Common_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Common_Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="Common_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Common_Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Common_CloseEsc" xml:space="preserve">
+    <value>Close (Esc)</value>
+  </data>
+  <data name="Common_Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Common_DeletedAccount" xml:space="preserve">
+    <value>Deleted Account</value>
+  </data>
+  <data name="Common_ErrorWithDetails" xml:space="preserve">
+    <value>{0}:
+{1}</value>
+  </data>
+  <data name="Date_Today" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="Date_Yesterday" xml:space="preserve">
+    <value>Yesterday</value>
+  </data>
+  <data name="App_ApiKeysMissing" xml:space="preserve">
+    <value>Telegram API keys were not found. Create appsettings.local.json (see the README).</value>
+  </data>
+  <data name="App_DbKeyFailed" xml:space="preserve">
+    <value>Could not create the database key:
+{0}</value>
+  </data>
+  <data name="App_DbResetFailed" xml:space="preserve">
+    <value>Could not delete the old database (is WpfGram open in another window?):
+{0}</value>
+  </data>
+  <data name="App_DbNowEncrypted" xml:space="preserve">
+    <value>The database is now encrypted. The old database cannot be opened with the new key, so you need to log in to your Telegram account again.</value>
+  </data>
+  <data name="App_DbLegacyLeft" xml:space="preserve">
+    <value>The old unencrypted data was left in this folder, you can delete it:
+{0}</value>
+  </data>
+  <data name="Auth_PhoneTitle" xml:space="preserve">
+    <value>Your phone</value>
+  </data>
+  <data name="Auth_PhoneHint" xml:space="preserve">
+    <value>Please confirm your country code and enter your phone number.</value>
+  </data>
+  <data name="Auth_CodeTitle" xml:space="preserve">
+    <value>Phone verification</value>
+  </data>
+  <data name="Auth_CodeHint" xml:space="preserve">
+    <value>We've sent the code to the Telegram app on your other device.</value>
+  </data>
+  <data name="Auth_PasswordTitle" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Auth_PasswordHint" xml:space="preserve">
+    <value>You have Two-Step Verification enabled, so your account is protected with an additional password.</value>
+  </data>
+  <data name="Drawer_Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Search_Placeholder" xml:space="preserve">
+    <value>Search (Ctrl+K)</value>
+  </data>
+  <data name="Search_Chats" xml:space="preserve">
+    <value>Chats</value>
+  </data>
+  <data name="Search_Global" xml:space="preserve">
+    <value>Global search</value>
+  </data>
+  <data name="Search_Messages" xml:space="preserve">
+    <value>Messages</value>
+  </data>
+  <data name="ChatList_Draft" xml:space="preserve">
+    <value>Draft: </value>
+  </data>
+  <data name="ChatSearch_Placeholder" xml:space="preserve">
+    <value>Search in chat</value>
+  </data>
+  <data name="ChatSearch_Older" xml:space="preserve">
+    <value>Older (Enter)</value>
+  </data>
+  <data name="ChatSearch_Newer" xml:space="preserve">
+    <value>Newer (Shift+Enter)</value>
+  </data>
+  <data name="ChatSearch_NotFound" xml:space="preserve">
+    <value>Not found</value>
+  </data>
+  <data name="Composer_Placeholder" xml:space="preserve">
+    <value>Write a message...</value>
+  </data>
+  <data name="Composer_CancelEsc" xml:space="preserve">
+    <value>Cancel (Esc)</value>
+  </data>
+  <data name="Composer_Attach" xml:space="preserve">
+    <value>Attach file</value>
+  </data>
+  <data name="Composer_VoiceHold" xml:space="preserve">
+    <value>Voice message: press and hold</value>
+  </data>
+  <data name="Composer_SlideToCancel" xml:space="preserve">
+    <value>◀  Slide left to cancel</value>
+  </data>
+  <data name="Composer_ReleaseToCancel" xml:space="preserve">
+    <value>Release to cancel the recording</value>
+  </data>
+  <data name="Composer_Editing" xml:space="preserve">
+    <value>Editing</value>
+  </data>
+  <data name="Composer_ReplyToYou" xml:space="preserve">
+    <value>Reply to you</value>
+  </data>
+  <data name="Composer_ReplyTo" xml:space="preserve">
+    <value>Reply to {0}</value>
+  </data>
+  <data name="Folders_All" xml:space="preserve">
+    <value>All chats</value>
+  </data>
+  <data name="Folders_Archive" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="Folders_Untitled" xml:space="preserve">
+    <value>Folder {0}</value>
+  </data>
+  <data name="ChatAction_Typing" xml:space="preserve">
+    <value>typing</value>
+  </data>
+  <data name="ChatAction_ChoosingSticker" xml:space="preserve">
+    <value>choosing a sticker</value>
+  </data>
+  <data name="Message_Edited" xml:space="preserve">
+    <value>edited</value>
+  </data>
+  <data name="Message_Sending" xml:space="preserve">
+    <value>Sending...</value>
+  </data>
+  <data name="Message_SendFailed" xml:space="preserve">
+    <value>Could not send</value>
+  </data>
+  <data name="Message_Unsupported" xml:space="preserve">
+    <value>Unsupported message type</value>
+  </data>
+  <data name="Action_Resend" xml:space="preserve">
+    <value>Resend</value>
+  </data>
+  <data name="Action_Reply" xml:space="preserve">
+    <value>Reply</value>
+  </data>
+  <data name="Action_Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Action_CopyText" xml:space="preserve">
+    <value>Copy text</value>
+  </data>
+  <data name="Action_CopyLink" xml:space="preserve">
+    <value>Copy link</value>
+  </data>
+  <data name="Action_Forward" xml:space="preserve">
+    <value>Forward</value>
+  </data>
+  <data name="Action_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Service_Joined" xml:space="preserve">
+    <value>{0} joined the group</value>
+  </data>
+  <data name="Service_Added" xml:space="preserve">
+    <value>{0} added {1}</value>
+  </data>
+  <data name="Service_Left" xml:space="preserve">
+    <value>{0} left the group</value>
+  </data>
+  <data name="Service_Removed" xml:space="preserve">
+    <value>{0} removed {1}</value>
+  </data>
+  <data name="Service_Unsupported" xml:space="preserve">
+    <value>Unsupported event</value>
+  </data>
+  <data name="Kind_Photo" xml:space="preserve">
+    <value>Photo</value>
+  </data>
+  <data name="Kind_Video" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="Kind_Gif" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="Kind_File" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="Kind_Music" xml:space="preserve">
+    <value>Music</value>
+  </data>
+  <data name="Kind_Sticker" xml:space="preserve">
+    <value>Sticker</value>
+  </data>
+  <data name="Kind_VoiceMessage" xml:space="preserve">
+    <value>Voice message</value>
+  </data>
+  <data name="Kind_VideoMessage" xml:space="preserve">
+    <value>Video message</value>
+  </data>
+  <data name="Kind_Contact" xml:space="preserve">
+    <value>Contact</value>
+  </data>
+  <data name="Kind_Location" xml:space="preserve">
+    <value>Location</value>
+  </data>
+  <data name="Kind_Venue" xml:space="preserve">
+    <value>Venue</value>
+  </data>
+  <data name="Kind_Poll" xml:space="preserve">
+    <value>Poll</value>
+  </data>
+  <data name="Kind_Call" xml:space="preserve">
+    <value>Call</value>
+  </data>
+  <data name="Kind_MissedCall" xml:space="preserve">
+    <value>Missed call</value>
+  </data>
+  <data name="Kind_CancelledCall" xml:space="preserve">
+    <value>Cancelled call</value>
+  </data>
+  <data name="Kind_Message" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="Kind_NewMessage" xml:space="preserve">
+    <value>New message</value>
+  </data>
+  <data name="Viewer_PlayPause" xml:space="preserve">
+    <value>Play / pause (Space)</value>
+  </data>
+  <data name="Viewer_Volume" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="Viewer_FullScreen" xml:space="preserve">
+    <value>Full screen (F)</value>
+  </data>
+  <data name="Viewer_PlayFailed" xml:space="preserve">
+    <value>Could not play the video:
+{0}</value>
+  </data>
+  <data name="Voice_Play" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="Voice_Pause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="Voice_Speed" xml:space="preserve">
+    <value>Speed</value>
+  </data>
+  <data name="Document_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Document_ShowInFolder" xml:space="preserve">
+    <value>Show in folder</value>
+  </data>
+  <data name="Document_Download" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="File_NotFound" xml:space="preserve">
+    <value>File not found. Download it again.</value>
+  </data>
+  <data name="File_OpenFailed" xml:space="preserve">
+    <value>Could not open the file:
+{0}</value>
+  </data>
+  <data name="Audio_NoDevice" xml:space="preserve">
+    <value>No audio output device was found, or it is busy.</value>
+  </data>
+  <data name="Audio_PlayFailed" xml:space="preserve">
+    <value>Could not play the voice message: {0}</value>
+  </data>
+  <data name="Mic_Title" xml:space="preserve">
+    <value>Microphone</value>
+  </data>
+  <data name="Mic_NotFound" xml:space="preserve">
+    <value>No microphone was found. Connect a microphone and try again.</value>
+  </data>
+  <data name="Mic_StartFailed" xml:space="preserve">
+    <value>Could not start the microphone. It may be used by another app, or Windows does not allow it: Settings → Privacy &amp; security → Microphone → make sure "Let desktop apps access your microphone" is on.</value>
+  </data>
+  <data name="Mic_Silent" xml:space="preserve">
+    <value>No sound came from the microphone. Windows may not allow it: Settings → Privacy &amp; security → Microphone.</value>
+  </data>
+  <data name="Attach_Title" xml:space="preserve">
+    <value>Select files to send</value>
+  </data>
+  <data name="Attach_AllFiles" xml:space="preserve">
+    <value>All files</value>
+  </data>
+  <data name="Attach_Images" xml:space="preserve">
+    <value>Images</value>
+  </data>
+  <data name="Attach_Videos" xml:space="preserve">
+    <value>Videos</value>
+  </data>
+  <data name="Error_OpenChatFailed" xml:space="preserve">
+    <value>Could not open the chat</value>
+  </data>
+  <data name="Error_EditFailed" xml:space="preserve">
+    <value>Could not edit the message</value>
+  </data>
+  <data name="Error_SendFailed" xml:space="preserve">
+    <value>Could not send the message</value>
+  </data>
+  <data name="Error_LinkFailed" xml:space="preserve">
+    <value>Could not get the link</value>
+  </data>
+  <data name="Error_ForwardFailed" xml:space="preserve">
+    <value>Could not forward the message</value>
+  </data>
+  <data name="Error_DeleteFailed" xml:space="preserve">
+    <value>Could not delete the message</value>
+  </data>
+  <data name="Error_ResendFailed" xml:space="preserve">
+    <value>Could not resend the message</value>
+  </data>
+  <data name="Error_VoiceDownloadFailed" xml:space="preserve">
+    <value>Could not download the voice message</value>
+  </data>
+  <data name="Error_FileSendFailed" xml:space="preserve">
+    <value>Could not send the file</value>
+  </data>
+  <data name="Error_ImageSaveFailed" xml:space="preserve">
+    <value>Could not save the image</value>
+  </data>
+  <data name="Delete_Title" xml:space="preserve">
+    <value>Delete message</value>
+  </data>
+  <data name="Delete_Question" xml:space="preserve">
+    <value>Delete this message?</value>
+  </data>
+  <data name="Delete_For" xml:space="preserve">
+    <value>Delete for:</value>
+  </data>
+  <data name="Delete_ForMe" xml:space="preserve">
+    <value>Only for me</value>
+  </data>
+  <data name="Delete_ForEveryone" xml:space="preserve">
+    <value>For everyone</value>
+  </data>
+  <data name="Delete_WillForEveryone" xml:space="preserve">
+    <value>The message will be deleted for everyone.</value>
+  </data>
+  <data name="Delete_WillForMe" xml:space="preserve">
+    <value>The message will be deleted only for you.</value>
+  </data>
+  <data name="Danger_Title" xml:space="preserve">
+    <value>Potentially dangerous file</value>
+  </data>
+  <data name="Danger_Text" xml:space="preserve">
+    <value>This file may be a program or a script. Opening it runs code on your computer. Open it only if you trust the sender and expected this file.</value>
+  </data>
+  <data name="Danger_OpenAnyway" xml:space="preserve">
+    <value>Open anyway</value>
+  </data>
+  <data name="SendFiles_AsMedia" xml:space="preserve">
+    <value>As photo / video (compressed)</value>
+  </data>
+  <data name="SendFiles_AsFile" xml:space="preserve">
+    <value>As file (original quality)</value>
+  </data>
+  <data name="SendFiles_Caption" xml:space="preserve">
+    <value>Add a caption...</value>
+  </data>
+  <data name="SendFiles_Title_one" xml:space="preserve">
+    <value>Send {0} file</value>
+  </data>
+  <data name="SendFiles_Title_other" xml:space="preserve">
+    <value>Send {0} files</value>
+  </data>
+  <data name="Forward_Title" xml:space="preserve">
+    <value>Forward to</value>
+  </data>
+  <data name="Notify_SecretChat" xml:space="preserve">
+    <value>Secret chat created</value>
+  </data>
+  <data name="Notify_IncomingCall" xml:space="preserve">
+    <value>Incoming call</value>
+  </data>
+  <data name="Notify_Mentioned" xml:space="preserve">
+    <value>You were mentioned</value>
+  </data>
+  <data name="Notify_ReplyPlaceholder" xml:space="preserve">
+    <value>Write a reply...</value>
+  </data>
+  <data name="Notify_ReplyFailed" xml:space="preserve">
+    <value>Reply was not sent</value>
+  </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="Tray_Unread_one" xml:space="preserve">
+    <value>WpfGram — {0} unread message</value>
+  </data>
+  <data name="Tray_Unread_other" xml:space="preserve">
+    <value>WpfGram — {0} unread messages</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Settings_Profile" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="Profile_FirstName" xml:space="preserve">
+    <value>First name</value>
+  </data>
+  <data name="Profile_LastName" xml:space="preserve">
+    <value>Last name</value>
+  </data>
+  <data name="Profile_Username" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="Profile_UsernameHint" xml:space="preserve">
+    <value>You can use a–z, 0–9 and underscores. Minimum length is 5 characters.</value>
+  </data>
+  <data name="Profile_Bio" xml:space="preserve">
+    <value>Bio</value>
+  </data>
+  <data name="Profile_BioHint" xml:space="preserve">
+    <value>Any details such as age, occupation or city. Up to 70 characters.</value>
+  </data>
+  <data name="Profile_ChangePhoto" xml:space="preserve">
+    <value>Change photo</value>
+  </data>
+  <data name="Profile_PhotoDialogTitle" xml:space="preserve">
+    <value>Choose a profile photo</value>
+  </data>
+  <data name="Profile_PhotoFailed" xml:space="preserve">
+    <value>Could not change the photo</value>
+  </data>
+  <data name="Profile_Saved" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="Profile_SaveFailed" xml:space="preserve">
+    <value>Could not save the profile</value>
+  </data>
+  <data name="Profile_FirstNameRequired" xml:space="preserve">
+    <value>First name can't be empty.</value>
+  </data>
+  <data name="Username_Checking" xml:space="preserve">
+    <value>Checking...</value>
+  </data>
+  <data name="Username_Available" xml:space="preserve">
+    <value>{0} is available.</value>
+  </data>
+  <data name="Username_Invalid" xml:space="preserve">
+    <value>This username is invalid.</value>
+  </data>
+  <data name="Username_Occupied" xml:space="preserve">
+    <value>This username is already taken.</value>
+  </data>
+  <data name="Username_Purchasable" xml:space="preserve">
+    <value>This username is for sale on Fragment.</value>
+  </data>
+  <data name="Username_TooMany" xml:space="preserve">
+    <value>You have too many public links.</value>
+  </data>
+  <data name="Username_Unavailable" xml:space="preserve">
+    <value>Public usernames are not available to you.</value>
+  </data>
+  <data name="Settings_Appearance" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="Settings_Theme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Settings_FontSize" xml:space="preserve">
+    <value>Message text size</value>
+  </data>
+  <data name="FontSize_Small" xml:space="preserve">
+    <value>Small</value>
+  </data>
+  <data name="FontSize_Normal" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="FontSize_Large" xml:space="preserve">
+    <value>Large</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Settings_Notifications" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="Notify_Enabled" xml:space="preserve">
+    <value>Desktop notifications</value>
+  </data>
+  <data name="Notify_EnabledHint" xml:space="preserve">
+    <value>Only on this computer.</value>
+  </data>
+  <data name="Notify_Sound" xml:space="preserve">
+    <value>Sound</value>
+  </data>
+  <data name="Notify_Preview" xml:space="preserve">
+    <value>Message preview</value>
+  </data>
+  <data name="Notify_SyncedHint" xml:space="preserve">
+    <value>Sound and preview are Telegram settings: they apply to private chats, groups and channels on all your devices.</value>
+  </data>
+  <data name="Notify_SaveFailed" xml:space="preserve">
+    <value>Could not change the notification settings</value>
+  </data>
+  <data name="Settings_CloseToTray" xml:space="preserve">
+    <value>Hide to the tray when ✕ is clicked</value>
+  </data>
+  <data name="Settings_StartWithWindows" xml:space="preserve">
+    <value>Start with Windows</value>
+  </data>
+  <data name="Settings_AutoStartFailed" xml:space="preserve">
+    <value>Could not save the autostart setting:
+{0}</value>
+  </data>
+  <data name="Settings_Storage" xml:space="preserve">
+    <value>Storage</value>
+  </data>
+  <data name="Storage_Files" xml:space="preserve">
+    <value>Downloaded files</value>
+  </data>
+  <data name="Storage_Database" xml:space="preserve">
+    <value>Database</value>
+  </data>
+  <data name="Storage_Calculating" xml:space="preserve">
+    <value>Calculating...</value>
+  </data>
+  <data name="Storage_ByChatType" xml:space="preserve">
+    <value>By chat type</value>
+  </data>
+  <data name="Storage_Private" xml:space="preserve">
+    <value>Private chats</value>
+  </data>
+  <data name="Storage_Groups" xml:space="preserve">
+    <value>Groups</value>
+  </data>
+  <data name="Storage_Channels" xml:space="preserve">
+    <value>Channels</value>
+  </data>
+  <data name="Storage_Other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="Storage_Clear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="Storage_ClearAll" xml:space="preserve">
+    <value>Clear cache</value>
+  </data>
+  <data name="Storage_ClearTitle" xml:space="preserve">
+    <value>Clear cache?</value>
+  </data>
+  <data name="Storage_ClearText" xml:space="preserve">
+    <value>Downloaded media of "{0}" will be deleted from this computer. It stays in Telegram and can be downloaded again.</value>
+  </data>
+  <data name="Storage_ClearAllText" xml:space="preserve">
+    <value>All downloaded media will be deleted from this computer. It stays in Telegram and can be downloaded again.</value>
+  </data>
+  <data name="Storage_Failed" xml:space="preserve">
+    <value>Could not clear the cache</value>
+  </data>
+  <data name="Storage_LoadFailed" xml:space="preserve">
+    <value>Could not calculate the storage usage</value>
+  </data>
+  <data name="Storage_FileCount_one" xml:space="preserve">
+    <value>{0} file</value>
+  </data>
+  <data name="Storage_FileCount_other" xml:space="preserve">
+    <value>{0} files</value>
+  </data>
+  <data name="Settings_Sessions" xml:space="preserve">
+    <value>Active sessions</value>
+  </data>
+  <data name="Sessions_Current" xml:space="preserve">
+    <value>This device</value>
+  </data>
+  <data name="Sessions_Other" xml:space="preserve">
+    <value>Other sessions</value>
+  </data>
+  <data name="Sessions_None" xml:space="preserve">
+    <value>No other sessions.</value>
+  </data>
+  <data name="Sessions_Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Sessions_Terminate" xml:space="preserve">
+    <value>Terminate</value>
+  </data>
+  <data name="Sessions_TerminateTitle" xml:space="preserve">
+    <value>Terminate session?</value>
+  </data>
+  <data name="Sessions_TerminateText" xml:space="preserve">
+    <value>"{0}" will be logged out of your account.</value>
+  </data>
+  <data name="Sessions_LastActive" xml:space="preserve">
+    <value>Last active: {0}</value>
+  </data>
+  <data name="Sessions_Failed" xml:space="preserve">
+    <value>Could not terminate the session</value>
+  </data>
+  <data name="Settings_LogOut" xml:space="preserve">
+    <value>Log out</value>
+  </data>
+  <data name="Logout_Title" xml:space="preserve">
+    <value>Log out?</value>
+  </data>
+  <data name="Logout_Text" xml:space="preserve">
+    <value>All data of this account will be deleted from this computer. Your chats stay in Telegram.</value>
+  </data>
+  <data name="Logout_Failed" xml:space="preserve">
+    <value>Could not log out</value>
+  </data>
+</root>

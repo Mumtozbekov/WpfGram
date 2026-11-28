@@ -12,6 +12,7 @@ using Wpf.Ui;
 
 using WpfGram.Extensions;
 using WpfGram.Helpers;
+using WpfGram.Localization;
 using WpfGram.Notifications;
 using WpfGram.Pages;
 using WpfGram.Services;
@@ -75,10 +76,14 @@ namespace WpfGram
 
         private void OnStartup(object sender, StartupEventArgs e)
         {
+            // Before anything is shown: the start-up message boxes are already in the user's language.
+            var appearance = serviceProvider.GetRequiredService<AppearanceService>();
+            appearance.ApplyLanguage();
+
             if (!serviceProvider.GetRequiredService<TelegramOptions>().IsValid)
             {
                 MessageBox.Show(
-                    "Telegram API kalitlari topilmadi. appsettings.local.json yarating (README'ga qarang)",
+                    L.Tr("App_ApiKeysMissing"),
                     "WpfGram",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
@@ -96,7 +101,9 @@ namespace WpfGram
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
             SessionEnding += OnSessionEnding;
 
-            serviceProvider.GetRequiredService<TdLifecycle>().Start(
+            var lifecycle = serviceProvider.GetRequiredService<TdLifecycle>();
+            lifecycle.ClosedUnexpectedly += () => Dispatcher.InvokeAsync(ResetAccount);
+            lifecycle.Start(
                 serviceProvider.GetRequiredService<TelegramOptions>(),
                 serviceProvider.GetRequiredService<DatabaseKey>());
 
@@ -111,8 +118,32 @@ namespace WpfGram
 
             // Created even when starting hidden: it hosts the navigation and dialogs.
             var mainWindow = serviceProvider.GetRequiredService<MainWindow>();
+            appearance.Apply(mainWindow);
             if (!Launch.StartHidden)
                 mainWindow.Show();
+        }
+
+        /// <summary>
+        /// TDLib closed the client after a log-out (from Settings, or the session was terminated on another
+        /// device): drop everything of that account, then start a new client, which leads to the login page.
+        /// UI thread.
+        /// </summary>
+        private void ResetAccount()
+        {
+            if (_exiting)
+                return;
+            serviceProvider.GetRequiredService<MainViewModel>().ResetSession();
+            serviceProvider.GetRequiredService<ChatListRegistry>().Reset();
+            serviceProvider.GetRequiredService<ChatFolderStore>().Reset();
+            serviceProvider.GetRequiredService<ChatStore>().Reset();
+            serviceProvider.GetRequiredService<UserStore>().Reset();
+            serviceProvider.GetRequiredService<FileStore>().Reset();
+            serviceProvider.GetRequiredService<UnreadCounter>().Reset();
+            serviceProvider.GetRequiredService<NotificationService>().Reset();
+            serviceProvider.GetRequiredService<WpfGram.Media.AudioPlayerService>().Stop();
+            Global.Data.User = null!;
+
+            serviceProvider.GetRequiredService<TdLifecycle>().Restart();
         }
 
         /// <summary>
@@ -192,7 +223,7 @@ namespace WpfGram
             {
                 Debug.WriteLine($"[App.PrepareDatabase] {ex}");
                 MessageBox.Show(
-                    $"Ma'lumotlar bazasi kalitini yaratib bo'lmadi:\n{ex.Message}",
+                    L.Format("App_DbKeyFailed", ex.Message),
                     "WpfGram", MessageBoxButton.OK, MessageBoxImage.Error);
                 return false;
             }
@@ -215,16 +246,15 @@ namespace WpfGram
                 {
                     Debug.WriteLine($"[App.PrepareDatabase] {ex}");
                     MessageBox.Show(
-                        $"Eski ma'lumotlar bazasini o'chirib bo'lmadi (WpfGram boshqa oynada ochiq emasmi?):\n{ex.Message}",
+                        L.Format("App_DbResetFailed", ex.Message),
                         "WpfGram", MessageBoxButton.OK, MessageBoxImage.Error);
                     return false;
                 }
             }
 
-            string message = "Ma'lumotlar bazasi endi shifrlanadi. Eski ma'lumotlar bazasini yangi kalit bilan ochib bo'lmaydi, " +
-                             "shuning uchun Telegram akkauntingizga qayta kirishingiz kerak.";
+            string message = L.Tr("App_DbNowEncrypted");
             if (hasLegacyDatabase)
-                message += $"\n\nEski shifrlanmagan ma'lumotlar shu papkada qoldi, uni o'chirib tashlashingiz mumkin:\n{AppPaths.LegacyDatabaseDirectory}";
+                message += "\n\n" + L.Format("App_DbLegacyLeft", AppPaths.LegacyDatabaseDirectory);
 
             MessageBox.Show(message, "WpfGram", MessageBoxButton.OK, MessageBoxImage.Information);
             return true;
@@ -238,7 +268,11 @@ namespace WpfGram
             services.AddSingleton<ITelegramClient, TelegramClient>();
             services.AddSingleton<TdLifecycle>();
             services.AddSingleton<ForegroundState>();
+            services.AddSingleton<ISettingsService>(_ => new SettingsService(Path.Combine(AppPaths.Root, "settings.json")));
+            services.AddSingleton<AppearanceService>();
             services.AddSingleton<SettingsViewModel>();
+            services.AddSingleton<SettingsPageViewModel>();
+            services.AddSingleton<SettingsPage>();
             services.AddSingleton<UnreadCounter>();
             services.AddSingleton<TrayService>();
             services.AddSingleton<NotificationService>();

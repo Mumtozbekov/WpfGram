@@ -98,17 +98,17 @@ namespace WpfGram.Controls
             if (_transfer.IsDownloading)
             {
                 ActionIcon.Symbol = SymbolRegular.Dismiss24;
-                ActionButton.ToolTip = "Bekor qilish";
+                ActionButton.ToolTip = WpfGram.Localization.L.Tr("Common_Cancel");
             }
             else if (_transfer.IsCompleted)
             {
                 ActionIcon.Symbol = _isAudio ? SymbolRegular.MusicNote224 : SymbolRegular.Document24;
-                ActionButton.ToolTip = "Ochish";
+                ActionButton.ToolTip = WpfGram.Localization.L.Tr("Document_Open");
             }
             else
             {
                 ActionIcon.Symbol = SymbolRegular.ArrowDownload24;
-                ActionButton.ToolTip = "Yuklab olish";
+                ActionButton.ToolTip = WpfGram.Localization.L.Tr("Document_Download");
             }
         }
 

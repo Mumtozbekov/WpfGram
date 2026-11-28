@@ -52,11 +52,25 @@ namespace WpfGram.ViewModels
 
         public SymbolRegular Icon => IconFor(IconName);
 
+        private FolderTabInfo _info = null!;
+
         public void Update(FolderTabInfo info)
         {
-            Name = info.Title;
+            _info = info;
+            Name = DisplayName(info);
             IconName = info.IconName;
         }
+
+        /// <summary>After a language change: the main list, the archive and untitled folders are named by the app.</summary>
+        public void RefreshName() => Name = DisplayName(_info);
+
+        private static string DisplayName(FolderTabInfo info) => info.Key switch
+        {
+            ChatFolderTabs.MainKey => WpfGram.Localization.L.Tr("Folders_All"),
+            ChatFolderTabs.ArchiveKey => WpfGram.Localization.L.Tr("Folders_Archive"),
+            _ when string.IsNullOrWhiteSpace(info.Title) => WpfGram.Localization.L.Format("Folders_Untitled", info.FolderId),
+            _ => info.Title,
+        };
 
         public void SetUnread(UnreadChatCount count)
         {

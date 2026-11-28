@@ -9,8 +9,5 @@ namespace WpfGram.Shell
             > 99 => "99+",
             _ => count.ToString(System.Globalization.CultureInfo.InvariantCulture),
         };
-
-        public static string ToolTip(int count) =>
-            count > 0 ? $"WpfGram — {count} ta o'qilmagan xabar" : "WpfGram";
     }
 }

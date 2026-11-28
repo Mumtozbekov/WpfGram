@@ -61,10 +61,11 @@ namespace WpfGram.ViewModels
 
         public MainViewModel(UpdateRouter router, ChatStore chatStore, UserStore userStore, ChatListRegistry chatLists, ChatViewModelFactory chatFactory, ITelegramClient client, MessageDialogs dialogs, ChatFolderStore folders,
             WpfGram.Media.AudioPlayerService player, WpfGram.Media.VoiceRecorderService recorder, FileStore files,
-            WpfGram.Shell.ForegroundState foreground)
+            WpfGram.Shell.ForegroundState foreground, TdLifecycle lifecycle)
         {
             InitializeMedia(player, recorder, files);
             InitializeRead(foreground);
+            InitializeSession(lifecycle);
             _client = client;
             _folderStore = folders;
             _dialogs = dialogs;
@@ -323,7 +324,7 @@ namespace WpfGram.ViewModels
             catch (Exception ex) when (ex is TdException || ex is TimeoutException)
             {
                 Debug.WriteLine($"[MainViewModel.OpenMention] {target}: {ex}");
-                MessageBox.Show($"Chatni ochib bo'lmadi:\n{ex.Message}", "WpfGram", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(WpfGram.Localization.L.Error("Error_OpenChatFailed", ex), "WpfGram", MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
 
@@ -416,9 +417,9 @@ namespace WpfGram.ViewModels
 
         public string ComposerTitle => ComposerMode switch
         {
-            ComposerMode.Edit => "Tahrirlash",
-            ComposerMode.Reply when ComposerTarget?.Message.IsOutgoing == true => "Javob: Siz",
-            ComposerMode.Reply => $"Javob: {ComposerTarget?.SenderName ?? SelectedChat?.Chat.Title}",
+            ComposerMode.Edit => WpfGram.Localization.L.Tr("Composer_Editing"),
+            ComposerMode.Reply when ComposerTarget?.Message.IsOutgoing == true => WpfGram.Localization.L.Tr("Composer_ReplyToYou"),
+            ComposerMode.Reply => WpfGram.Localization.L.Format("Composer_ReplyTo", ComposerTarget?.SenderName ?? SelectedChat?.Chat.Title),
             _ => string.Empty,
         };
 
@@ -521,7 +522,7 @@ namespace WpfGram.ViewModels
             catch (Exception ex) when (ex is TdException || ex is TimeoutException)
             {
                 Debug.WriteLine($"[MainViewModel.SendMessage] chat {chat.Chat.Id}: {ex}");
-                ShowError(mode == ComposerMode.Edit ? "Xabarni tahrirlab bo'lmadi" : "Xabarni yuborib bo'lmadi", ex);
+                ShowError(mode == ComposerMode.Edit ? "Error_EditFailed" : "Error_SendFailed", ex);
             }
         }
 
@@ -550,6 +551,11 @@ namespace WpfGram.ViewModels
         // SelectedChat changed.
         partial void OnSelectedChatChanged(ChatViewModel? oldValue, ChatViewModel newValue)
         {
+            if (_resetting)
+            {
+                OnOpenedChatChanged(null, notifyTdLib: false);
+                return;
+            }
             if (oldValue != null)
                 SaveDraft(oldValue);
 
@@ -639,7 +645,7 @@ namespace WpfGram.ViewModels
             }
             catch (Exception ex) when (ex is TdException || ex is TimeoutException)
             {
-                ShowError("Havolani olib bo'lmadi", ex);
+                ShowError("Error_LinkFailed", ex);
             }
         }
 
@@ -669,7 +675,7 @@ namespace WpfGram.ViewModels
             }
             catch (Exception ex) when (ex is TdException || ex is TimeoutException)
             {
-                ShowError("Xabarni uzatib bo'lmadi", ex);
+                ShowError("Error_ForwardFailed", ex);
             }
         }
 
@@ -690,7 +696,7 @@ namespace WpfGram.ViewModels
             }
             catch (Exception ex) when (ex is TdException || ex is TimeoutException)
             {
-                ShowError("Xabarni o'chirib bo'lmadi", ex);
+                ShowError("Error_DeleteFailed", ex);
             }
         }
 
@@ -719,7 +725,7 @@ namespace WpfGram.ViewModels
             }
             catch (Exception ex) when (ex is TdException || ex is TimeoutException)
             {
-                ShowError("Qayta yuborib bo'lmadi", ex);
+                ShowError("Error_ResendFailed", ex);
             }
         }
 
@@ -746,10 +752,11 @@ namespace WpfGram.ViewModels
             }
         }
 
-        private static void ShowError(string title, Exception ex)
+        /// <param name="titleKey">Resource key of what failed, e.g. "Error_SendFailed".</param>
+        private static void ShowError(string titleKey, Exception ex)
         {
-            Debug.WriteLine($"[MainViewModel] {title}: {ex}");
-            MessageBox.Show($"{title}:\n{ex.Message}", "WpfGram", MessageBoxButton.OK, MessageBoxImage.Error);
+            Debug.WriteLine($"[MainViewModel] {titleKey}: {ex}");
+            MessageBox.Show(WpfGram.Localization.L.Error(titleKey, ex), "WpfGram", MessageBoxButton.OK, MessageBoxImage.Error);
         }
 
         #endregion

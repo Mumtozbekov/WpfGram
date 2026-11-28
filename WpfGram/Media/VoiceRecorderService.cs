@@ -72,7 +72,7 @@ namespace WpfGram.Media
             if (IsRecording)
                 return;
             if (WaveInEvent.DeviceCount == 0)
-                throw new MicrophoneUnavailableException("Mikrofon topilmadi. Mikrofonni ulang va qayta urinib ko'ring.");
+                throw new MicrophoneUnavailableException(WpfGram.Localization.L.Tr("Mic_NotFound"));
 
             Directory.CreateDirectory(AppPaths.TempDirectory);
             _path = Path.Combine(AppPaths.TempDirectory, $"voice-{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.ogg");
@@ -102,10 +102,7 @@ namespace WpfGram.Media
             {
                 Cleanup(deleteFile: true);
                 Debug.WriteLine($"[VoiceRecorder] Start failed: {ex}");
-                throw new MicrophoneUnavailableException(
-                    "Mikrofonni ishga tushirib bo'lmadi. U boshqa dasturda band bo'lishi yoki Windows ruxsat bermagan " +
-                    "bo'lishi mumkin: Sozlamalar → Maxfiylik va xavfsizlik → Mikrofon → \"Ish stoli ilovalariga " +
-                    "mikrofonga kirishga ruxsat berish\" yoqilganini tekshiring.", ex);
+                throw new MicrophoneUnavailableException(WpfGram.Localization.L.Tr("Mic_StartFailed"), ex);
             }
         }
 
@@ -188,9 +185,7 @@ namespace WpfGram.Media
             if (peaks.Count > 0 && peaks.Max() == 0)
             {
                 TryDelete(path);
-                throw new MicrophoneUnavailableException(
-                    "Mikrofondan ovoz kelmadi. Windows ruxsat bermagan bo'lishi mumkin: Sozlamalar → Maxfiylik va " +
-                    "xavfsizlik → Mikrofon.");
+                throw new MicrophoneUnavailableException(WpfGram.Localization.L.Tr("Mic_Silent"));
             }
 
             byte[] waveform = Waveform.Pack(Waveform.FromPeaks(peaks));

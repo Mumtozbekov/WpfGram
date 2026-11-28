@@ -75,8 +75,8 @@ namespace WpfGram.Media
                 Debug.WriteLine($"[AudioPlayerService] Cannot play {path}: {ex}");
                 StopInternal();
                 PlaybackFailed?.Invoke(ex is NAudio.MmException
-                    ? "Ovoz chiqarish qurilmasi topilmadi yoki band."
-                    : $"Ovozli xabarni o'ynatib bo'lmadi: {ex.Message}");
+                    ? WpfGram.Localization.L.Tr("Audio_NoDevice")
+                    : WpfGram.Localization.L.Format("Audio_PlayFailed", ex.Message));
                 return;
             }
 

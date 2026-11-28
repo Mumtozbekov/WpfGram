@@ -64,6 +64,10 @@ namespace WpfGram.Controls
             }
         }
 
+        // Who did it; a deleted account has no name.
+        private string Actor() =>
+            _viewModel.SenderName.Length > 0 ? _viewModel.SenderName : WpfGram.Localization.L.Tr("Common_DeletedAccount");
+
         private async Task ApplyContentAsync()
         {
             var users = App.GetRequiredService<UserStore>();
@@ -75,10 +79,10 @@ namespace WpfGram.Controls
                         var member = await users.GetAsync(addChatMember.MemberUserIds[0]);
                         if (_viewModel.SenderId == member.Id)
                         {
-                            TextContent = $"{member.FirstName} {member.LastName} joined the group";
+                            TextContent = WpfGram.Localization.L.Format("Service_Joined", $"{member.FirstName} {member.LastName}".Trim());
                         }
                         else
-                            TextContent = $"{(_viewModel.SenderName.Length > 0 ? _viewModel.SenderName : "Deleted Account")} added {member.FirstName} {member.LastName}";
+                            TextContent = WpfGram.Localization.L.Format("Service_Added", Actor(), $"{member.FirstName} {member.LastName}".Trim());
                     }
                     break;
                 case MessageChatDeleteMember chatDeleteMember:
@@ -87,15 +91,15 @@ namespace WpfGram.Controls
                         var member = await users.GetAsync(chatDeleteMember.UserId);
                         if (_viewModel.SenderId == member.Id)
                         {
-                            TextContent = $"{member.FirstName} {member.LastName} left the group";
+                            TextContent = WpfGram.Localization.L.Format("Service_Left", $"{member.FirstName} {member.LastName}".Trim());
                         }
                         else
-                            TextContent = $"{(_viewModel.SenderName.Length > 0 ? _viewModel.SenderName : "Deleted Account")} removed {member.FirstName} {member.LastName}";
+                            TextContent = WpfGram.Localization.L.Format("Service_Removed", Actor(), $"{member.FirstName} {member.LastName}".Trim());
                     }
                     break;
                 default:
                     ContentTemplate = this.FindResource("AddChatMemberTemplate") as DataTemplate;
-                    TextContent = "Unsupported update";
+                    TextContent = WpfGram.Localization.L.Tr("Service_Unsupported");
                     break;
             }
         }

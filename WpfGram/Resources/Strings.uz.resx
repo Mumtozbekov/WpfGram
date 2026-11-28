@@ -1,0 +1,700 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so the three languages always have the same keys.
+     Plural keys end in _one/_few/_many/_other (see Localization/Plural.cs). -->
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Common_Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Bekor qilish</value>
+  </data>
+  <data name="Common_Delete" xml:space="preserve">
+    <value>O'chirish</value>
+  </data>
+  <data name="Common_Send" xml:space="preserve">
+    <value>Yuborish</value>
+  </data>
+  <data name="Common_Save" xml:space="preserve">
+    <value>Saqlash</value>
+  </data>
+  <data name="Common_Search" xml:space="preserve">
+    <value>Qidirish</value>
+  </data>
+  <data name="Common_CloseEsc" xml:space="preserve">
+    <value>Yopish (Esc)</value>
+  </data>
+  <data name="Common_Back" xml:space="preserve">
+    <value>Orqaga</value>
+  </data>
+  <data name="Common_DeletedAccount" xml:space="preserve">
+    <value>O'chirilgan akkaunt</value>
+  </data>
+  <data name="Common_ErrorWithDetails" xml:space="preserve">
+    <value>{0}:
+{1}</value>
+  </data>
+  <data name="Date_Today" xml:space="preserve">
+    <value>Bugun</value>
+  </data>
+  <data name="Date_Yesterday" xml:space="preserve">
+    <value>Kecha</value>
+  </data>
+  <data name="App_ApiKeysMissing" xml:space="preserve">
+    <value>Telegram API kalitlari topilmadi. appsettings.local.json yarating (README'ga qarang).</value>
+  </data>
+  <data name="App_DbKeyFailed" xml:space="preserve">
+    <value>Ma'lumotlar bazasi kalitini yaratib bo'lmadi:
+{0}</value>
+  </data>
+  <data name="App_DbResetFailed" xml:space="preserve">
+    <value>Eski ma'lumotlar bazasini o'chirib bo'lmadi (WpfGram boshqa oynada ochiq emasmi?):
+{0}</value>
+  </data>
+  <data name="App_DbNowEncrypted" xml:space="preserve">
+    <value>Ma'lumotlar bazasi endi shifrlanadi. Eski ma'lumotlar bazasini yangi kalit bilan ochib bo'lmaydi, shuning uchun Telegram akkauntingizga qayta kirishingiz kerak.</value>
+  </data>
+  <data name="App_DbLegacyLeft" xml:space="preserve">
+    <value>Eski shifrlanmagan ma'lumotlar shu papkada qoldi, uni o'chirib tashlashingiz mumkin:
+{0}</value>
+  </data>
+  <data name="Auth_PhoneTitle" xml:space="preserve">
+    <value>Telefon raqamingiz</value>
+  </data>
+  <data name="Auth_PhoneHint" xml:space="preserve">
+    <value>Mamlakat kodini tasdiqlang va telefon raqamingizni kiriting.</value>
+  </data>
+  <data name="Auth_CodeTitle" xml:space="preserve">
+    <value>Telefonni tasdiqlash</value>
+  </data>
+  <data name="Auth_CodeHint" xml:space="preserve">
+    <value>Kodni boshqa qurilmangizdagi Telegram ilovasiga yubordik.</value>
+  </data>
+  <data name="Auth_PasswordTitle" xml:space="preserve">
+    <value>Parol</value>
+  </data>
+  <data name="Auth_PasswordHint" xml:space="preserve">
+    <value>Sizda ikki bosqichli tasdiqlash yoqilgan, shuning uchun akkauntingiz qo'shimcha parol bilan himoyalangan.</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Drawer_Settings" xml:space="preserve">
+    <value>Sozlamalar</value>
+  </data>
+  <data name="Search_Placeholder" xml:space="preserve">
+    <value>Qidirish (Ctrl+K)</value>
+  </data>
+  <data name="Search_Chats" xml:space="preserve">
+    <value>Chatlar</value>
+  </data>
+  <data name="Search_Global" xml:space="preserve">
+    <value>Global qidiruv</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Search_Messages" xml:space="preserve">
+    <value>Xabarlar</value>
+  </data>
+  <data name="ChatList_Draft" xml:space="preserve">
+    <value>Qoralama: </value>
+  </data>
+  <data name="ChatSearch_Placeholder" xml:space="preserve">
+    <value>Chatda qidirish</value>
+  </data>
+  <data name="ChatSearch_Older" xml:space="preserve">
+    <value>Eskiroq (Enter)</value>
+  </data>
+  <data name="ChatSearch_Newer" xml:space="preserve">
+    <value>Yangiroq (Shift+Enter)</value>
+  </data>
+  <data name="ChatSearch_NotFound" xml:space="preserve">
+    <value>Topilmadi</value>
+  </data>
+  <data name="Composer_Placeholder" xml:space="preserve">
+    <value>Xabar yozing...</value>
+  </data>
+  <data name="Composer_CancelEsc" xml:space="preserve">
+    <value>Bekor qilish (Esc)</value>
+  </data>
+  <data name="Composer_Attach" xml:space="preserve">
+    <value>Fayl biriktirish</value>
+  </data>
+  <data name="Composer_VoiceHold" xml:space="preserve">
+    <value>Ovozli xabar: bosib turing</value>
+  </data>
+  <data name="Composer_SlideToCancel" xml:space="preserve">
+    <value>◀  Bekor qilish uchun chapga suring</value>
+  </data>
+  <data name="Composer_ReleaseToCancel" xml:space="preserve">
+    <value>Qo'yib yuboring — yozuv bekor qilinadi</value>
+  </data>
+  <data name="Composer_Editing" xml:space="preserve">
+    <value>Tahrirlash</value>
+  </data>
+  <data name="Composer_ReplyToYou" xml:space="preserve">
+    <value>Javob: Siz</value>
+  </data>
+  <data name="Composer_ReplyTo" xml:space="preserve">
+    <value>Javob: {0}</value>
+  </data>
+  <data name="Folders_All" xml:space="preserve">
+    <value>Barchasi</value>
+  </data>
+  <data name="Folders_Archive" xml:space="preserve">
+    <value>Arxiv</value>
+  </data>
+  <data name="Folders_Untitled" xml:space="preserve">
+    <value>Jild {0}</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="ChatAction_Typing" xml:space="preserve">
+    <value>yozmoqda</value>
+  </data>
+  <data name="ChatAction_ChoosingSticker" xml:space="preserve">
+    <value>stiker tanlamoqda</value>
+  </data>
+  <data name="Message_Edited" xml:space="preserve">
+    <value>tahrirlangan</value>
+  </data>
+  <data name="Message_Sending" xml:space="preserve">
+    <value>Yuborilmoqda...</value>
+  </data>
+  <data name="Message_SendFailed" xml:space="preserve">
+    <value>Yuborib bo'lmadi</value>
+  </data>
+  <data name="Message_Unsupported" xml:space="preserve">
+    <value>Qo'llab-quvvatlanmaydigan xabar turi</value>
+  </data>
+  <data name="Action_Resend" xml:space="preserve">
+    <value>Qayta yuborish</value>
+  </data>
+  <data name="Action_Reply" xml:space="preserve">
+    <value>Javob berish</value>
+  </data>
+  <data name="Action_Edit" xml:space="preserve">
+    <value>Tahrirlash</value>
+  </data>
+  <data name="Action_CopyText" xml:space="preserve">
+    <value>Matnni nusxalash</value>
+  </data>
+  <data name="Action_CopyLink" xml:space="preserve">
+    <value>Havolani nusxalash</value>
+  </data>
+  <data name="Action_Forward" xml:space="preserve">
+    <value>Uzatish</value>
+  </data>
+  <data name="Action_Delete" xml:space="preserve">
+    <value>O'chirish</value>
+  </data>
+  <data name="Service_Joined" xml:space="preserve">
+    <value>{0} guruhga qo'shildi</value>
+  </data>
+  <data name="Service_Added" xml:space="preserve">
+    <value>{0} guruhga {1}ni qo'shdi</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Service_Left" xml:space="preserve">
+    <value>{0} guruhni tark etdi</value>
+  </data>
+  <data name="Service_Removed" xml:space="preserve">
+    <value>{0} guruhdan {1}ni chiqardi</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Service_Unsupported" xml:space="preserve">
+    <value>Qo'llab-quvvatlanmaydigan voqea</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Kind_Photo" xml:space="preserve">
+    <value>Rasm</value>
+  </data>
+  <data name="Kind_Video" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="Kind_Gif" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="Kind_File" xml:space="preserve">
+    <value>Fayl</value>
+  </data>
+  <data name="Kind_Music" xml:space="preserve">
+    <value>Musiqa</value>
+  </data>
+  <data name="Kind_Sticker" xml:space="preserve">
+    <value>Stiker</value>
+  </data>
+  <data name="Kind_VoiceMessage" xml:space="preserve">
+    <value>Ovozli xabar</value>
+  </data>
+  <data name="Kind_VideoMessage" xml:space="preserve">
+    <value>Video xabar</value>
+  </data>
+  <data name="Kind_Contact" xml:space="preserve">
+    <value>Kontakt</value>
+  </data>
+  <data name="Kind_Location" xml:space="preserve">
+    <value>Joylashuv</value>
+  </data>
+  <data name="Kind_Venue" xml:space="preserve">
+    <value>Manzil</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Kind_Poll" xml:space="preserve">
+    <value>So'rovnoma</value>
+  </data>
+  <data name="Kind_Call" xml:space="preserve">
+    <value>Qo'ng'iroq</value>
+  </data>
+  <data name="Kind_MissedCall" xml:space="preserve">
+    <value>Javobsiz qo'ng'iroq</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Kind_CancelledCall" xml:space="preserve">
+    <value>Bekor qilingan qo'ng'iroq</value>
+  </data>
+  <data name="Kind_Message" xml:space="preserve">
+    <value>Xabar</value>
+  </data>
+  <data name="Kind_NewMessage" xml:space="preserve">
+    <value>Yangi xabar</value>
+  </data>
+  <data name="Viewer_PlayPause" xml:space="preserve">
+    <value>O'ynatish / pauza (Space)</value>
+  </data>
+  <data name="Viewer_Volume" xml:space="preserve">
+    <value>Ovoz balandligi</value>
+  </data>
+  <data name="Viewer_FullScreen" xml:space="preserve">
+    <value>To'liq ekran (F)</value>
+  </data>
+  <data name="Viewer_PlayFailed" xml:space="preserve">
+    <value>Videoni o'ynatib bo'lmadi:
+{0}</value>
+  </data>
+  <data name="Voice_Play" xml:space="preserve">
+    <value>O'ynatish</value>
+  </data>
+  <data name="Voice_Pause" xml:space="preserve">
+    <value>Pauza</value>
+  </data>
+  <data name="Voice_Speed" xml:space="preserve">
+    <value>Tezlik</value>
+  </data>
+  <data name="Document_Open" xml:space="preserve">
+    <value>Ochish</value>
+  </data>
+  <data name="Document_ShowInFolder" xml:space="preserve">
+    <value>Papkada ko'rsatish</value>
+  </data>
+  <data name="Document_Download" xml:space="preserve">
+    <value>Yuklab olish</value>
+  </data>
+  <data name="File_NotFound" xml:space="preserve">
+    <value>Fayl topilmadi. Uni qayta yuklab oling.</value>
+  </data>
+  <data name="File_OpenFailed" xml:space="preserve">
+    <value>Faylni ochib bo'lmadi:
+{0}</value>
+  </data>
+  <data name="Audio_NoDevice" xml:space="preserve">
+    <value>Ovoz chiqarish qurilmasi topilmadi yoki band.</value>
+  </data>
+  <data name="Audio_PlayFailed" xml:space="preserve">
+    <value>Ovozli xabarni o'ynatib bo'lmadi: {0}</value>
+  </data>
+  <data name="Mic_Title" xml:space="preserve">
+    <value>Mikrofon</value>
+  </data>
+  <data name="Mic_NotFound" xml:space="preserve">
+    <value>Mikrofon topilmadi. Mikrofonni ulang va qayta urinib ko'ring.</value>
+  </data>
+  <data name="Mic_StartFailed" xml:space="preserve">
+    <value>Mikrofonni ishga tushirib bo'lmadi. U boshqa dasturda band bo'lishi yoki Windows ruxsat bermagan bo'lishi mumkin: Sozlamalar → Maxfiylik va xavfsizlik → Mikrofon → "Ish stoli ilovalariga mikrofonga kirishga ruxsat berish" yoqilganini tekshiring.</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Mic_Silent" xml:space="preserve">
+    <value>Mikrofondan ovoz kelmadi. Windows ruxsat bermagan bo'lishi mumkin: Sozlamalar → Maxfiylik va xavfsizlik → Mikrofon.</value>
+  </data>
+  <data name="Attach_Title" xml:space="preserve">
+    <value>Yuborish uchun fayllarni tanlang</value>
+  </data>
+  <data name="Attach_AllFiles" xml:space="preserve">
+    <value>Barcha fayllar</value>
+  </data>
+  <data name="Attach_Images" xml:space="preserve">
+    <value>Rasmlar</value>
+  </data>
+  <data name="Attach_Videos" xml:space="preserve">
+    <value>Videolar</value>
+  </data>
+  <data name="Error_OpenChatFailed" xml:space="preserve">
+    <value>Chatni ochib bo'lmadi</value>
+  </data>
+  <data name="Error_EditFailed" xml:space="preserve">
+    <value>Xabarni tahrirlab bo'lmadi</value>
+  </data>
+  <data name="Error_SendFailed" xml:space="preserve">
+    <value>Xabarni yuborib bo'lmadi</value>
+  </data>
+  <data name="Error_LinkFailed" xml:space="preserve">
+    <value>Havolani olib bo'lmadi</value>
+  </data>
+  <data name="Error_ForwardFailed" xml:space="preserve">
+    <value>Xabarni uzatib bo'lmadi</value>
+  </data>
+  <data name="Error_DeleteFailed" xml:space="preserve">
+    <value>Xabarni o'chirib bo'lmadi</value>
+  </data>
+  <data name="Error_ResendFailed" xml:space="preserve">
+    <value>Qayta yuborib bo'lmadi</value>
+  </data>
+  <data name="Error_VoiceDownloadFailed" xml:space="preserve">
+    <value>Ovozli xabarni yuklab bo'lmadi</value>
+  </data>
+  <data name="Error_FileSendFailed" xml:space="preserve">
+    <value>Faylni yuborib bo'lmadi</value>
+  </data>
+  <data name="Error_ImageSaveFailed" xml:space="preserve">
+    <value>Rasmni saqlab bo'lmadi</value>
+  </data>
+  <data name="Delete_Title" xml:space="preserve">
+    <value>Xabarni o'chirish</value>
+  </data>
+  <data name="Delete_Question" xml:space="preserve">
+    <value>Xabarni o'chirmoqchimisiz?</value>
+  </data>
+  <data name="Delete_For" xml:space="preserve">
+    <value>Kim uchun o'chirish:</value>
+  </data>
+  <data name="Delete_ForMe" xml:space="preserve">
+    <value>Faqat o'zim uchun</value>
+  </data>
+  <data name="Delete_ForEveryone" xml:space="preserve">
+    <value>Hamma uchun</value>
+  </data>
+  <data name="Delete_WillForEveryone" xml:space="preserve">
+    <value>Xabar hamma uchun o'chiriladi.</value>
+  </data>
+  <data name="Delete_WillForMe" xml:space="preserve">
+    <value>Xabar faqat siz uchun o'chiriladi.</value>
+  </data>
+  <data name="Danger_Title" xml:space="preserve">
+    <value>Xavfli bo'lishi mumkin bo'lgan fayl</value>
+  </data>
+  <data name="Danger_Text" xml:space="preserve">
+    <value>Bu fayl dastur yoki skript bo'lishi mumkin. Uni ochish kompyuteringizda kod ishga tushiradi. Faqat yuboruvchiga ishonsangiz va faylni kutgan bo'lsangiz oching.</value>
+  </data>
+  <data name="Danger_OpenAnyway" xml:space="preserve">
+    <value>Baribir ochish</value>
+  </data>
+  <data name="SendFiles_AsMedia" xml:space="preserve">
+    <value>Rasm / video sifatida (siqiladi)</value>
+  </data>
+  <data name="SendFiles_AsFile" xml:space="preserve">
+    <value>Fayl sifatida (asl sifatda)</value>
+  </data>
+  <data name="SendFiles_Caption" xml:space="preserve">
+    <value>Izoh qo'shish...</value>
+  </data>
+  <data name="SendFiles_Title_other" xml:space="preserve">
+    <value>{0} ta faylni yuborish</value>
+  </data>
+  <data name="Forward_Title" xml:space="preserve">
+    <value>Kimga uzatish</value>
+  </data>
+  <data name="Notify_SecretChat" xml:space="preserve">
+    <value>Maxfiy chat yaratildi</value>
+  </data>
+  <data name="Notify_IncomingCall" xml:space="preserve">
+    <value>Kiruvchi qo'ng'iroq</value>
+  </data>
+  <data name="Notify_Mentioned" xml:space="preserve">
+    <value>Sizni eslatishdi</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Notify_ReplyPlaceholder" xml:space="preserve">
+    <value>Javob yozing...</value>
+  </data>
+  <data name="Notify_ReplyFailed" xml:space="preserve">
+    <value>Javob yuborilmadi</value>
+  </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Ochish</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Chiqish</value>
+  </data>
+  <data name="Tray_Unread_other" xml:space="preserve">
+    <value>WpfGram — {0} ta o'qilmagan xabar</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Sozlamalar</value>
+  </data>
+  <data name="Settings_Profile" xml:space="preserve">
+    <value>Profil</value>
+  </data>
+  <data name="Profile_FirstName" xml:space="preserve">
+    <value>Ism</value>
+  </data>
+  <data name="Profile_LastName" xml:space="preserve">
+    <value>Familiya</value>
+  </data>
+  <data name="Profile_Username" xml:space="preserve">
+    <value>Foydalanuvchi nomi</value>
+  </data>
+  <data name="Profile_UsernameHint" xml:space="preserve">
+    <value>a–z, 0–9 va pastki chiziqdan foydalanish mumkin. Kamida 5 ta belgi.</value>
+  </data>
+  <data name="Profile_Bio" xml:space="preserve">
+    <value>Bio</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Profile_BioHint" xml:space="preserve">
+    <value>Yoshingiz, kasbingiz yoki shahringiz kabi ma'lumotlar. 70 belgigacha.</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Profile_ChangePhoto" xml:space="preserve">
+    <value>Rasmni o'zgartirish</value>
+  </data>
+  <data name="Profile_PhotoDialogTitle" xml:space="preserve">
+    <value>Profil rasmini tanlang</value>
+  </data>
+  <data name="Profile_PhotoFailed" xml:space="preserve">
+    <value>Rasmni o'zgartirib bo'lmadi</value>
+  </data>
+  <data name="Profile_Saved" xml:space="preserve">
+    <value>Saqlandi</value>
+  </data>
+  <data name="Profile_SaveFailed" xml:space="preserve">
+    <value>Profilni saqlab bo'lmadi</value>
+  </data>
+  <data name="Profile_FirstNameRequired" xml:space="preserve">
+    <value>Ism bo'sh bo'lishi mumkin emas.</value>
+  </data>
+  <data name="Username_Checking" xml:space="preserve">
+    <value>Tekshirilmoqda...</value>
+  </data>
+  <data name="Username_Available" xml:space="preserve">
+    <value>{0} bo'sh, uni olishingiz mumkin.</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Username_Invalid" xml:space="preserve">
+    <value>Bu foydalanuvchi nomi yaroqsiz.</value>
+  </data>
+  <data name="Username_Occupied" xml:space="preserve">
+    <value>Bu foydalanuvchi nomi band.</value>
+  </data>
+  <data name="Username_Purchasable" xml:space="preserve">
+    <value>Bu foydalanuvchi nomi Fragment'da sotuvda.</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Username_TooMany" xml:space="preserve">
+    <value>Sizda ochiq havolalar juda ko'p.</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Username_Unavailable" xml:space="preserve">
+    <value>Ochiq foydalanuvchi nomlari siz uchun mavjud emas.</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Settings_Appearance" xml:space="preserve">
+    <value>Ko'rinish</value>
+  </data>
+  <data name="Settings_Theme" xml:space="preserve">
+    <value>Mavzu</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Tizimdagidek</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Yorug'</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Tungi</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Settings_FontSize" xml:space="preserve">
+    <value>Xabar matni o'lchami</value>
+  </data>
+  <data name="FontSize_Small" xml:space="preserve">
+    <value>Kichik</value>
+  </data>
+  <data name="FontSize_Normal" xml:space="preserve">
+    <value>O'rtacha</value>
+  </data>
+  <data name="FontSize_Large" xml:space="preserve">
+    <value>Katta</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Til</value>
+  </data>
+  <data name="Settings_Notifications" xml:space="preserve">
+    <value>Bildirishnomalar</value>
+  </data>
+  <data name="Notify_Enabled" xml:space="preserve">
+    <value>Kompyuterda bildirishnomalar</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Notify_EnabledHint" xml:space="preserve">
+    <value>Faqat shu kompyuterda.</value>
+  </data>
+  <data name="Notify_Sound" xml:space="preserve">
+    <value>Ovoz</value>
+  </data>
+  <data name="Notify_Preview" xml:space="preserve">
+    <value>Xabar matnini ko'rsatish</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Notify_SyncedHint" xml:space="preserve">
+    <value>Ovoz va xabar matni Telegram sozlamalari: ular barcha qurilmalaringizdagi shaxsiy chatlar, guruhlar va kanallarga ta'sir qiladi.</value>
+  </data>
+  <data name="Notify_SaveFailed" xml:space="preserve">
+    <value>Bildirishnoma sozlamalarini o'zgartirib bo'lmadi</value>
+  </data>
+  <data name="Settings_CloseToTray" xml:space="preserve">
+    <value>✕ bosilganda tray'ga yashirish</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Settings_StartWithWindows" xml:space="preserve">
+    <value>Windows bilan birga ishga tushish</value>
+  </data>
+  <data name="Settings_AutoStartFailed" xml:space="preserve">
+    <value>Avtostart sozlamasini saqlab bo'lmadi:
+{0}</value>
+  </data>
+  <data name="Settings_Storage" xml:space="preserve">
+    <value>Xotira</value>
+  </data>
+  <data name="Storage_Files" xml:space="preserve">
+    <value>Yuklab olingan fayllar</value>
+  </data>
+  <data name="Storage_Database" xml:space="preserve">
+    <value>Ma'lumotlar bazasi</value>
+  </data>
+  <data name="Storage_Calculating" xml:space="preserve">
+    <value>Hisoblanmoqda...</value>
+  </data>
+  <data name="Storage_ByChatType" xml:space="preserve">
+    <value>Chat turi bo'yicha</value>
+  </data>
+  <data name="Storage_Private" xml:space="preserve">
+    <value>Shaxsiy chatlar</value>
+  </data>
+  <data name="Storage_Groups" xml:space="preserve">
+    <value>Guruhlar</value>
+  </data>
+  <data name="Storage_Channels" xml:space="preserve">
+    <value>Kanallar</value>
+  </data>
+  <data name="Storage_Other" xml:space="preserve">
+    <value>Boshqa</value>
+  </data>
+  <data name="Storage_Clear" xml:space="preserve">
+    <value>Tozalash</value>
+  </data>
+  <data name="Storage_ClearAll" xml:space="preserve">
+    <value>Keshni tozalash</value>
+  </data>
+  <data name="Storage_ClearTitle" xml:space="preserve">
+    <value>Kesh tozalansinmi?</value>
+  </data>
+  <data name="Storage_ClearText" xml:space="preserve">
+    <value>"{0}" bo'yicha yuklab olingan medialar shu kompyuterdan o'chiriladi. Ular Telegram'da qoladi va qayta yuklab olish mumkin.</value>
+  </data>
+  <data name="Storage_ClearAllText" xml:space="preserve">
+    <value>Barcha yuklab olingan medialar shu kompyuterdan o'chiriladi. Ular Telegram'da qoladi va qayta yuklab olish mumkin.</value>
+  </data>
+  <data name="Storage_Failed" xml:space="preserve">
+    <value>Keshni tozalab bo'lmadi</value>
+  </data>
+  <data name="Storage_LoadFailed" xml:space="preserve">
+    <value>Xotira hajmini hisoblab bo'lmadi</value>
+  </data>
+  <data name="Storage_FileCount_other" xml:space="preserve">
+    <value>{0} ta fayl</value>
+  </data>
+  <data name="Settings_Sessions" xml:space="preserve">
+    <value>Faol seanslar</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Sessions_Current" xml:space="preserve">
+    <value>Shu qurilma</value>
+  </data>
+  <data name="Sessions_Other" xml:space="preserve">
+    <value>Boshqa seanslar</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Sessions_None" xml:space="preserve">
+    <value>Boshqa seanslar yo'q.</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Sessions_Refresh" xml:space="preserve">
+    <value>Yangilash</value>
+  </data>
+  <data name="Sessions_Terminate" xml:space="preserve">
+    <value>Tugatish</value>
+  </data>
+  <data name="Sessions_TerminateTitle" xml:space="preserve">
+    <value>Seans tugatilsinmi?</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Sessions_TerminateText" xml:space="preserve">
+    <value>"{0}" akkauntingizdan chiqariladi.</value>
+  </data>
+  <data name="Sessions_LastActive" xml:space="preserve">
+    <value>Oxirgi faollik: {0}</value>
+  </data>
+  <data name="Sessions_Failed" xml:space="preserve">
+    <value>Seansni tugatib bo'lmadi</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Settings_LogOut" xml:space="preserve">
+    <value>Chiqish</value>
+  </data>
+  <data name="Logout_Title" xml:space="preserve">
+    <value>Akkauntdan chiqasizmi?</value>
+  </data>
+  <data name="Logout_Text" xml:space="preserve">
+    <value>Bu akkauntning shu kompyuterdagi barcha ma'lumotlari o'chiriladi. Chatlaringiz Telegram'da qoladi.</value>
+  </data>
+  <data name="Logout_Failed" xml:space="preserve">
+    <value>Akkauntdan chiqib bo'lmadi</value>
+  </data>
+</root>

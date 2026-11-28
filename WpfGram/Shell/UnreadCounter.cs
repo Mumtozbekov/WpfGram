@@ -32,5 +32,12 @@ namespace WpfGram.Shell
         }
 
         public void Dispose() => _subscription.Dispose();
+
+        /// <summary>Back to 0 (after a log-out).</summary>
+        public void Reset()
+        {
+            _count = 0;
+            Changed?.Invoke(0);
+        }
     }
 }

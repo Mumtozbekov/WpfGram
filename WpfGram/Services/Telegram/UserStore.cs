@@ -38,6 +38,13 @@ namespace WpfGram.Services.Telegram
 
         public void Dispose() => _subscriptions.ForEach(s => s.Dispose());
 
+        /// <summary>Forgets every user (after a log-out).</summary>
+        public void Reset()
+        {
+            _users.Clear();
+            _inFlight.Clear();
+        }
+
         public bool TryGet(long userId, [NotNullWhen(true)] out TdApi.User? user) => _users.TryGetValue(userId, out user);
 
         /// <summary>Returns the cached user, or fetches it once.</summary>

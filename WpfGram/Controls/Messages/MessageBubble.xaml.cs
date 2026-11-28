@@ -187,15 +187,15 @@ namespace WpfGram.Controls
                 });
             }
 
-            Add(MessageActions.Resend, "Qayta yuborish", SymbolRegular.ArrowClockwise20, main.ResendCommand);
-            Add(MessageActions.Reply, "Javob berish", SymbolRegular.ArrowReply20, main.ReplyCommand);
-            Add(MessageActions.Edit, "Tahrirlash", SymbolRegular.Edit20, main.EditCommand);
-            Add(MessageActions.CopyText, "Matnni nusxalash", SymbolRegular.Copy20, main.CopyTextCommand);
-            Add(MessageActions.CopyLink, "Havolani nusxalash", SymbolRegular.Link20, main.CopyLinkCommand);
-            Add(MessageActions.Forward, "Uzatish", SymbolRegular.ArrowForward20, main.ForwardCommand);
+            Add(MessageActions.Resend, WpfGram.Localization.L.Tr("Action_Resend"), SymbolRegular.ArrowClockwise20, main.ResendCommand);
+            Add(MessageActions.Reply, WpfGram.Localization.L.Tr("Action_Reply"), SymbolRegular.ArrowReply20, main.ReplyCommand);
+            Add(MessageActions.Edit, WpfGram.Localization.L.Tr("Action_Edit"), SymbolRegular.Edit20, main.EditCommand);
+            Add(MessageActions.CopyText, WpfGram.Localization.L.Tr("Action_CopyText"), SymbolRegular.Copy20, main.CopyTextCommand);
+            Add(MessageActions.CopyLink, WpfGram.Localization.L.Tr("Action_CopyLink"), SymbolRegular.Link20, main.CopyLinkCommand);
+            Add(MessageActions.Forward, WpfGram.Localization.L.Tr("Action_Forward"), SymbolRegular.ArrowForward20, main.ForwardCommand);
             if (actions.HasFlag(MessageActions.Delete) && menu.Items.Count > 0)
                 menu.Items.Add(new Separator());
-            Add(MessageActions.Delete, "O'chirish", SymbolRegular.Delete20, main.DeleteCommand);
+            Add(MessageActions.Delete, WpfGram.Localization.L.Tr("Action_Delete"), SymbolRegular.Delete20, main.DeleteCommand);
         }
     }
 }

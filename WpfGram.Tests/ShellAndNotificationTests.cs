@@ -161,13 +161,6 @@ public class UnreadBadgeTests
     [InlineData(100, "99+")]
     [InlineData(12345, "99+")]
     public void Format(int count, string? expected) => Assert.Equal(expected, UnreadBadge.Format(count));
-
-    [Fact]
-    public void ToolTip_MentionsCountOnlyWhenUnread()
-    {
-        Assert.Equal("WpfGram", UnreadBadge.ToolTip(0));
-        Assert.Contains("3", UnreadBadge.ToolTip(3));
-    }
 }
 
 public class NotificationTrackerTests

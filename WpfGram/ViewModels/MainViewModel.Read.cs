@@ -55,12 +55,13 @@ namespace WpfGram.ViewModels
         }
 
         // Called from OnSelectedChatChanged.
-        private void OnOpenedChatChanged(ChatViewModel? newChat)
+        private void OnOpenedChatChanged(ChatViewModel? newChat, bool notifyTdLib = true)
         {
             if (_openedChat != null)
             {
                 _openedChat.Messages.CollectionChanged -= OnOpenChatMessagesChanged;
-                _client.SendAsync<Ok>(new CloseChat(_openedChat.Chat.Id)).Forget();
+                if (notifyTdLib)
+                    _client.SendAsync<Ok>(new CloseChat(_openedChat.Chat.Id)).Forget();
             }
 
             _openedChat = newChat;

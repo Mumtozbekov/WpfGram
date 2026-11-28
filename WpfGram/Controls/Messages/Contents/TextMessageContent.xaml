@@ -18,7 +18,7 @@
                             TextWrapping="Wrap"
                             Name="tbContent"
                             Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"
-                            FontSize="15"
+                            FontSize="{DynamicResource MessageFontSize}"
                             Margin="0"
                             rendering:FormattedTextView.Text="{Binding Content.Text}" />
                     </ControlTemplate>

@@ -153,7 +153,7 @@ namespace WpfGram.Controls
             if (_mode == Mode.Animation && !downloading)
                 Overlay.Visibility = Visibility.Collapsed;
 
-            string time = _mode == Mode.Animation ? "GIF" : MediaFiles.FormatDuration(_duration);
+            string time = _mode == Mode.Animation ? WpfGram.Localization.L.Tr("Kind_Gif") : MediaFiles.FormatDuration(_duration);
             BadgeText.Text = downloading ? $"{time} · {_transfer!.SizeText}" : time;
         }
 

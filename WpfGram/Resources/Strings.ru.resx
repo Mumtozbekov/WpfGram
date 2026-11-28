@@ -1,0 +1,690 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so the three languages always have the same keys.
+     Plural keys end in _one/_few/_many/_other (see Localization/Plural.cs). -->
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Common_Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="Common_Delete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Common_Send" xml:space="preserve">
+    <value>Отправить</value>
+  </data>
+  <data name="Common_Save" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="Common_Search" xml:space="preserve">
+    <value>Поиск</value>
+  </data>
+  <data name="Common_CloseEsc" xml:space="preserve">
+    <value>Закрыть (Esc)</value>
+  </data>
+  <data name="Common_Back" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="Common_DeletedAccount" xml:space="preserve">
+    <value>Удалённый аккаунт</value>
+  </data>
+  <data name="Common_ErrorWithDetails" xml:space="preserve">
+    <value>{0}:
+{1}</value>
+  </data>
+  <data name="Date_Today" xml:space="preserve">
+    <value>Сегодня</value>
+  </data>
+  <data name="Date_Yesterday" xml:space="preserve">
+    <value>Вчера</value>
+  </data>
+  <data name="App_ApiKeysMissing" xml:space="preserve">
+    <value>Ключи Telegram API не найдены. Создайте appsettings.local.json (см. README).</value>
+  </data>
+  <data name="App_DbKeyFailed" xml:space="preserve">
+    <value>Не удалось создать ключ базы данных:
+{0}</value>
+  </data>
+  <data name="App_DbResetFailed" xml:space="preserve">
+    <value>Не удалось удалить старую базу данных (WpfGram открыт в другом окне?):
+{0}</value>
+  </data>
+  <data name="App_DbNowEncrypted" xml:space="preserve">
+    <value>Теперь база данных шифруется. Старую базу нельзя открыть новым ключом, поэтому нужно снова войти в аккаунт Telegram.</value>
+  </data>
+  <data name="App_DbLegacyLeft" xml:space="preserve">
+    <value>Старые незашифрованные данные остались в этой папке, их можно удалить:
+{0}</value>
+  </data>
+  <data name="Auth_PhoneTitle" xml:space="preserve">
+    <value>Ваш телефон</value>
+  </data>
+  <data name="Auth_PhoneHint" xml:space="preserve">
+    <value>Подтвердите код страны и введите номер телефона.</value>
+  </data>
+  <data name="Auth_CodeTitle" xml:space="preserve">
+    <value>Подтверждение телефона</value>
+  </data>
+  <data name="Auth_CodeHint" xml:space="preserve">
+    <value>Мы отправили код в приложение Telegram на другом вашем устройстве.</value>
+  </data>
+  <data name="Auth_PasswordTitle" xml:space="preserve">
+    <value>Пароль</value>
+  </data>
+  <data name="Auth_PasswordHint" xml:space="preserve">
+    <value>У вас включена двухэтапная аутентификация, поэтому аккаунт защищён дополнительным паролем.</value>
+  </data>
+  <data name="Drawer_Settings" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="Search_Placeholder" xml:space="preserve">
+    <value>Поиск (Ctrl+K)</value>
+  </data>
+  <data name="Search_Chats" xml:space="preserve">
+    <value>Чаты</value>
+  </data>
+  <data name="Search_Global" xml:space="preserve">
+    <value>Глобальный поиск</value>
+  </data>
+  <data name="Search_Messages" xml:space="preserve">
+    <value>Сообщения</value>
+  </data>
+  <data name="ChatList_Draft" xml:space="preserve">
+    <value>Черновик: </value>
+  </data>
+  <data name="ChatSearch_Placeholder" xml:space="preserve">
+    <value>Поиск в чате</value>
+  </data>
+  <data name="ChatSearch_Older" xml:space="preserve">
+    <value>Раньше (Enter)</value>
+  </data>
+  <data name="ChatSearch_Newer" xml:space="preserve">
+    <value>Позже (Shift+Enter)</value>
+  </data>
+  <data name="ChatSearch_NotFound" xml:space="preserve">
+    <value>Не найдено</value>
+  </data>
+  <data name="Composer_Placeholder" xml:space="preserve">
+    <value>Написать сообщение...</value>
+  </data>
+  <data name="Composer_CancelEsc" xml:space="preserve">
+    <value>Отмена (Esc)</value>
+  </data>
+  <data name="Composer_Attach" xml:space="preserve">
+    <value>Прикрепить файл</value>
+  </data>
+  <data name="Composer_VoiceHold" xml:space="preserve">
+    <value>Голосовое сообщение: нажмите и удерживайте</value>
+  </data>
+  <data name="Composer_SlideToCancel" xml:space="preserve">
+    <value>◀  Влево — отмена</value>
+  </data>
+  <data name="Composer_ReleaseToCancel" xml:space="preserve">
+    <value>Отпустите, чтобы отменить запись</value>
+  </data>
+  <data name="Composer_Editing" xml:space="preserve">
+    <value>Редактирование</value>
+  </data>
+  <data name="Composer_ReplyToYou" xml:space="preserve">
+    <value>Ответ: Вы</value>
+  </data>
+  <data name="Composer_ReplyTo" xml:space="preserve">
+    <value>Ответ: {0}</value>
+  </data>
+  <data name="Folders_All" xml:space="preserve">
+    <value>Все чаты</value>
+  </data>
+  <data name="Folders_Archive" xml:space="preserve">
+    <value>Архив</value>
+  </data>
+  <data name="Folders_Untitled" xml:space="preserve">
+    <value>Папка {0}</value>
+  </data>
+  <data name="ChatAction_Typing" xml:space="preserve">
+    <value>печатает</value>
+  </data>
+  <data name="ChatAction_ChoosingSticker" xml:space="preserve">
+    <value>выбирает стикер</value>
+  </data>
+  <data name="Message_Edited" xml:space="preserve">
+    <value>изменено</value>
+  </data>
+  <data name="Message_Sending" xml:space="preserve">
+    <value>Отправка...</value>
+  </data>
+  <data name="Message_SendFailed" xml:space="preserve">
+    <value>Не удалось отправить</value>
+  </data>
+  <data name="Message_Unsupported" xml:space="preserve">
+    <value>Неподдерживаемый тип сообщения</value>
+  </data>
+  <data name="Action_Resend" xml:space="preserve">
+    <value>Отправить снова</value>
+  </data>
+  <data name="Action_Reply" xml:space="preserve">
+    <value>Ответить</value>
+  </data>
+  <data name="Action_Edit" xml:space="preserve">
+    <value>Изменить</value>
+  </data>
+  <data name="Action_CopyText" xml:space="preserve">
+    <value>Копировать текст</value>
+  </data>
+  <data name="Action_CopyLink" xml:space="preserve">
+    <value>Копировать ссылку</value>
+  </data>
+  <data name="Action_Forward" xml:space="preserve">
+    <value>Переслать</value>
+  </data>
+  <data name="Action_Delete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Service_Joined" xml:space="preserve">
+    <value>{0} вступает в группу</value>
+  </data>
+  <data name="Service_Added" xml:space="preserve">
+    <value>{0} добавляет {1}</value>
+  </data>
+  <data name="Service_Left" xml:space="preserve">
+    <value>{0} покидает группу</value>
+  </data>
+  <data name="Service_Removed" xml:space="preserve">
+    <value>{0} удаляет {1}</value>
+  </data>
+  <data name="Service_Unsupported" xml:space="preserve">
+    <value>Неподдерживаемое событие</value>
+  </data>
+  <data name="Kind_Photo" xml:space="preserve">
+    <value>Фото</value>
+  </data>
+  <data name="Kind_Video" xml:space="preserve">
+    <value>Видео</value>
+  </data>
+  <data name="Kind_Gif" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="Kind_File" xml:space="preserve">
+    <value>Файл</value>
+  </data>
+  <data name="Kind_Music" xml:space="preserve">
+    <value>Музыка</value>
+  </data>
+  <data name="Kind_Sticker" xml:space="preserve">
+    <value>Стикер</value>
+  </data>
+  <data name="Kind_VoiceMessage" xml:space="preserve">
+    <value>Голосовое сообщение</value>
+  </data>
+  <data name="Kind_VideoMessage" xml:space="preserve">
+    <value>Видеосообщение</value>
+  </data>
+  <data name="Kind_Contact" xml:space="preserve">
+    <value>Контакт</value>
+  </data>
+  <data name="Kind_Location" xml:space="preserve">
+    <value>Геопозиция</value>
+  </data>
+  <data name="Kind_Venue" xml:space="preserve">
+    <value>Место</value>
+  </data>
+  <data name="Kind_Poll" xml:space="preserve">
+    <value>Опрос</value>
+  </data>
+  <data name="Kind_Call" xml:space="preserve">
+    <value>Звонок</value>
+  </data>
+  <data name="Kind_MissedCall" xml:space="preserve">
+    <value>Пропущенный звонок</value>
+  </data>
+  <data name="Kind_CancelledCall" xml:space="preserve">
+    <value>Отменённый звонок</value>
+  </data>
+  <data name="Kind_Message" xml:space="preserve">
+    <value>Сообщение</value>
+  </data>
+  <data name="Kind_NewMessage" xml:space="preserve">
+    <value>Новое сообщение</value>
+  </data>
+  <data name="Viewer_PlayPause" xml:space="preserve">
+    <value>Воспроизвести / пауза (Space)</value>
+  </data>
+  <data name="Viewer_Volume" xml:space="preserve">
+    <value>Громкость</value>
+  </data>
+  <data name="Viewer_FullScreen" xml:space="preserve">
+    <value>Во весь экран (F)</value>
+  </data>
+  <data name="Viewer_PlayFailed" xml:space="preserve">
+    <value>Не удалось воспроизвести видео:
+{0}</value>
+  </data>
+  <data name="Voice_Play" xml:space="preserve">
+    <value>Воспроизвести</value>
+  </data>
+  <data name="Voice_Pause" xml:space="preserve">
+    <value>Пауза</value>
+  </data>
+  <data name="Voice_Speed" xml:space="preserve">
+    <value>Скорость</value>
+  </data>
+  <data name="Document_Open" xml:space="preserve">
+    <value>Открыть</value>
+  </data>
+  <data name="Document_ShowInFolder" xml:space="preserve">
+    <value>Показать в папке</value>
+  </data>
+  <data name="Document_Download" xml:space="preserve">
+    <value>Скачать</value>
+  </data>
+  <data name="File_NotFound" xml:space="preserve">
+    <value>Файл не найден. Скачайте его снова.</value>
+  </data>
+  <data name="File_OpenFailed" xml:space="preserve">
+    <value>Не удалось открыть файл:
+{0}</value>
+  </data>
+  <data name="Audio_NoDevice" xml:space="preserve">
+    <value>Устройство вывода звука не найдено или занято.</value>
+  </data>
+  <data name="Audio_PlayFailed" xml:space="preserve">
+    <value>Не удалось воспроизвести голосовое сообщение: {0}</value>
+  </data>
+  <data name="Mic_Title" xml:space="preserve">
+    <value>Микрофон</value>
+  </data>
+  <data name="Mic_NotFound" xml:space="preserve">
+    <value>Микрофон не найден. Подключите микрофон и попробуйте снова.</value>
+  </data>
+  <data name="Mic_StartFailed" xml:space="preserve">
+    <value>Не удалось включить микрофон. Возможно, он занят другим приложением или Windows не даёт доступа: Параметры → Конфиденциальность и защита → Микрофон → включите «Разрешить классическим приложениям доступ к микрофону».</value>
+  </data>
+  <data name="Mic_Silent" xml:space="preserve">
+    <value>Микрофон не передаёт звук. Возможно, Windows не даёт доступа: Параметры → Конфиденциальность и защита → Микрофон.</value>
+  </data>
+  <data name="Attach_Title" xml:space="preserve">
+    <value>Выберите файлы для отправки</value>
+  </data>
+  <data name="Attach_AllFiles" xml:space="preserve">
+    <value>Все файлы</value>
+  </data>
+  <data name="Attach_Images" xml:space="preserve">
+    <value>Изображения</value>
+  </data>
+  <data name="Attach_Videos" xml:space="preserve">
+    <value>Видео</value>
+  </data>
+  <data name="Error_OpenChatFailed" xml:space="preserve">
+    <value>Не удалось открыть чат</value>
+  </data>
+  <data name="Error_EditFailed" xml:space="preserve">
+    <value>Не удалось изменить сообщение</value>
+  </data>
+  <data name="Error_SendFailed" xml:space="preserve">
+    <value>Не удалось отправить сообщение</value>
+  </data>
+  <data name="Error_LinkFailed" xml:space="preserve">
+    <value>Не удалось получить ссылку</value>
+  </data>
+  <data name="Error_ForwardFailed" xml:space="preserve">
+    <value>Не удалось переслать сообщение</value>
+  </data>
+  <data name="Error_DeleteFailed" xml:space="preserve">
+    <value>Не удалось удалить сообщение</value>
+  </data>
+  <data name="Error_ResendFailed" xml:space="preserve">
+    <value>Не удалось отправить снова</value>
+  </data>
+  <data name="Error_VoiceDownloadFailed" xml:space="preserve">
+    <value>Не удалось скачать голосовое сообщение</value>
+  </data>
+  <data name="Error_FileSendFailed" xml:space="preserve">
+    <value>Не удалось отправить файл</value>
+  </data>
+  <data name="Error_ImageSaveFailed" xml:space="preserve">
+    <value>Не удалось сохранить изображение</value>
+  </data>
+  <data name="Delete_Title" xml:space="preserve">
+    <value>Удалить сообщение</value>
+  </data>
+  <data name="Delete_Question" xml:space="preserve">
+    <value>Удалить это сообщение?</value>
+  </data>
+  <data name="Delete_For" xml:space="preserve">
+    <value>Удалить для:</value>
+  </data>
+  <data name="Delete_ForMe" xml:space="preserve">
+    <value>Только для меня</value>
+  </data>
+  <data name="Delete_ForEveryone" xml:space="preserve">
+    <value>Для всех</value>
+  </data>
+  <data name="Delete_WillForEveryone" xml:space="preserve">
+    <value>Сообщение будет удалено для всех.</value>
+  </data>
+  <data name="Delete_WillForMe" xml:space="preserve">
+    <value>Сообщение будет удалено только для вас.</value>
+  </data>
+  <data name="Danger_Title" xml:space="preserve">
+    <value>Потенциально опасный файл</value>
+  </data>
+  <data name="Danger_Text" xml:space="preserve">
+    <value>Этот файл может быть программой или скриптом. Открыв его, вы запустите код на компьютере. Открывайте, только если доверяете отправителю и ждали этот файл.</value>
+  </data>
+  <data name="Danger_OpenAnyway" xml:space="preserve">
+    <value>Всё равно открыть</value>
+  </data>
+  <data name="SendFiles_AsMedia" xml:space="preserve">
+    <value>Как фото / видео (со сжатием)</value>
+  </data>
+  <data name="SendFiles_AsFile" xml:space="preserve">
+    <value>Как файл (без сжатия)</value>
+  </data>
+  <data name="SendFiles_Caption" xml:space="preserve">
+    <value>Добавить подпись...</value>
+  </data>
+  <data name="SendFiles_Title_one" xml:space="preserve">
+    <value>Отправить {0} файл</value>
+  </data>
+  <data name="SendFiles_Title_few" xml:space="preserve">
+    <value>Отправить {0} файла</value>
+  </data>
+  <data name="SendFiles_Title_many" xml:space="preserve">
+    <value>Отправить {0} файлов</value>
+  </data>
+  <data name="Forward_Title" xml:space="preserve">
+    <value>Переслать</value>
+  </data>
+  <data name="Notify_SecretChat" xml:space="preserve">
+    <value>Создан секретный чат</value>
+  </data>
+  <data name="Notify_IncomingCall" xml:space="preserve">
+    <value>Входящий звонок</value>
+  </data>
+  <data name="Notify_Mentioned" xml:space="preserve">
+    <value>Вас упомянули</value>
+  </data>
+  <data name="Notify_ReplyPlaceholder" xml:space="preserve">
+    <value>Написать ответ...</value>
+  </data>
+  <data name="Notify_ReplyFailed" xml:space="preserve">
+    <value>Ответ не отправлен</value>
+  </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Открыть</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Выход</value>
+  </data>
+  <data name="Tray_Unread_one" xml:space="preserve">
+    <value>WpfGram — {0} непрочитанное сообщение</value>
+  </data>
+  <data name="Tray_Unread_few" xml:space="preserve">
+    <value>WpfGram — {0} непрочитанных сообщения</value>
+  </data>
+  <data name="Tray_Unread_many" xml:space="preserve">
+    <value>WpfGram — {0} непрочитанных сообщений</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="Settings_Profile" xml:space="preserve">
+    <value>Профиль</value>
+  </data>
+  <data name="Profile_FirstName" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="Profile_LastName" xml:space="preserve">
+    <value>Фамилия</value>
+  </data>
+  <data name="Profile_Username" xml:space="preserve">
+    <value>Имя пользователя</value>
+  </data>
+  <data name="Profile_UsernameHint" xml:space="preserve">
+    <value>Можно использовать a–z, 0–9 и подчёркивания. Минимальная длина — 5 символов.</value>
+  </data>
+  <data name="Profile_Bio" xml:space="preserve">
+    <value>О себе</value>
+  </data>
+  <data name="Profile_BioHint" xml:space="preserve">
+    <value>Любые подробности: возраст, род занятий или город. До 70 символов.</value>
+  </data>
+  <data name="Profile_ChangePhoto" xml:space="preserve">
+    <value>Изменить фото</value>
+  </data>
+  <data name="Profile_PhotoDialogTitle" xml:space="preserve">
+    <value>Выберите фото профиля</value>
+  </data>
+  <data name="Profile_PhotoFailed" xml:space="preserve">
+    <value>Не удалось изменить фото</value>
+  </data>
+  <data name="Profile_Saved" xml:space="preserve">
+    <value>Сохранено</value>
+  </data>
+  <data name="Profile_SaveFailed" xml:space="preserve">
+    <value>Не удалось сохранить профиль</value>
+  </data>
+  <data name="Profile_FirstNameRequired" xml:space="preserve">
+    <value>Имя не может быть пустым.</value>
+  </data>
+  <data name="Username_Checking" xml:space="preserve">
+    <value>Проверка...</value>
+  </data>
+  <data name="Username_Available" xml:space="preserve">
+    <value>Имя {0} доступно.</value>
+  </data>
+  <data name="Username_Invalid" xml:space="preserve">
+    <value>Недопустимое имя пользователя.</value>
+  </data>
+  <data name="Username_Occupied" xml:space="preserve">
+    <value>Это имя пользователя уже занято.</value>
+  </data>
+  <data name="Username_Purchasable" xml:space="preserve">
+    <value>Это имя пользователя продаётся на Fragment.</value>
+  </data>
+  <data name="Username_TooMany" xml:space="preserve">
+    <value>У вас слишком много публичных ссылок.</value>
+  </data>
+  <data name="Username_Unavailable" xml:space="preserve">
+    <value>Публичные имена вам недоступны.</value>
+  </data>
+  <data name="Settings_Appearance" xml:space="preserve">
+    <value>Оформление</value>
+  </data>
+  <data name="Settings_Theme" xml:space="preserve">
+    <value>Тема</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Как в системе</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Светлая</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Тёмная</value>
+  </data>
+  <data name="Settings_FontSize" xml:space="preserve">
+    <value>Размер текста сообщений</value>
+  </data>
+  <data name="FontSize_Small" xml:space="preserve">
+    <value>Мелкий</value>
+  </data>
+  <data name="FontSize_Normal" xml:space="preserve">
+    <value>Средний</value>
+  </data>
+  <data name="FontSize_Large" xml:space="preserve">
+    <value>Крупный</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Язык</value>
+  </data>
+  <data name="Settings_Notifications" xml:space="preserve">
+    <value>Уведомления</value>
+  </data>
+  <data name="Notify_Enabled" xml:space="preserve">
+    <value>Уведомления на компьютере</value>
+  </data>
+  <data name="Notify_EnabledHint" xml:space="preserve">
+    <value>Только на этом компьютере.</value>
+  </data>
+  <data name="Notify_Sound" xml:space="preserve">
+    <value>Звук</value>
+  </data>
+  <data name="Notify_Preview" xml:space="preserve">
+    <value>Показывать текст сообщения</value>
+  </data>
+  <data name="Notify_SyncedHint" xml:space="preserve">
+    <value>Звук и текст сообщения — настройки Telegram: они действуют для личных чатов, групп и каналов на всех ваших устройствах.</value>
+  </data>
+  <data name="Notify_SaveFailed" xml:space="preserve">
+    <value>Не удалось изменить настройки уведомлений</value>
+  </data>
+  <data name="Settings_CloseToTray" xml:space="preserve">
+    <value>Сворачивать в трей при нажатии ✕</value>
+  </data>
+  <data name="Settings_StartWithWindows" xml:space="preserve">
+    <value>Запускать вместе с Windows</value>
+  </data>
+  <data name="Settings_AutoStartFailed" xml:space="preserve">
+    <value>Не удалось сохранить настройку автозапуска:
+{0}</value>
+  </data>
+  <data name="Settings_Storage" xml:space="preserve">
+    <value>Память</value>
+  </data>
+  <data name="Storage_Files" xml:space="preserve">
+    <value>Загруженные файлы</value>
+  </data>
+  <data name="Storage_Database" xml:space="preserve">
+    <value>База данных</value>
+  </data>
+  <data name="Storage_Calculating" xml:space="preserve">
+    <value>Подсчёт...</value>
+  </data>
+  <data name="Storage_ByChatType" xml:space="preserve">
+    <value>По типу чатов</value>
+  </data>
+  <data name="Storage_Private" xml:space="preserve">
+    <value>Личные чаты</value>
+  </data>
+  <data name="Storage_Groups" xml:space="preserve">
+    <value>Группы</value>
+  </data>
+  <data name="Storage_Channels" xml:space="preserve">
+    <value>Каналы</value>
+  </data>
+  <data name="Storage_Other" xml:space="preserve">
+    <value>Другое</value>
+  </data>
+  <data name="Storage_Clear" xml:space="preserve">
+    <value>Очистить</value>
+  </data>
+  <data name="Storage_ClearAll" xml:space="preserve">
+    <value>Очистить кэш</value>
+  </data>
+  <data name="Storage_ClearTitle" xml:space="preserve">
+    <value>Очистить кэш?</value>
+  </data>
+  <data name="Storage_ClearText" xml:space="preserve">
+    <value>Загруженные медиафайлы раздела «{0}» будут удалены с этого компьютера. Они останутся в Telegram, их можно скачать снова.</value>
+  </data>
+  <data name="Storage_ClearAllText" xml:space="preserve">
+    <value>Все загруженные медиафайлы будут удалены с этого компьютера. Они останутся в Telegram, их можно скачать снова.</value>
+  </data>
+  <data name="Storage_Failed" xml:space="preserve">
+    <value>Не удалось очистить кэш</value>
+  </data>
+  <data name="Storage_LoadFailed" xml:space="preserve">
+    <value>Не удалось подсчитать занятое место</value>
+  </data>
+  <data name="Storage_FileCount_one" xml:space="preserve">
+    <value>{0} файл</value>
+  </data>
+  <data name="Storage_FileCount_few" xml:space="preserve">
+    <value>{0} файла</value>
+  </data>
+  <data name="Storage_FileCount_many" xml:space="preserve">
+    <value>{0} файлов</value>
+  </data>
+  <data name="Settings_Sessions" xml:space="preserve">
+    <value>Активные сеансы</value>
+  </data>
+  <data name="Sessions_Current" xml:space="preserve">
+    <value>Это устройство</value>
+  </data>
+  <data name="Sessions_Other" xml:space="preserve">
+    <value>Другие сеансы</value>
+  </data>
+  <data name="Sessions_None" xml:space="preserve">
+    <value>Других сеансов нет.</value>
+  </data>
+  <data name="Sessions_Refresh" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="Sessions_Terminate" xml:space="preserve">
+    <value>Завершить</value>
+  </data>
+  <data name="Sessions_TerminateTitle" xml:space="preserve">
+    <value>Завершить сеанс?</value>
+  </data>
+  <data name="Sessions_TerminateText" xml:space="preserve">
+    <value>«{0}» будет отключён от вашего аккаунта.</value>
+  </data>
+  <data name="Sessions_LastActive" xml:space="preserve">
+    <value>Активность: {0}</value>
+  </data>
+  <data name="Sessions_Failed" xml:space="preserve">
+    <value>Не удалось завершить сеанс</value>
+  </data>
+  <data name="Settings_LogOut" xml:space="preserve">
+    <value>Выйти</value>
+  </data>
+  <data name="Logout_Title" xml:space="preserve">
+    <value>Выйти из аккаунта?</value>
+  </data>
+  <data name="Logout_Text" xml:space="preserve">
+    <value>Все данные этого аккаунта будут удалены с этого компьютера. Ваши чаты останутся в Telegram.</value>
+  </data>
+  <data name="Logout_Failed" xml:space="preserve">
+    <value>Не удалось выйти из аккаунта</value>
+  </data>
+</root>

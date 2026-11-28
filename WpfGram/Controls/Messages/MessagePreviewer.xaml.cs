@@ -34,8 +34,12 @@ namespace WpfGram.Controls
         public MessagePreviewer()
         {
             InitializeComponent();
-
+            // The text is built in code, so it is rebuilt when the UI language changes (only while shown).
+            Loaded += (_, _) => Localization.LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
+            Unloaded += (_, _) => Localization.LocalizationService.Instance.LanguageChanged -= OnLanguageChanged;
         }
+
+        private void OnLanguageChanged() => OnDataContextChanged(this, new DependencyPropertyChangedEventArgs());
 
         public override void OnApplyTemplate()
         {
@@ -52,14 +56,14 @@ namespace WpfGram.Controls
             switch (DataContext)
             {
                 case TdApi.MessagePhoto mp:
-                    Content.Text = string.IsNullOrEmpty(mp.Caption.Text) ? " Photo" : mp.Caption.Text.Trim().Replace("\n", " ");
+                    Content.Text = string.IsNullOrEmpty(mp.Caption.Text) ? " " + WpfGram.Localization.L.Tr("Kind_Photo") : mp.Caption.Text.Trim().Replace("\n", " ");
                     MediaPreview.Source = mp.Photo.Minithumbnail.Data.ToImage();
                     MediaPreview.Visibility = Visibility.Visible;
                     // Content.Foreground = Resources["LinksForeground"] as SolidColorBrush;
 
                     break;
                 case TdApi.MessageVideo mv:
-                    Content.Text = string.IsNullOrEmpty(mv.Caption.Text) ? " Video" : mv.Caption.Text.Trim().Replace(Environment.NewLine, " ");
+                    Content.Text = string.IsNullOrEmpty(mv.Caption.Text) ? " " + WpfGram.Localization.L.Tr("Kind_Video") : mv.Caption.Text.Trim().Replace(Environment.NewLine, " ");
                     MediaPreview.Source = mv.Video.Minithumbnail?.Data.ToImage();
                     MediaPreview.Visibility = Visibility.Visible;
                     //Content.Foreground = Resources["LinksForeground"] as SolidColorBrush;
@@ -67,21 +71,21 @@ namespace WpfGram.Controls
                     break;
                 case TdApi.MessageDocument md:
                     Content.Text = string.IsNullOrEmpty(md.Caption?.Text)
-                        ? "📄 " + Media.FileSafety.SanitizeFileName(md.Document.FileName)
+                        ? "📄 " + Media.FileSafety.SanitizeFileName(md.Document.FileName, WpfGram.Localization.L.Tr("Kind_File"))
                         : md.Caption.Text.Trim().Replace('\n', ' ');
                     break;
                 case TdApi.MessageVideoNote vn:
-                    Content.Text = $"Video xabar ({Media.MediaFiles.FormatDuration(vn.VideoNote.Duration)})";
+                    Content.Text = $"{WpfGram.Localization.L.Tr("Kind_VideoMessage")} ({Media.MediaFiles.FormatDuration(vn.VideoNote.Duration)})";
                     MediaPreview.Source = vn.VideoNote.Minithumbnail?.Data.ToImage();
                     MediaPreview.Visibility = MediaPreview.Source != null ? Visibility.Visible : Visibility.Collapsed;
                     break;
                 case TdApi.MessageAudio au:
                     Content.Text = "🎵 " + (string.IsNullOrWhiteSpace(au.Audio.Title)
-                        ? Media.FileSafety.SanitizeFileName(au.Audio.FileName, "Musiqa")
+                        ? Media.FileSafety.SanitizeFileName(au.Audio.FileName, WpfGram.Localization.L.Tr("Kind_Music"))
                         : string.IsNullOrWhiteSpace(au.Audio.Performer) ? au.Audio.Title : $"{au.Audio.Performer} — {au.Audio.Title}");
                     break;
                 case TdApi.MessageVoiceNote mv:
-                    Content.Text = $"Ovozli xabar ({Media.MediaFiles.FormatDuration(mv.VoiceNote.Duration)})";
+                    Content.Text = $"{WpfGram.Localization.L.Tr("Kind_VoiceMessage")} ({Media.MediaFiles.FormatDuration(mv.VoiceNote.Duration)})";
                     //Content.Foreground = Resources["LinksForeground"] as SolidColorBrush;
                     break;
                 case TdApi.MessageText mt:
@@ -95,21 +99,21 @@ namespace WpfGram.Controls
                         switch (mc.DiscardReason)
                         {
                             case CallDiscardReasonMissed:
-                                Content.Text = "Missed call";
+                                Content.Text = WpfGram.Localization.L.Tr("Kind_MissedCall");
                                 break;
                             case CallDiscardReasonDeclined:
-                                Content.Text = "Cancelled call";
+                                Content.Text = WpfGram.Localization.L.Tr("Kind_CancelledCall");
                                 break;
                         }
                     }
                     break;
                 case TdApi.MessageSticker ms:
-                    Content.Text = ms.Sticker.Emoji + " Sticker";
+                    Content.Text = ms.Sticker.Emoji + " " + WpfGram.Localization.L.Tr("Kind_Sticker");
                     //  Content.Foreground = Resources["LinksForeground"] as SolidColorBrush;
                     break;
                 case TdApi.MessageAnimation ma:
                     //     MediaPreview.Source = ma.Animation.Thumbnail.File..ToImage();
-                    Content.Text = "GIF";
+                    Content.Text = WpfGram.Localization.L.Tr("Kind_Gif");
                     //  Content.Foreground = Resources["LinksForeground"] as SolidColorBrush;
                     break;
 

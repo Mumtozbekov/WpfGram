@@ -82,6 +82,13 @@ namespace WpfGram.Services.Telegram
 
         public void Dispose() => _subscriptions.ForEach(s => s.Dispose());
 
+        /// <summary>Forgets every chat (after a log-out; the next account starts empty).</summary>
+        public void Reset()
+        {
+            _chats.Clear();
+            _inFlight.Clear();
+        }
+
         public bool TryGet(long chatId, [NotNullWhen(true)] out TdApi.Chat? chat) => _chats.TryGetValue(chatId, out chat);
 
         /// <summary>Returns the cached chat, or fetches it once.</summary>

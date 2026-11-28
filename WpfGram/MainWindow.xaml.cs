@@ -110,6 +110,9 @@ namespace WpfGram
                 return;
             }
             _pendingState = null;
+            // Logged out: the next client starts with the phone number page again.
+            if (state is AuthorizationStateLoggingOut or AuthorizationStateClosed)
+                _followAuthorization = true;
             if (!_followAuthorization)
                 return;
 

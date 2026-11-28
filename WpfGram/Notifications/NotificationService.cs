@@ -10,6 +10,7 @@ using CommunityToolkit.WinUI.Notifications;
 using Windows.UI.Notifications;
 
 using WpfGram.Extensions;
+using WpfGram.Localization;
 using WpfGram.Services.Telegram;
 using WpfGram.Shell;
 
@@ -34,13 +35,15 @@ namespace WpfGram.Notifications
         private readonly UserStore _users;
         private readonly FileStore _files;
         private readonly ForegroundState _foreground;
+        private readonly ISettingsService _settings;
         private readonly NotificationTracker _tracker = new();
         private readonly List<IDisposable> _subscriptions = new();
         private Action<long>? _openChat;
 
         public NotificationService(UpdateRouter router, ITelegramClient client, TdLifecycle lifecycle,
-            ChatStore chats, UserStore users, FileStore files, ForegroundState foreground)
+            ChatStore chats, UserStore users, FileStore files, ForegroundState foreground, ISettingsService settings)
         {
+            _settings = settings;
             _router = router;
             _client = client;
             _lifecycle = lifecycle;
@@ -81,6 +84,13 @@ namespace WpfGram.Notifications
             _subscriptions.Clear();
         }
 
+        /// <summary>Forgets the notifications of a logged-out account and removes its toasts.</summary>
+        public void Reset()
+        {
+            _tracker.Reset(Enumerable.Empty<NotificationTracker.ActiveGroup>());
+            TryToast(() => ToastNotificationManagerCompat.History.Clear());
+        }
+
         #region TDLib updates (TDLib thread)
 
         private void OnAuthorizationState(TdApi.AuthorizationState state)
@@ -92,8 +102,7 @@ namespace WpfGram.Notifications
                     break;
                 case TdApi.AuthorizationStateLoggingOut:
                     // Another account's messages must not stay in the Action Center.
-                    _tracker.Reset(Enumerable.Empty<NotificationTracker.ActiveGroup>());
-                    TryToast(() => ToastNotificationManagerCompat.History.Clear());
+                    Reset();
                     break;
             }
         }
@@ -138,6 +147,9 @@ namespace WpfGram.Notifications
 
             if (change.Added.Count == 0)
                 return;
+            // Turned off in Settings (this computer only); TDLib keeps its list, so turning it on works at once.
+            if (!_settings.Current.NotificationsEnabled)
+                return;
             // The user is reading this chat: the messages are on screen and get marked as read.
             if (_foreground.IsChatInFront(update.ChatId))
                 return;
@@ -147,7 +159,9 @@ namespace WpfGram.Notifications
             {
                 // After a reconnect many arrive at once: only the newest pops up, the rest go to the Action Center.
                 bool popup = i == added.Count - 1;
-                ShowAsync(update.NotificationGroupId, update.ChatId, update.Type, added[i], suppressPopup: !popup).Forget();
+                // Sound id 0: the user turned the sound off for this kind of chat (Settings → Notifications).
+                ShowAsync(update.NotificationGroupId, update.ChatId, update.Type, added[i], suppressPopup: !popup,
+                    silent: update.NotificationSoundId == 0).Forget();
             }
         }
 
@@ -163,7 +177,7 @@ namespace WpfGram.Notifications
                 t.Tag == NotificationFormat.Tag(update.Notification.Id) && t.Group == NotificationFormat.Group(groupId)));
             // Not re-added if the user dismissed it.
             if (shown)
-                ShowAsync(groupId, chatId, null, update.Notification, suppressPopup: true).Forget();
+                ShowAsync(groupId, chatId, null, update.Notification, suppressPopup: true, silent: true).Forget();
         }
 
         #endregion
@@ -171,7 +185,7 @@ namespace WpfGram.Notifications
         #region Showing toasts
 
         private async Task ShowAsync(int groupId, long chatId, TdApi.NotificationGroupType? groupType,
-            TdApi.Notification notification, bool suppressPopup)
+            TdApi.Notification notification, bool suppressPopup, bool silent)
         {
             await Task.Yield(); // leave the TDLib thread before any await on TDLib results
             TdApi.Chat chat;
@@ -194,7 +208,7 @@ namespace WpfGram.Notifications
             {
                 case TdApi.NotificationTypeNewMessage m:
                     messageId = m.Message.Id;
-                    text = m.ShowPreview ? MessageSummary.Describe(m.Message.Content) : "Yangi xabar";
+                    text = m.ShowPreview ? MessageSummary.Describe(m.Message.Content) : L.Tr("Kind_NewMessage");
                     if (isGroup)
                         sender = await SenderNameAsync(m.Message.SenderId);
                     break;
@@ -204,10 +218,10 @@ namespace WpfGram.Notifications
                     sender = p.SenderName;
                     break;
                 case TdApi.NotificationTypeNewSecretChat:
-                    text = "Maxfiy chat yaratildi";
+                    text = L.Tr("Notify_SecretChat");
                     break;
                 case TdApi.NotificationTypeNewCall:
-                    text = "📞 Kiruvchi qo'ng'iroq";
+                    text = "📞 " + L.Tr("Notify_IncomingCall");
                     break;
                 default:
                     return;
@@ -229,19 +243,19 @@ namespace WpfGram.Notifications
                     .AddCustomTimeStamp(DateTimeOffset.FromUnixTimeSeconds(notification.Date).LocalDateTime);
 
                 if (groupType is TdApi.NotificationGroupTypeMentions)
-                    builder.AddAttributionText("Sizni eslatishdi");
+                    builder.AddAttributionText(L.Tr("Notify_Mentioned"));
                 if (avatar != null)
                     builder.AddAppLogoOverride(new Uri(avatar), ToastGenericAppLogoCrop.Circle);
                 if (canReply)
                 {
-                    builder.AddInputTextBox(NotificationFormat.ReplyInputId, placeHolderContent: "Javob yozing...");
+                    builder.AddInputTextBox(NotificationFormat.ReplyInputId, placeHolderContent: L.Tr("Notify_ReplyPlaceholder"));
                     builder.AddButton(new ToastButton()
-                        .SetContent("Yuborish")
+                        .SetContent(L.Tr("Common_Send"))
                         .SetTextBoxId(NotificationFormat.ReplyInputId)
                         .AddArgument(NotificationFormat.ActionKey, NotificationFormat.ReplyAction)
                         .SetBackgroundActivation()); // the reply is sent without showing the window
                 }
-                if (notification.IsSilent)
+                if (silent || notification.IsSilent)
                     builder.AddAudio(new ToastAudio { Silent = true });
 
                 builder.Show(toast =>
@@ -364,7 +378,7 @@ namespace WpfGram.Notifications
                 Debug.WriteLine($"[Notifications] Reply to {chatId} failed: {ex}");
                 TryToast(() => new ToastContentBuilder()
                     .AddArgument(NotificationFormat.ChatIdKey, chatId.ToString(System.Globalization.CultureInfo.InvariantCulture))
-                    .AddText("Javob yuborilmadi")
+                    .AddText(L.Tr("Notify_ReplyFailed"))
                     .AddText(ex.Message)
                     .Show());
             }

@@ -231,7 +231,7 @@ namespace WpfGram.ViewModels
                 _ => MessageSendState.Sent,
             };
             if (message.SendingState is MessageSendingStateFailed failed)
-                SendError = string.IsNullOrEmpty(failed.Error?.Message) ? "Yuborib bo'lmadi" : failed.Error.Message;
+                SendError = string.IsNullOrEmpty(failed.Error?.Message) ? WpfGram.Localization.L.Tr("Message_SendFailed") : failed.Error.Message;
         }
 
         private async Task GetMessageReplyTo(MessageReplyToMessage replyToMessage)

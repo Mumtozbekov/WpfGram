@@ -9,7 +9,7 @@
         WindowBackdropType="Mica"
         WindowCornerPreference="Round"
         WindowStartupLocation="CenterScreen"
-        Title="MainWindow" Height="450" Width="800">
+        Title="WpfGram" Height="450" Width="800">
     <Grid Cursor="">
         <Grid.RowDefinitions>
             <RowDefinition Height="auto"/>

@@ -8,3 +8,6 @@ using System.Windows;
                                                 //(used if a resource is not found in the page,
                                                 // app, or any theme specific resource dictionaries)
 )]
+
+// Strings.resx (English) is the neutral resource: no satellite lookup for "en".
+[assembly: System.Resources.NeutralResourcesLanguage("en")]

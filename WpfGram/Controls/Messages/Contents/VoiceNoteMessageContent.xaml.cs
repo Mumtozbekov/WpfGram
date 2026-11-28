@@ -59,7 +59,7 @@ namespace WpfGram.Controls
             bool playing = current && _player!.IsPlaying;
 
             PlayIcon.Symbol = playing ? SymbolRegular.Pause24 : SymbolRegular.Play24;
-            PlayButton.ToolTip = playing ? "Pauza" : "O'ynatish";
+            PlayButton.ToolTip = playing ? WpfGram.Localization.L.Tr("Voice_Pause") : WpfGram.Localization.L.Tr("Voice_Play");
             SpeedButton.Visibility = current ? Visibility.Visible : Visibility.Collapsed;
 
             if (current)

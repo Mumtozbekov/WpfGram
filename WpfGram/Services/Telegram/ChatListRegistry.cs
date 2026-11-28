@@ -52,5 +52,12 @@ namespace WpfGram.Services.Telegram
                     list.Value.Dispose();
             }
         }
+
+        /// <summary>Drops every list (after a log-out); the next use creates fresh, empty ones.</summary>
+        public void Reset()
+        {
+            Dispose();
+            _lists.Clear();
+        }
     }
 }

@@ -1,0 +1,238 @@
+<Page x:Class="WpfGram.Pages.SettingsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:loc="clr-namespace:WpfGram.Localization"
+      xmlns:vm="clr-namespace:WpfGram.ViewModels"
+      mc:Ignorable="d"
+      ScrollViewer.CanContentScroll="False"
+      d:DataContext="{d:DesignInstance vm:SettingsPageViewModel}"
+      d:DesignHeight="900" d:DesignWidth="800">
+
+    <Page.Resources>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{ui:ThemeResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{ui:ThemeResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="2,20,0,8" />
+            <Setter Property="Foreground" Value="{ui:ThemeResource TextFillColorPrimaryBrush}" />
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,4,0,0" />
+            <Setter Property="Foreground" Value="{ui:ThemeResource TextFillColorTertiaryBrush}" />
+        </Style>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,10,0,4" />
+            <Setter Property="Foreground" Value="{ui:ThemeResource TextFillColorSecondaryBrush}" />
+        </Style>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </Page.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="680" Margin="24,12,24,32">
+
+            <!-- Header -->
+            <StackPanel Orientation="Horizontal">
+                <ui:Button x:Name="BackButton" Appearance="Transparent" Icon="{ui:SymbolIcon ArrowLeft24}"
+                           ToolTip="{loc:Tr Common_Back}" Click="OnBack" Padding="8" />
+                <TextBlock Text="{loc:Tr Settings_Title}" FontSize="26" FontWeight="SemiBold" Margin="8,0,0,0"
+                           VerticalAlignment="Center" Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}" />
+            </StackPanel>
+
+            <!-- Profile -->
+            <TextBlock Text="{loc:Tr Settings_Profile}" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,4,20,0">
+                        <Ellipse Width="96" Height="96" Fill="{ui:ThemeResource ControlFillColorSecondaryBrush}" />
+                        <Ellipse Width="96" Height="96" Margin="0,-96,0,0">
+                            <Ellipse.Fill>
+                                <ImageBrush ImageSource="{Binding Avatar}" Stretch="UniformToFill" />
+                            </Ellipse.Fill>
+                        </Ellipse>
+                        <ui:Button Content="{loc:Tr Profile_ChangePhoto}" Command="{Binding ChangePhotoCommand}"
+                                   Margin="0,10,0,0" HorizontalAlignment="Stretch" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="{loc:Tr Profile_FirstName}" Style="{StaticResource Label}" Margin="0,0,0,4" />
+                        <ui:TextBox Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}" MaxLength="64" />
+                        <TextBlock Text="{loc:Tr Profile_LastName}" Style="{StaticResource Label}" />
+                        <ui:TextBox Text="{Binding LastName, UpdateSourceTrigger=PropertyChanged}" MaxLength="64" />
+                        <TextBlock Text="{loc:Tr Profile_Username}" Style="{StaticResource Label}" />
+                        <ui:TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" MaxLength="32" />
+                        <TextBlock Text="{Binding UsernameStatus}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Hint}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding UsernameStatusIsError}" Value="True">
+                                            <Setter Property="Foreground" Value="#FFE5534B" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Text="{loc:Tr Profile_UsernameHint}" Style="{StaticResource Hint}" />
+                        <TextBlock Text="{loc:Tr Profile_Bio}" Style="{StaticResource Label}" />
+                        <ui:TextBox Text="{Binding Bio, UpdateSourceTrigger=PropertyChanged}" MaxLength="70" TextWrapping="Wrap" />
+                        <TextBlock Text="{loc:Tr Profile_BioHint}" Style="{StaticResource Hint}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                            <ui:Button Appearance="Primary" Content="{loc:Tr Common_Save}" Command="{Binding SaveProfileCommand}" MinWidth="120" />
+                            <TextBlock Text="{Binding ProfileStatus}" VerticalAlignment="Center" Margin="12,0,0,0"
+                                       Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Appearance -->
+            <TextBlock Text="{loc:Tr Settings_Appearance}" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="220" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="{loc:Tr Settings_Language}" VerticalAlignment="Center" Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding LanguageList}" DisplayMemberPath="NativeName"
+                              SelectedValuePath="Code" SelectedValue="{Binding Language}" />
+                    <TextBlock Grid.Row="1" Text="{loc:Tr Settings_Theme}" VerticalAlignment="Center" Margin="0,10,0,0"
+                               Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}" />
+                    <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,10,0,0" ItemsSource="{Binding Themes}" DisplayMemberPath="Label"
+                              SelectedValuePath="Value" SelectedValue="{Binding Theme}" />
+                    <TextBlock Grid.Row="2" Text="{loc:Tr Settings_FontSize}" VerticalAlignment="Center" Margin="0,10,0,0"
+                               Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}" />
+                    <ComboBox Grid.Row="2" Grid.Column="1" Margin="0,10,0,0" ItemsSource="{Binding TextSizes}" DisplayMemberPath="Label"
+                              SelectedValuePath="Value" SelectedValue="{Binding TextSize}" />
+                </Grid>
+            </Border>
+
+            <!-- Notifications -->
+            <TextBlock Text="{loc:Tr Settings_Notifications}" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <ui:ToggleSwitch Content="{loc:Tr Notify_Enabled}" IsChecked="{Binding NotificationsEnabled}" />
+                    <TextBlock Text="{loc:Tr Notify_EnabledHint}" Style="{StaticResource Hint}" Margin="0,2,0,10" />
+                    <ui:ToggleSwitch Content="{loc:Tr Notify_Sound}" IsChecked="{Binding NotificationSound}"
+                                     IsEnabled="{Binding ScopesLoaded}" Margin="0,4" />
+                    <ui:ToggleSwitch Content="{loc:Tr Notify_Preview}" IsChecked="{Binding NotificationPreview}"
+                                     IsEnabled="{Binding ScopesLoaded}" Margin="0,4" />
+                    <TextBlock Text="{loc:Tr Notify_SyncedHint}" Style="{StaticResource Hint}" Margin="0,2,0,10" />
+                    <ui:ToggleSwitch Content="{loc:Tr Settings_CloseToTray}" IsChecked="{Binding Window.CloseToTray}" Margin="0,4" />
+                    <ui:ToggleSwitch Content="{loc:Tr Settings_StartWithWindows}" IsChecked="{Binding Window.StartWithWindows}" Margin="0,4" />
+                </StackPanel>
+            </Border>
+
+            <!-- Storage -->
+            <TextBlock Text="{loc:Tr Settings_Storage}" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{loc:Tr Storage_Files}" Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}" />
+                        <TextBlock Grid.Column="1" Text="{Binding FilesSize}" Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Grid.Row="1" Text="{loc:Tr Storage_Database}" Margin="0,6,0,0" Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DatabaseSize}" Margin="0,6,0,0" Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" />
+                    </Grid>
+
+                    <TextBlock Text="{loc:Tr Storage_ByChatType}" Style="{StaticResource Label}" Margin="0,16,0,4" />
+                    <ItemsControl ItemsSource="{Binding StorageCategories}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Label}" Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}" />
+                                        <TextBlock Text="{Binding Details}" FontSize="12" Foreground="{ui:ThemeResource TextFillColorTertiaryBrush}" />
+                                    </StackPanel>
+                                    <ui:Button Grid.Column="1" Content="{loc:Tr Storage_Clear}" VerticalAlignment="Center"
+                                               Command="{Binding DataContext.ClearCategoryCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                               CommandParameter="{Binding}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ui:ProgressRing IsIndeterminate="True" Width="24" Height="24" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                     Visibility="{Binding IsStorageBusy, Converter={StaticResource BoolToVisibility}}" />
+                    <ui:Button Content="{loc:Tr Storage_ClearAll}" Command="{Binding ClearAllCommand}" Margin="0,12,0,0"
+                               Appearance="Danger" />
+                </StackPanel>
+            </Border>
+
+            <!-- Sessions -->
+            <Grid>
+                <TextBlock Text="{loc:Tr Settings_Sessions}" Style="{StaticResource SectionTitle}" />
+                <ui:Button HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,6" Appearance="Transparent"
+                           Icon="{ui:SymbolIcon ArrowClockwise20}" ToolTip="{loc:Tr Sessions_Refresh}" Command="{Binding LoadSessionsCommand}" />
+            </Grid>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="{loc:Tr Sessions_Current}" Style="{StaticResource Label}" Margin="0,0,0,4" />
+                    <StackPanel DataContext="{Binding CurrentSession}">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}" />
+                        <TextBlock Text="{Binding Device}" Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Text="{Binding Place}" FontSize="12" Foreground="{ui:ThemeResource TextFillColorTertiaryBrush}" />
+                    </StackPanel>
+
+                    <TextBlock Text="{loc:Tr Sessions_Other}" Style="{StaticResource Label}" Margin="0,16,0,4" />
+                    <TextBlock Text="{loc:Tr Sessions_None}" Style="{StaticResource Hint}"
+                               Visibility="{Binding OtherSessionsEmpty, Converter={StaticResource BoolToVisibility}}" />
+                    <ItemsControl ItemsSource="{Binding Sessions}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}" />
+                                        <TextBlock Text="{Binding Device}" Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock Text="{Binding Place}" FontSize="12" Foreground="{ui:ThemeResource TextFillColorTertiaryBrush}" />
+                                        <TextBlock Text="{Binding LastActive}" FontSize="12" Foreground="{ui:ThemeResource TextFillColorTertiaryBrush}" />
+                                    </StackPanel>
+                                    <ui:Button Grid.Column="1" Content="{loc:Tr Sessions_Terminate}" VerticalAlignment="Center"
+                                               Command="{Binding DataContext.TerminateSessionCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                               CommandParameter="{Binding}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Log out -->
+            <ui:Button Content="{loc:Tr Settings_LogOut}" Command="{Binding LogOutCommand}" Appearance="Danger"
+                       Icon="{ui:SymbolIcon SignOut24}" Margin="0,20,0,0" HorizontalAlignment="Left" MinWidth="160" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

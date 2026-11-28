@@ -9,6 +9,8 @@ using CommunityToolkit.Mvvm.Input;
 using H.NotifyIcon;
 using H.NotifyIcon.Core;
 
+using WpfGram.Localization;
+
 namespace WpfGram.Shell
 {
     /// <summary>The notification-area icon: left click opens the window, the menu has Ochish / settings / Chiqish.</summary>
@@ -33,7 +35,7 @@ namespace WpfGram.Shell
             var openCommand = new RelayCommand(open);
             _icon = new TaskbarIcon
             {
-                ToolTipText = UnreadBadge.ToolTip(_unread.Count),
+                ToolTipText = ToolTip(_unread.Count),
                 IconSource = new GeneratedIconSource
                 {
                     Text = "W",
@@ -51,24 +53,41 @@ namespace WpfGram.Shell
             _icon.ForceCreate(enablesEfficiencyMode: false);
 
             _unread.Changed += OnUnreadChanged;
+            LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
+        }
+
+        private static string ToolTip(int count) => count > 0 ? L.Plural("Tray_Unread", count) : "WpfGram";
+
+        private void OnLanguageChanged()
+        {
+            if (_icon != null)
+                _icon.ToolTipText = ToolTip(_unread.Count);
         }
 
         private ContextMenu BuildMenu(IRelayCommand open, IRelayCommand exit)
         {
             var menu = new ContextMenu();
-            menu.Items.Add(new MenuItem { Header = "Ochish", Command = open, FontWeight = FontWeights.SemiBold });
+            menu.Items.Add(Localized(new MenuItem { Command = open, FontWeight = FontWeights.SemiBold }, "Tray_Open"));
             menu.Items.Add(new Separator());
-            menu.Items.Add(CheckItem("✕ bosilganda tray'ga yashirish", nameof(SettingsViewModel.CloseToTray)));
-            menu.Items.Add(CheckItem("Windows bilan birga ishga tushish", nameof(SettingsViewModel.StartWithWindows)));
+            menu.Items.Add(CheckItem("Settings_CloseToTray", nameof(SettingsViewModel.CloseToTray)));
+            menu.Items.Add(CheckItem("Settings_StartWithWindows", nameof(SettingsViewModel.StartWithWindows)));
             menu.Items.Add(new Separator());
-            menu.Items.Add(new MenuItem { Header = "Chiqish", Command = exit });
+            menu.Items.Add(Localized(new MenuItem { Command = exit }, "Tray_Exit"));
             menu.Opened += (_, _) => _settings.Refresh();
             return menu;
         }
 
-        private MenuItem CheckItem(string header, string property)
+        // The header follows the UI language.
+        private static MenuItem Localized(MenuItem item, string key)
         {
-            var item = new MenuItem { Header = header, IsCheckable = true };
+            item.SetBinding(HeaderedItemsControl.HeaderProperty,
+                new Binding($"[{key}]") { Source = LocalizationService.Instance, Mode = BindingMode.OneWay });
+            return item;
+        }
+
+        private MenuItem CheckItem(string headerKey, string property)
+        {
+            var item = Localized(new MenuItem { IsCheckable = true }, headerKey);
             item.SetBinding(MenuItem.IsCheckedProperty, new Binding(property) { Source = _settings, Mode = BindingMode.TwoWay });
             return item;
         }
@@ -78,12 +97,13 @@ namespace WpfGram.Shell
             Application.Current?.Dispatcher.InvokeAsync(() =>
             {
                 if (_icon != null)
-                    _icon.ToolTipText = UnreadBadge.ToolTip(count);
+                    _icon.ToolTipText = ToolTip(count);
             });
 
         public void Dispose()
         {
             _unread.Changed -= OnUnreadChanged;
+            LocalizationService.Instance.LanguageChanged -= OnLanguageChanged;
             _icon?.Dispose(); // otherwise a dead icon stays in the tray until the mouse passes over it
             _icon = null;
         }

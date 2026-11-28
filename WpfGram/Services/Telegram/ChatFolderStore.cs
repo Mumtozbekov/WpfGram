@@ -77,5 +77,16 @@ namespace WpfGram.Services.Telegram
         }
 
         public void Dispose() => _subscriptions.ForEach(s => s.Dispose());
+
+        /// <summary>Back to no folders and no counters (after a log-out).</summary>
+        public void Reset()
+        {
+            lock (_gate)
+            {
+                _tabs = ChatFolderTabs.Build(Array.Empty<(int, string, string?)>(), 0);
+                _unread.Clear();
+            }
+            FoldersChanged?.Invoke();
+        }
     }
 }

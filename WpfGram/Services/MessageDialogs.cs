@@ -9,6 +9,7 @@ using Wpf.Ui;
 using Wpf.Ui.Controls;
 
 using WpfGram.Controls;
+using WpfGram.Localization;
 using WpfGram.ViewModels;
 
 namespace WpfGram.Services
@@ -16,7 +17,7 @@ namespace WpfGram.Services
     /// <summary>The send dialog's answer: photos/videos as media (else everything as files), and the caption.</summary>
     public sealed record SendFilesChoice(bool AsMedia, string Caption);
 
-    /// <summary>The message dialogs (delete, forward), shown as WPF-UI ContentDialogs in the main window.</summary>
+    /// <summary>The app's dialogs (delete, forward, confirmations), shown as WPF-UI ContentDialogs in the main window.</summary>
     public sealed class MessageDialogs
     {
         private readonly IContentDialogService _dialogs;
@@ -24,6 +25,24 @@ namespace WpfGram.Services
         public MessageDialogs(IContentDialogService dialogs)
         {
             _dialogs = dialogs;
+        }
+
+        /// <summary>
+        /// A yes/no question. <paramref name="danger"/> paints the confirm button red (deleting, logging out).
+        /// True if confirmed.
+        /// </summary>
+        public async Task<bool> ConfirmAsync(string title, string text, string confirmText, bool danger = false)
+        {
+            var dialog = new ContentDialog(_dialogs.GetContentPresenter())
+            {
+                Title = title,
+                Content = new System.Windows.Controls.TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, MaxWidth = 420 },
+                PrimaryButtonText = confirmText,
+                PrimaryButtonAppearance = danger ? ControlAppearance.Danger : ControlAppearance.Primary,
+                CloseButtonText = L.Tr("Common_Cancel"),
+                DefaultButton = danger ? ContentDialogButton.Close : ContentDialogButton.Primary,
+            };
+            return await dialog.ShowAsync(CancellationToken.None) == ContentDialogResult.Primary;
         }
 
         /// <summary>
@@ -38,7 +57,7 @@ namespace WpfGram.Services
             var panel = new StackPanel { MinWidth = 300 };
             panel.Children.Add(new System.Windows.Controls.TextBlock
             {
-                Text = "Xabarni o'chirmoqchimisiz?",
+                Text = L.Tr("Delete_Question"),
                 TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(0, 0, 0, 12),
             });
@@ -46,9 +65,9 @@ namespace WpfGram.Services
             RadioButton? forMe = null, forEveryone = null;
             if (scopes.Count > 1)
             {
-                panel.Children.Add(new System.Windows.Controls.TextBlock { Text = "Kimdan o'chirish:", Margin = new Thickness(0, 0, 0, 6) });
-                forMe = new RadioButton { Content = "Faqat o'zim uchun", GroupName = "DeleteScope", IsChecked = scopes[0] == DeleteScope.ForMe, Margin = new Thickness(0, 0, 0, 4) };
-                forEveryone = new RadioButton { Content = "Hamma uchun", GroupName = "DeleteScope", IsChecked = scopes[0] == DeleteScope.ForEveryone };
+                panel.Children.Add(new System.Windows.Controls.TextBlock { Text = L.Tr("Delete_For"), Margin = new Thickness(0, 0, 0, 6) });
+                forMe = new RadioButton { Content = L.Tr("Delete_ForMe"), GroupName = "DeleteScope", IsChecked = scopes[0] == DeleteScope.ForMe, Margin = new Thickness(0, 0, 0, 4) };
+                forEveryone = new RadioButton { Content = L.Tr("Delete_ForEveryone"), GroupName = "DeleteScope", IsChecked = scopes[0] == DeleteScope.ForEveryone };
                 panel.Children.Add(forMe);
                 panel.Children.Add(forEveryone);
             }
@@ -56,18 +75,18 @@ namespace WpfGram.Services
             {
                 panel.Children.Add(new System.Windows.Controls.TextBlock
                 {
-                    Text = scopes[0] == DeleteScope.ForEveryone ? "Xabar hamma uchun o'chiriladi." : "Xabar faqat siz uchun o'chiriladi.",
+                    Text = scopes[0] == DeleteScope.ForEveryone ? L.Tr("Delete_WillForEveryone") : L.Tr("Delete_WillForMe"),
                     Opacity = 0.7,
                 });
             }
 
             var dialog = new ContentDialog(_dialogs.GetContentPresenter())
             {
-                Title = "Xabarni o'chirish",
+                Title = L.Tr("Delete_Title"),
                 Content = panel,
-                PrimaryButtonText = "O'chirish",
+                PrimaryButtonText = L.Tr("Common_Delete"),
                 PrimaryButtonAppearance = ControlAppearance.Danger,
-                CloseButtonText = "Bekor qilish",
+                CloseButtonText = L.Tr("Common_Cancel"),
                 DefaultButton = ContentDialogButton.Primary,
             };
 
@@ -92,18 +111,17 @@ namespace WpfGram.Services
             });
             panel.Children.Add(new System.Windows.Controls.TextBlock
             {
-                Text = "Bu fayl dastur yoki skript bo'lishi mumkin. Uni ochish kompyuteringizda kod ishga tushiradi. " +
-                       "Faqat yuboruvchiga ishonsangiz va faylni kutgan bo'lsangiz oching.",
+                Text = L.Tr("Danger_Text"),
                 TextWrapping = TextWrapping.Wrap,
             });
 
             var dialog = new ContentDialog(_dialogs.GetContentPresenter())
             {
-                Title = "Xavfli bo'lishi mumkin bo'lgan fayl",
+                Title = L.Tr("Danger_Title"),
                 Content = panel,
-                PrimaryButtonText = "Baribir ochish",
+                PrimaryButtonText = L.Tr("Danger_OpenAnyway"),
                 PrimaryButtonAppearance = ControlAppearance.Danger,
-                CloseButtonText = "Bekor qilish",
+                CloseButtonText = L.Tr("Common_Cancel"),
                 DefaultButton = ContentDialogButton.Close,
             };
             return await dialog.ShowAsync(CancellationToken.None) == ContentDialogResult.Primary;
@@ -131,14 +149,14 @@ namespace WpfGram.Services
             RadioButton? asMedia = null;
             if (hasMedia)
             {
-                asMedia = new RadioButton { Content = "Rasm / video sifatida (siqiladi)", GroupName = "SendAs", IsChecked = true, Margin = new Thickness(0, 4, 0, 2) };
+                asMedia = new RadioButton { Content = L.Tr("SendFiles_AsMedia"), GroupName = "SendAs", IsChecked = true, Margin = new Thickness(0, 4, 0, 2) };
                 panel.Children.Add(asMedia);
-                panel.Children.Add(new RadioButton { Content = "Fayl sifatida (asl sifatda)", GroupName = "SendAs", Margin = new Thickness(0, 0, 0, 8) });
+                panel.Children.Add(new RadioButton { Content = L.Tr("SendFiles_AsFile"), GroupName = "SendAs", Margin = new Thickness(0, 0, 0, 8) });
             }
 
             var caption = new Wpf.Ui.Controls.TextBox
             {
-                PlaceholderText = "Izoh qo'shish...",
+                PlaceholderText = L.Tr("SendFiles_Caption"),
                 AcceptsReturn = true,
                 TextWrapping = TextWrapping.Wrap,
                 MaxHeight = 120,
@@ -147,10 +165,10 @@ namespace WpfGram.Services
 
             var dialog = new ContentDialog(_dialogs.GetContentPresenter())
             {
-                Title = paths.Count == 1 ? "Faylni yuborish" : $"{paths.Count} ta faylni yuborish",
+                Title = L.Plural("SendFiles_Title", paths.Count),
                 Content = panel,
-                PrimaryButtonText = "Yuborish",
-                CloseButtonText = "Bekor qilish",
+                PrimaryButtonText = L.Tr("Common_Send"),
+                CloseButtonText = L.Tr("Common_Cancel"),
                 DefaultButton = ContentDialogButton.Primary,
             };
             caption.Loaded += (_, _) => caption.Focus();
@@ -214,11 +232,11 @@ namespace WpfGram.Services
             var picker = new ForwardChatPicker(chats);
             var dialog = new ContentDialog(_dialogs.GetContentPresenter())
             {
-                Title = "Kimga yuborish",
+                Title = L.Tr("Forward_Title"),
                 Content = picker,
-                PrimaryButtonText = "Yuborish",
+                PrimaryButtonText = L.Tr("Action_Forward"),
                 IsPrimaryButtonEnabled = false,
-                CloseButtonText = "Bekor qilish",
+                CloseButtonText = L.Tr("Common_Cancel"),
                 DefaultButton = ContentDialogButton.Primary,
             };
             picker.SelectionChanged += target => dialog.IsPrimaryButtonEnabled = target != null;

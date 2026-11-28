@@ -13,8 +13,10 @@ public class ChatFolderTabsTests
     {
         var tabs = ChatFolderTabs.Build(TwoFolders, 0);
         Assert.Equal(new[] { "main", "folder:3", "folder:7", "archive" }, Keys(tabs));
-        Assert.Equal("Barchasi", tabs[0].Title);
-        Assert.Equal("Arxiv", tabs[^1].Title);
+        // Named by the UI language, not by the store.
+        Assert.Equal("", tabs[0].Title);
+        Assert.Equal("", tabs[^1].Title);
+        Assert.Equal("Ish", tabs[1].Title);
     }
 
     [Theory]
@@ -41,7 +43,7 @@ public class ChatFolderTabsTests
         Assert.Equal(new[] { "main", "folder:3", "folder:5", "archive" }, Keys(tabs));
         Assert.Equal(3, tabs[1].FolderId);
         Assert.Equal("Work", tabs[1].IconName);
-        Assert.Equal("Folder 5", tabs[2].Title);
+        Assert.Equal("", tabs[2].Title); // untitled: the view model names it "Folder 5" in the UI language
     }
 
     // The two shapes of TDLib's ChatFolderInfo title.
@@ -104,7 +106,8 @@ public class ChatSearchNavigatorTests
     {
         var nav = new ChatSearchNavigator();
         Assert.Equal("", nav.Status(searched: false));
-        Assert.Equal("Topilmadi", nav.Status(searched: true));
+        Assert.Equal("", nav.Status(searched: true));
+        Assert.Equal("Not found", nav.Status(searched: true, notFound: "Not found"));
 
         nav.AddPage(new long[] { 5, 4 }, totalCount: -1, nextFromMessageId: 4); // total unknown
         Assert.Equal("2", nav.Status(true));

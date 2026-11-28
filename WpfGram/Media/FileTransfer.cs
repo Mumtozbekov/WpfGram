@@ -138,7 +138,7 @@ namespace WpfGram.Media
         {
             if (!File.Exists(path))
             {
-                MessageBox.Show("Fayl topilmadi. Uni qayta yuklab oling.", "WpfGram", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(WpfGram.Localization.L.Tr("File_NotFound"), "WpfGram", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -157,7 +157,7 @@ namespace WpfGram.Media
             }
             catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException)
             {
-                MessageBox.Show($"Faylni ochib bo'lmadi:\n{ex.Message}", "WpfGram", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(WpfGram.Localization.L.Format("File_OpenFailed", ex.Message), "WpfGram", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

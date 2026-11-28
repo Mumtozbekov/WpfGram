@@ -51,7 +51,7 @@ namespace WpfGram.ViewModels
             }
             catch (Exception ex) when (ex is TdException || ex is TimeoutException || ex is InvalidOperationException)
             {
-                ShowError("Ovozli xabarni yuklab bo'lmadi", ex);
+                ShowError("Error_VoiceDownloadFailed", ex);
                 return;
             }
 
@@ -101,7 +101,7 @@ namespace WpfGram.ViewModels
             }
             catch (MicrophoneUnavailableException ex)
             {
-                MessageBox.Show(ex.Message, "Mikrofon", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(ex.Message, WpfGram.Localization.L.Tr("Mic_Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -143,7 +143,7 @@ namespace WpfGram.ViewModels
             }
             catch (MicrophoneUnavailableException ex)
             {
-                MessageBox.Show(ex.Message, "Mikrofon", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(ex.Message, WpfGram.Localization.L.Tr("Mic_Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             if (voice == null || chat == null)
@@ -172,9 +172,9 @@ namespace WpfGram.ViewModels
                 return;
             var picker = new Microsoft.Win32.OpenFileDialog
             {
-                Title = "Yuborish uchun fayllarni tanlang",
+                Title = WpfGram.Localization.L.Tr("Attach_Title"),
                 Multiselect = true,
-                Filter = "Barcha fayllar|*.*|Rasmlar|*.jpg;*.jpeg;*.png;*.webp;*.bmp|Videolar|*.mp4;*.mov;*.m4v;*.webm;*.mkv",
+                Filter = $"{WpfGram.Localization.L.Tr("Attach_AllFiles")}|*.*|{WpfGram.Localization.L.Tr("Attach_Images")}|*.jpg;*.jpeg;*.png;*.webp;*.bmp|{WpfGram.Localization.L.Tr("Attach_Videos")}|*.mp4;*.mov;*.m4v;*.webm;*.mkv",
             };
             if (picker.ShowDialog() == true)
                 await SendFilesAsync(picker.FileNames);
@@ -227,7 +227,7 @@ namespace WpfGram.ViewModels
             }
             catch (Exception ex) when (ex is TdException || ex is TimeoutException)
             {
-                ShowError("Faylni yuborib bo'lmadi", ex);
+                ShowError("Error_FileSendFailed", ex);
             }
             if (ComposerMode == ComposerMode.Reply)
                 ResetComposer();
@@ -250,7 +250,7 @@ namespace WpfGram.ViewModels
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is NotSupportedException)
             {
-                ShowError("Rasmni saqlab bo'lmadi", ex);
+                ShowError("Error_ImageSaveFailed", ex);
                 return;
             }
             await SendFilesAsync(new[] { path });
@@ -266,7 +266,7 @@ namespace WpfGram.ViewModels
             }
             catch (Exception ex) when (ex is TdException || ex is TimeoutException)
             {
-                ShowError("Xabarni yuborib bo'lmadi", ex);
+                ShowError("Error_SendFailed", ex);
             }
         }
 
