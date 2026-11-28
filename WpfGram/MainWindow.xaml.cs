@@ -34,6 +34,7 @@ namespace WpfGram
     /// </summary>
     public partial class MainWindow : FluentWindow, INavigationWindow
     {
+        private readonly TelegramOptions? _telegramOptions;
 
         public MainWindow()
         {
@@ -43,8 +44,10 @@ namespace WpfGram
             INavigationService navigationService,
             IPageService pageService,
              IServiceProvider serviceProvider,
-            IContentDialogService dialogService) : this()
+            IContentDialogService dialogService,
+            TelegramOptions telegramOptions) : this()
         {
+            _telegramOptions = telegramOptions;
             dialogService.SetContentPresenter(RootContentDialog);
             navigationService.SetNavigationControl(RootNavigation);
 
@@ -67,8 +70,8 @@ namespace WpfGram
                         request.UseChatInfoDatabase = true;
                         request.UseFileDatabase = true;
                         request.UseSecretChats = true;
-                        request.ApiId = Constants.ApiId;
-                        request.ApiHash = Constants.ApiHash;
+                        request.ApiId = _telegramOptions?.ApiId ?? 0;
+                        request.ApiHash = _telegramOptions?.ApiHash ?? "";
                         request.SystemLanguageCode = "en";
                         request.DeviceModel = "Desktop";
                         request.ApplicationVersion = "1.0";
