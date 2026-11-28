@@ -17,6 +17,7 @@ using System.Windows.Shapes;
 using Telegram.Td.Api;
 
 using WpfGram.Helpers;
+using WpfGram.Services.Telegram;
 using WpfGram.Utils;
 using WpfGram.ViewModels;
 
@@ -92,7 +93,7 @@ namespace WpfGram.Controls
                     if (f.Photo.Local.CanBeDownloaded)
                     {
                         IsSaving = true;
-                        var imgPath = await TgClientHelper.DownloadFile(f.Photo.Id);
+                        var imgPath = await App.GetRequiredService<FileStore>().DownloadAsync(f.Photo.Id);
                         IsSaving = imgPath == "";
                         Preview.Source = new BitmapImage(new Uri(imgPath));
 

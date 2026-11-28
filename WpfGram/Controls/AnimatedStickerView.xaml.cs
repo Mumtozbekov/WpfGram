@@ -9,6 +9,7 @@ using Telegram.Td.Api;
 
 using WpfGram.Extensions;
 using WpfGram.Helpers;
+using WpfGram.Services.Telegram;
 using WpfGram.TgHandlers;
 using WpfGram.Utils;
 
@@ -86,7 +87,7 @@ namespace WpfGram.Controls
 
                         try
                         {
-                            var stickerPath = await TgClientHelper.DownloadFile(sticker.StickerValue.Id);
+                            var stickerPath = await App.GetRequiredService<FileStore>().DownloadAsync(sticker.StickerValue.Id);
                             if (string.IsNullOrEmpty(stickerPath))
                                 return string.Empty;
                             stickerPath = ZipUtils.ExtractEntry(stickerPath, sticker.Id.ToString());
@@ -123,7 +124,7 @@ namespace WpfGram.Controls
 
                         try
                         {
-                            var stickerPath = await TgClientHelper.DownloadFile(file.Id);
+                            var stickerPath = await App.GetRequiredService<FileStore>().DownloadAsync(file.Id);
                             if (string.IsNullOrEmpty(stickerPath))
                                 return string.Empty;
                             stickerPath = ZipUtils.ExtractEntry(stickerPath, file.Id.ToString());

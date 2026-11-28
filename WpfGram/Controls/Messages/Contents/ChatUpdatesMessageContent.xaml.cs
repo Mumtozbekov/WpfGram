@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -16,6 +17,7 @@ using System.Windows.Shapes;
 using Telegram.Td.Api;
 
 using WpfGram.Helpers;
+using WpfGram.Services.Telegram;
 using WpfGram.ViewModels;
 
 namespace WpfGram.Controls
@@ -48,16 +50,29 @@ namespace WpfGram.Controls
         {
             _viewModel = messageViewModel;
         }
+        // Framework override, so it stays async void; failures are logged.
         public async override void OnApplyTemplate()
         {
             base.OnApplyTemplate();
+            try
+            {
+                await ApplyContentAsync();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ChatUpdatesMessageContent.OnApplyTemplate] {ex}");
+            }
+        }
 
+        private async Task ApplyContentAsync()
+        {
+            var users = App.GetRequiredService<UserStore>();
             switch (_viewModel.Message.Content)
             {
                 case MessageChatAddMembers addChatMember:
                     {
                         ContentTemplate = this.FindResource("AddChatMemberTemplate") as DataTemplate;
-                        var member = await TgClientHelper.GetUser(addChatMember.MemberUserIds[0]);
+                        var member = await users.GetAsync(addChatMember.MemberUserIds[0]);
                         if (_viewModel.SenderId == member.Id)
                         {
                             TextContent = $"{member.FirstName} {member.LastName} joined the group";
@@ -69,7 +84,7 @@ namespace WpfGram.Controls
                 case MessageChatDeleteMember chatDeleteMember:
                     {
                         ContentTemplate = this.FindResource("AddChatMemberTemplate") as DataTemplate;
-                        var member = await TgClientHelper.GetUser(chatDeleteMember.UserId);
+                        var member = await users.GetAsync(chatDeleteMember.UserId);
                         if (_viewModel.SenderId == member.Id)
                         {
                             TextContent = $"{member.FirstName} {member.LastName} left the group";

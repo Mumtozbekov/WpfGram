@@ -7,6 +7,7 @@ using Telegram.Td.Api;
 
 using WpfGram.Extensions;
 using WpfGram.Helpers;
+using WpfGram.Services.Telegram;
 using WpfGram.TgHandlers;
 
 namespace WpfGram.ViewModels
@@ -34,13 +35,21 @@ namespace WpfGram.ViewModels
         [ObservableProperty]
         private bool isRead;
 
+        private readonly UserStore? _users;
+        private readonly ChatStore? _chats;
+        private readonly FileStore? _files;
+
         // Updates for a single message (read state, animated emoji clicks) are routed
         // MainViewModel -> ChatViewModel -> MessageViewModel, so no static event subscription here.
         public MessageViewModel()
         {
         }
-        public MessageViewModel(Message message, Chat chat) : this()
+        /// <summary>Use <see cref="MessageViewModelFactory"/> instead of calling this directly.</summary>
+        public MessageViewModel(Message message, Chat chat, UserStore users, ChatStore chats, FileStore files) : this()
         {
+            _users = users;
+            _chats = chats;
+            _files = files;
             this.Message = message;
             this.Content = message.Content;
             if (!message.IsOutgoing)
@@ -54,29 +63,37 @@ namespace WpfGram.ViewModels
 
         private async Task GetMessageReplyTo(MessageReplyToMessage replyToMessage)
         {
-
             ReplyToMessage = await TgClientHelper.GetMessage(replyToMessage.ChatId, replyToMessage.MessageId);
-            ReplyToUserName = await TgClientHelper.GetSenderName(ReplyToMessage?.SenderId);
+            if (ReplyToMessage == null || _users == null || _chats == null)
+                return;
+            ReplyToUserName = await TgClientHelper.GetSenderName(ReplyToMessage.SenderId, _users, _chats);
         }
         private async Task GetSender(Message message)
         {
+            if (_users == null || _chats == null || _files == null)
+                return;
+
+            File? photo = null;
             if (message.SenderId is MessageSenderUser senderUser)
             {
                 SenderId = senderUser.UserId;
-                var user = await TgClientHelper.GetUser(senderUser.UserId);
-                if (user.ProfilePhoto != null && string.IsNullOrEmpty(user?.ProfilePhoto?.Small.Local.Path))
-                    TgClientHelper.TgClient.Send(new DownloadFile(user.ProfilePhoto.Small.Id, 1, 0, 1, true), new DefaultHandler());
-                SenderPhoto = user.ProfilePhoto?.Small.Local.Path;
+                var user = await _users.GetAsync(senderUser.UserId);
                 SenderName = $"{user.FirstName} {user.LastName}";
+                photo = user.ProfilePhoto?.Small;
             }
             else if (message.SenderId is MessageSenderChat senderChat)
             {
                 SenderId = senderChat.ChatId;
-                var chat = await TgClientHelper.GetChat(senderChat.ChatId);
-                if (chat.Photo != null && string.IsNullOrEmpty(chat?.Photo?.Small.Local.Path))
-                    TgClientHelper.TgClient.Send(new DownloadFile(chat.Photo.Small.Id, 1, 0, 1, true), new DefaultHandler());
-                SenderPhoto = chat.Photo?.Small.Local.Path;
+                var chat = await _chats.GetAsync(senderChat.ChatId);
                 SenderName = chat.Title;
+                photo = chat.Photo?.Small;
+            }
+
+            if (photo != null)
+            {
+                SenderPhoto = photo.Local.IsDownloadingCompleted
+                    ? photo.Local.Path
+                    : await _files.DownloadAsync(photo.Id);
             }
         }
     }

@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using Telegram.Td.Api;
 
 using WpfGram.Extensions;
+using WpfGram.Services.Telegram;
 using WpfGram.TgHandlers;
 
 using Td = Telegram.Td;
@@ -20,48 +21,35 @@ namespace WpfGram.Helpers
 {
     public class TgClientHelper
     {
-        // Synchronous downloads can take far longer than the default request timeout.
-        private static readonly TimeSpan DownloadTimeout = TimeSpan.FromMinutes(5);
-
         public static Td.Client? TgClient = null;
         private static AuthorizationState _authorizationState;
         public static event Action<AuthorizationState> AuthorizationStateUpdated;
+        /// <summary>
+        /// Legacy catch-all event, fed from <see cref="UpdateRouter"/> (and request results routed
+        /// through DefaultHandler). New code should use <c>UpdateRouter.Subscribe&lt;T&gt;</c>.
+        /// </summary>
+        [Obsolete("Use UpdateRouter.Subscribe<TUpdate>() instead.")]
         public static event Action<BaseObject> UpdateReceived;
         public static event Action<BaseObject> CurrentUserUpdated;
-        // Written from the TDLib thread, read from the UI thread.
-        private static readonly ConcurrentDictionary<long, Chat> _chats = new();
-        // Keeps arrival order so paging stays stable (ConcurrentDictionary has no order).
-        private static readonly ConcurrentQueue<Chat> _chatOrder = new();
 
         private static Td.Client Client =>
             TgClient ?? throw new InvalidOperationException("TDLib client has not been created yet.");
 
-        public static void Init()
-        {
-            _chats.Clear();
-            _chatOrder.Clear();
-        }
         public static void OnAuthorizationStateUpdated(AuthorizationState authorizationState)
         {
             _authorizationState = authorizationState;
             AuthorizationStateUpdated?.Invoke(authorizationState);
         }
+        /// <summary>Raises the legacy <see cref="UpdateReceived"/> event.</summary>
         public static void OnUpdateReceived(BaseObject @object)
         {
+#pragma warning disable CS0618 // the bridge itself has to raise the obsolete event
             UpdateReceived?.Invoke(@object);
-            if (@object is Chat chat)
-            {
-                if (_chats.TryAdd(chat.Id, chat))
-                {
-                    _chatOrder.Enqueue(chat);
-                }
-            }
+#pragma warning restore CS0618
         }
-        public static Td.Client CreateTdClient()
+        public static Td.Client CreateTdClient(UpdateRouter router)
         {
-            Init();
-            return Td.Client.Create(new UpdateHandler());
-
+            return Td.Client.Create(new UpdateHandler(router));
         }
         public static AuthorizationState GetAuthorizationState()
         {
@@ -78,7 +66,7 @@ namespace WpfGram.Helpers
                 {
                     try
                     {
-                        await DownloadFile(user.ProfilePhoto.Big.Id);
+                        await App.GetRequiredService<FileStore>().DownloadAsync(user.ProfilePhoto.Big.Id);
                     }
                     catch (Exception ex)
                     {
@@ -91,49 +79,10 @@ namespace WpfGram.Helpers
             CurrentUserUpdated?.Invoke(@object);
         }
 
-        /// <summary>
-        /// Asks TDLib to load chats in batches of 5 until it answers 404 (everything is loaded).
-        /// The chats themselves arrive as updates.
-        /// </summary>
-        public static async Task LoadChatsAsync(ChatList chatList)
-        {
-            while (true)
-            {
-                try
-                {
-                    await Client.SendAsync<Ok>(new LoadChats(chatList, 5));
-                }
-                catch (TdException ex) when (ex.Code == 404)
-                {
-                    return;
-                }
-            }
-        }
-        public static async Task<List<Chat>> GetChats(int page, int limit)
-        {
-            Chat[] snapshot = _chatOrder.ToArray();
-            return snapshot.Skip((page - 1) * limit).Take(limit).ToList();
-        }
         public static async Task<List<Message>> GetMessages(long chatId, long fromMessageId, int offset, int limit)
         {
             var messages = await TrySendAsync<Messages>(new GetChatHistory { ChatId = chatId, FromMessageId = fromMessageId, Offset = offset, Limit = limit, OnlyLocal = false });
             return messages?.MessagesValue?.ToList() ?? new List<Message>();
-        }
-        public static async Task<List<Chat>> GetChats(long[] ids)
-        {
-            var results = await Task.WhenAll(ids.Select(id => TrySendAsync<TdApi.Chat>(new GetChat(id))));
-            return results.Where(chat => chat != null).Select(chat => chat!).ToList();
-        }
-
-        /// <summary>
-        /// Downloads the file synchronously (from TDLib's point of view) and returns its local path.
-        /// </summary>
-        /// <exception cref="TdException">TDLib could not download the file.</exception>
-        /// <exception cref="TimeoutException">The download did not finish in time.</exception>
-        public async static Task<string> DownloadFile(int fileId)
-        {
-            var file = await Client.SendAsync<TdApi.File>(new TdApi.DownloadFile(fileId, 1, 0, 0, true), DownloadTimeout);
-            return file.Local.Path;
         }
 
         public static Task<Message?> GetMessage(long chatId, long messageId)
@@ -141,15 +90,6 @@ namespace WpfGram.Helpers
             return TrySendAsync<Message>(new TdApi.GetMessage(chatId, messageId));
         }
 
-        public static Task<TdApi.User?> GetUser(long userId)
-        {
-            return TrySendAsync<TdApi.User>(new TdApi.GetUser(userId));
-        }
-
-        public static Task<TdApi.Chat?> GetChat(long chatId)
-        {
-            return TrySendAsync<TdApi.Chat>(new TdApi.GetChat(chatId));
-        }
         public static Task<TdApi.BasicGroupFullInfo?> GetBasicGroupFullInfo(long groupId)
         {
             return TrySendAsync<TdApi.BasicGroupFullInfo>(new TdApi.GetBasicGroupFullInfo(groupId));
@@ -163,22 +103,20 @@ namespace WpfGram.Helpers
             return TrySendAsync<TdApi.UserFullInfo>(new TdApi.GetUserFullInfo(userId));
         }
 
-        public async static Task<string> GetSenderName(MessageSender sender)
+        /// <summary>Display name of a message sender, resolved through the stores (usually cache hits).</summary>
+        public static async Task<string> GetSenderName(MessageSender? sender, UserStore users, ChatStore chats)
         {
-            string senderName = string.Empty;
-
-            if (sender is MessageSenderUser senderUser)
+            switch (sender)
             {
-                var user = await TgClientHelper.GetUser(senderUser.UserId);
-                senderName = $"{user?.FirstName} {user?.LastName}";
-
+                case MessageSenderUser senderUser:
+                    var user = await users.GetAsync(senderUser.UserId);
+                    return $"{user.FirstName} {user.LastName}";
+                case MessageSenderChat senderChat:
+                    var chat = await chats.GetAsync(senderChat.ChatId);
+                    return chat.Title;
+                default:
+                    return string.Empty;
             }
-            else if (sender is MessageSenderChat senderChat)
-            {
-                var chat = await TgClientHelper.GetChat(senderChat.ChatId);
-                senderName = chat?.Title;
-            }
-            return senderName;
         }
 
         internal static Task<FoundChatMessages?> GetChatShared(long chatId, TdApi.SearchMessagesFilter _filter, long _fromMessageId = 0)

@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Text;
@@ -9,7 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
+using System.Windows.Threading;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -18,180 +17,282 @@ using Telegram.Td.Api;
 
 using WpfGram.Extensions;
 using WpfGram.Helpers;
+using WpfGram.Services.Telegram;
 using WpfGram.TgHandlers;
 
 namespace WpfGram.ViewModels
 {
     public partial class MainViewModel : ObservableObject
     {
-        private HashSet<long> _chatsSet;
+        private const int InitialLoad = 30;
+        private const int PageSize = 20;
+        // Start loading the next page this many pixels before the end of the list.
+        private const double LoadMoreThreshold = 100;
+
+        // Every ChatViewModel ever created, by chat id. Kept across list switches so loaded
+        // messages survive toggling between "All" and "Archive". UI thread only.
+        private readonly Dictionary<long, ChatViewModel> _chatVms = new();
 
         [ObservableProperty]
-        private ObservableCollection<ChatViewModel> _chats;
+        private ObservableCollection<ChatViewModel> _chats = new();
         [ObservableProperty]
         [NotifyCanExecuteChangedFor(nameof(SendMessageCommand))]
         private ChatViewModel _selectedChat;
         [ObservableProperty]
         [NotifyCanExecuteChangedFor(nameof(SendMessageCommand))]
         private string _messageText = string.Empty;
-        private int _chatsPage = 1;
-        private int _chatsLimit = 10;
-        public MainViewModel()
-        {
-            Chats = new();
-            _chatsSet = new();
-            ICollectionView view = CollectionViewSource.GetDefaultView(Chats);
+        [ObservableProperty]
+        private bool _isArchiveSelected;
 
-            view.SortDescriptions.Add(new SortDescription("LastMessage.Date", ListSortDirection.Descending));
-            TgClientHelper.UpdateReceived += TgClientHelper_UpdateReceived;
-            TgClientHelper.LoadChatsAsync(null).Forget();
-            LoadChats().Forget();
-        }
+        private readonly ChatStore _chatStore;
+        private readonly ChatListRegistry _chatLists;
+        private readonly ChatViewModelFactory _chatFactory;
+        // Kept for the lifetime of this (singleton) view model.
+        private readonly List<IDisposable> _subscriptions;
 
-        private async Task LoadChats()
+        private ChatListService _currentList;
+        private IDisposable? _currentListAttachment;
+        // Identifies the current attachment; events queued for an older one are dropped.
+        private object _attachment = new();
+        private bool _isLoading;
+
+        public MainViewModel(UpdateRouter router, ChatStore chatStore, UserStore userStore, ChatListRegistry chatLists, ChatViewModelFactory chatFactory)
         {
-            var chats = await TgClientHelper.GetChats(_chatsPage, _chatsLimit);
-            foreach (var chat in chats)
+            _chatStore = chatStore;
+            _chatLists = chatLists;
+            _chatFactory = chatFactory;
+
+            // All of these are raised on the TDLib thread; OnUi marshals to the dispatcher.
+            _subscriptions = new List<IDisposable>
             {
-                await Application.Current.Dispatcher.InvokeAsync(() =>
-                {
+                router.Subscribe<UpdateNewMessage>(u => OnUi(() => FindChat(u.Message.ChatId)?.AddNewMessage(u.Message))),
+                router.Subscribe<UpdateChatAction>(u => OnUi(() => FindChat(u.ChatId)?.SetChatAction(u.Action))),
+                router.Subscribe<UpdateAnimatedEmojiMessageClicked>(u => OnUi(() => FindChat(u.ChatId)?.OnAnimatedEmojiClicked(u.MessageId))),
+            };
+            _chatStore.ChatChanged += (chatId, kind) => OnUi(() => FindChat(chatId)?.OnChatChanged(kind));
+            userStore.UserUpdated += user => OnUi(() => OnUserUpdated(user));
 
-                    if (!_chatsSet.Contains(chat.Id))
-                    {
-                        _chatsSet.Add(chat.Id);
-                        Chats.Add(new(chat));
-                    }
-                });
-            }
+            _currentList = _chatLists.Main;
+            AttachToCurrentList();
         }
-        /// <summary>
-        /// Raised on the TDLib thread. Everything that touches Chats, _chatsSet or a view model
-        /// is marshalled to the UI thread.
-        /// </summary>
-        private void TgClientHelper_UpdateReceived(BaseObject @obj)
-        {
-            var dispatcher = Application.Current?.Dispatcher;
-            if (dispatcher == null)
-                return;
 
-            switch (obj)
-            {
-                case File photo:
-                    dispatcher.InvokeAsync(() => OnFileUpdated(photo));
-                    break;
-                case UpdateNewMessage msg:
-                    dispatcher.InvokeAsync(() => OnNewMessage(msg).Forget());
-                    break;
-                case UpdateUserStatus updateStatus:
-                    dispatcher.InvokeAsync(() => OnUserStatus(updateStatus));
-                    break;
-                case UpdateChatAction updateAction:
-                    dispatcher.InvokeAsync(() => FindChat(updateAction.ChatId)?.SetChatAction(updateAction.Action));
-                    break;
-                case UpdateChatReadOutbox updateRead:
-                    dispatcher.InvokeAsync(() => FindChat(updateRead.ChatId)?.MarkOutboxRead(updateRead.LastReadOutboxMessageId));
-                    break;
-                case UpdateAnimatedEmojiMessageClicked click:
-                    dispatcher.InvokeAsync(() => FindChat(click.ChatId)?.OnAnimatedEmojiClicked(click.MessageId));
-                    break;
-                case UpdateChatPosition pos:
-                    dispatcher.InvokeAsync(() => OnChatPosition(pos));
-                    break;
-            }
-        }
+        private static void OnUi(Action action) => Application.Current?.Dispatcher.InvokeAsync(action);
 
         // UI thread only.
-        private ChatViewModel? FindChat(long chatId)
+        private ChatViewModel? FindChat(long chatId) => _chatVms.TryGetValue(chatId, out var vm) ? vm : null;
+
+        private ChatViewModel? GetOrCreateChat(long chatId)
         {
-            if (!_chatsSet.Contains(chatId))
-                return null;
-            return Chats.FirstOrDefault(c => c.Chat.Id == chatId);
+            if (_chatVms.TryGetValue(chatId, out var vm))
+                return vm;
+            if (!_chatStore.TryGet(chatId, out var chat))
+                return null; // cannot happen: ChatStore handles UpdateNewChat before any list does
+
+            vm = _chatFactory.Create(chat);
+            _chatVms.Add(chatId, vm);
+            return vm;
         }
 
-        private void OnFileUpdated(File photo)
+        #region Chat list
+
+        // The chat list is windowed. _order mirrors the service's full order (just ids, cheap), but only
+        // the first _visibleLimit chats get a ChatViewModel, an avatar download and a UI element. TDLib may
+        // report positions for many more chats than were requested (e.g. a large local database), and
+        // materialising all of them is what froze the UI.
+
+        // Chat ids of the current list in display order (mirror of ChatListService). UI thread only.
+        private readonly List<long> _order = new();
+        private int _visibleLimit = InitialLoad;
+
+        [RelayCommand]
+        private void SelectChatList(string key)
         {
-            var chatVm = Chats.FirstOrDefault(x => x.Chat.Photo?.Small.Id == photo.Id);
-            if (chatVm != null)
+            bool archive = key == "archive";
+            if (archive == IsArchiveSelected && _currentListAttachment != null)
+                return;
+
+            IsArchiveSelected = archive;
+            _currentList = archive ? _chatLists.Archive : _chatLists.Main;
+            AttachToCurrentList(resetWindow: true);
+        }
+
+        /// <summary>
+        /// Takes the current list's snapshot and subscribes atomically, then keeps <see cref="_order"/>
+        /// in sync from Added/Moved/Removed events. UI thread only.
+        /// </summary>
+        private void AttachToCurrentList(bool resetWindow = true)
+        {
+            _currentListAttachment?.Dispose();
+
+            var list = _currentList;
+            var attachment = _attachment = new object();
+            // Events are raised on the TDLib thread and queued to the dispatcher in order. Events still
+            // queued for a previous attachment (other list, or before a resync) are dropped.
+            _currentListAttachment = list.Attach(
+                (chatId, index) => OnUi(() => { if (attachment == _attachment) OnChatAdded(chatId, index); }),
+                (chatId, oldIndex, newIndex) => OnUi(() => { if (attachment == _attachment) OnChatMoved(chatId, oldIndex, newIndex); }),
+                chatId => OnUi(() => { if (attachment == _attachment) OnChatRemoved(chatId); }),
+                out var snapshot);
+
+            _order.Clear();
+            _order.AddRange(snapshot);
+            if (resetWindow)
+                _visibleLimit = InitialLoad;
+
+            Chats.Clear();
+            SyncVisible();
+            EnsureLoaded().Forget();
+        }
+
+        private void OnChatAdded(long chatId, int index)
+        {
+            if (index < 0 || index > _order.Count)
             {
-                chatVm.Chat.Photo.Small.Local.Path = photo.Local.Path;
+                Resync($"add {chatId} at {index}");
+                return;
             }
+
+            _order.Insert(index, chatId);
+            if (index < _visibleLimit)
+                SyncVisible();
         }
 
-        private async Task OnNewMessage(UpdateNewMessage msg)
+        private void OnChatMoved(long chatId, int oldIndex, int newIndex)
         {
-            long chatId = msg.Message.ChatId;
+            if (oldIndex < 0 || oldIndex >= _order.Count || newIndex < 0 || newIndex >= _order.Count
+                || _order[oldIndex] != chatId)
+            {
+                Resync($"move {chatId} {oldIndex}->{newIndex}");
+                return;
+            }
+
+            _order.RemoveAt(oldIndex);
+            _order.Insert(newIndex, chatId);
+
+            if (_chatVms.TryGetValue(chatId, out var vm))
+                vm.IsPinned = _currentList.IsPinned(chatId);
+
+            if (oldIndex >= _visibleLimit && newIndex >= _visibleLimit)
+                return; // happened entirely outside the window
+
+            // Common case (new message in a visible chat): one Move, no re-sorting.
+            if (oldIndex != newIndex && oldIndex < Chats.Count && newIndex < Chats.Count
+                && Chats[oldIndex].Chat.Id == chatId)
+            {
+                Chats.Move(oldIndex, newIndex);
+            }
+            SyncVisible(); // handles chats entering/leaving the window
+        }
+
+        private void OnChatRemoved(long chatId)
+        {
+            int index = _order.IndexOf(chatId);
+            if (index < 0)
+                return;
+
+            _order.RemoveAt(index);
+            if (index < _visibleLimit)
+                SyncVisible();
+        }
+
+        /// <summary>
+        /// Makes <see cref="Chats"/> equal to the first <see cref="_visibleLimit"/> ids of <see cref="_order"/>
+        /// with as few collection changes as possible (no-op when already in sync). UI thread only.
+        /// </summary>
+        private void SyncVisible()
+        {
+            int count = Math.Min(_visibleLimit, _order.Count);
+            int target = 0;
+            for (int i = 0; i < count; i++)
+            {
+                var vm = GetOrCreateChat(_order[i]);
+                if (vm == null)
+                    continue;
+
+                if (target < Chats.Count && ReferenceEquals(Chats[target], vm))
+                {
+                    target++;
+                    continue;
+                }
+
+                vm.IsPinned = _currentList.IsPinned(vm.Chat.Id);
+                int existing = IndexOf(vm, target + 1);
+                if (existing >= 0)
+                    Chats.Move(existing, target);
+                else
+                    Chats.Insert(target, vm);
+                target++;
+            }
+
+            while (Chats.Count > target)
+                Chats.RemoveAt(Chats.Count - 1);
+        }
+
+        private int IndexOf(ChatViewModel vm, int start)
+        {
+            for (int i = start; i < Chats.Count; i++)
+            {
+                if (ReferenceEquals(Chats[i], vm))
+                    return i;
+            }
+            return -1;
+        }
+
+        /// <summary>Safety net: if the mirror ever disagrees with the service, rebuild from a fresh snapshot.</summary>
+        private void Resync(string reason)
+        {
+            Debug.WriteLine($"[MainViewModel] Chat list out of sync ({reason}); rebuilding.");
+            AttachToCurrentList(resetWindow: false);
+        }
+
+        /// <summary>Scrolled near the end: show the next page, asking TDLib only if we do not have it yet.</summary>
+        private async Task ShowMoreChats()
+        {
+            if (_isLoading)
+                return;
+            if (_order.Count <= _visibleLimit && !_currentList.HasMore)
+                return; // everything is already shown
+
+            _visibleLimit += PageSize;
+            SyncVisible();
+            await EnsureLoaded();
+        }
+
+        /// <summary>Asks TDLib for more chats only when the window is larger than what is known.</summary>
+        private async Task EnsureLoaded()
+        {
+            if (_isLoading || _order.Count >= _visibleLimit || !_currentList.HasMore)
+                return;
+
+            var list = _currentList;
+            _isLoading = true;
             try
             {
-                if (_chatsSet.Contains(chatId))
-                {
-                    // Null while the chat is still being fetched below for an earlier message.
-                    FindChat(chatId)?.AddNewMessage(msg.Message);
-                    // SortChats();
-                    return;
-                }
+                await list.LoadMoreAsync(Math.Max(PageSize, _visibleLimit - _order.Count));
 
-                _chatsSet.Add(chatId);
-                var newChat = await TgClientHelper.GetChats([chatId]);
-                if (newChat.Count == 0)
-                {
-                    Debug.WriteLine($"[MainViewModel.OnNewMessage] Could not load chat {chatId}");
-                    _chatsSet.Remove(chatId);
-                    return;
-                }
-                Chats.Add(new(newChat[0]));
+                // TDLib answers Ok (often instantly, from the local database) while the chats it loaded
+                // are still queued on the dispatcher as Added events. Stay "loading" until the UI has
+                // processed them, so ScrollChanged does not see a short list and ask again.
+                await Application.Current.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
             }
-            catch (Exception ex)
+            finally
             {
-                Debug.WriteLine($"[MainViewModel.OnNewMessage] chat {chatId}: {ex}");
+                _isLoading = false;
             }
+
+            // The user switched lists while this was loading: give the new list its first page.
+            if (list != _currentList)
+                await EnsureLoaded();
         }
 
-        private void OnUserStatus(UpdateUserStatus updateStatus)
+        #endregion
+
+        private void OnUserUpdated(User user)
         {
             // A user id matches a chat id only for private chats; for everyone else there is no chat.
-            var chatVm = FindChat(updateStatus.UserId);
+            var chatVm = FindChat(user.Id);
             if (chatVm != null)
-                chatVm.Status = updateStatus.Status;
-        }
-
-        private void OnChatPosition(UpdateChatPosition pos)
-        {
-            if (_chatsSet.Contains(pos.ChatId))
-            {
-
-                var updatedchat = Chats.FirstOrDefault(c => c.Chat.Id == pos.ChatId);
-                if (updatedchat != null && updatedchat.Chat.Positions.Length > 0)
-                    updatedchat.Chat.Positions[0] = pos.Position;
-                //  SortChats();
-            }
-            else
-            {
-                TgClientHelper.TgClient?.Send(new GetChat(pos.ChatId), new UpdateHandler());
-
-            }
-        }
-
-        public async Task SortChats()
-        {
-            try
-            {
-
-                await Application.Current.Dispatcher.InvokeAsync(() =>
-                {
-                    var sortedItemsList = Chats.OrderByDescending(c => c.Chat.Positions?[0]?.Order).ThenBy(c => c?.LastMessage?.Date).ToList();
-                    //var sortedItemsList = Chats.OrderByDescending(c => c?.LastMessage?.Date).ThenBy(c => c.Chat.Positions?[0]?.Order).ToList();
-
-                    foreach (var item in sortedItemsList)
-                    {
-                        Chats.Move(Chats.IndexOf(item), sortedItemsList.IndexOf(item));
-                    }
-
-                });
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"[MainViewModel.SortChats] {ex}");
-            }
+                chatVm.Status = user.Status;
         }
 
         // Bound to the ScrollChanged event via MethodBinding, so it stays async void.
@@ -218,15 +319,14 @@ namespace WpfGram.ViewModels
         {
             try
             {
-                if (parameter is ScrollViewer scv)
-                {
-
-                    if (scv.ScrollableHeight < 0 || scv.ScrollableHeight <= scv.VerticalOffset + 20 && _chatsSet.Count > 0)
-                    {
-                        _chatsPage += 1;
-                        await LoadChats();
-                    }
-                }
+                // Only when the list already overflows the viewport and the user scrolled near its end.
+                // ScrollChanged also fires on every layout change (each added chat), and a list that does
+                // not fill the viewport yet has ScrollableHeight == 0, which must not trigger a load;
+                // the first page is loaded once in AttachToCurrentList.
+                if (parameter is ScrollViewer scv
+                    && scv.ScrollableHeight > 0
+                    && scv.VerticalOffset >= scv.ScrollableHeight - LoadMoreThreshold)
+                    await ShowMoreChats();
             }
             catch (Exception ex)
             {

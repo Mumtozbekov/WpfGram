@@ -14,6 +14,7 @@ using Telegram.Td.Api;
 
 using WpfGram.Extensions;
 using WpfGram.Helpers;
+using WpfGram.Services.Telegram;
 using WpfGram.TgHandlers;
 
 namespace WpfGram.ViewModels
@@ -43,12 +44,30 @@ namespace WpfGram.ViewModels
         private double _scrollPosition;
         [ObservableProperty]
         private User _user;
+        /// <summary>Pinned in the chat list currently shown (set by MainViewModel).</summary>
+        [ObservableProperty]
+        private bool _isPinned;
+
+        public int UnreadCount => Chat?.UnreadCount ?? 0;
+
+        /// <summary>Muted chats show a grey unread badge.</summary>
+        public bool IsMuted => (Chat?.NotificationSettings?.MuteFor ?? 0) > 0;
+
+        private readonly ITelegramClient? _client;
+        private readonly UserStore? _users;
+        private readonly FileStore? _files;
+        private readonly MessageViewModelFactory? _messageFactory;
 
         public ChatViewModel()
         {
         }
-        public ChatViewModel(Chat chat) : this()
+        /// <summary>Use <see cref="ChatViewModelFactory"/> instead of calling this directly.</summary>
+        public ChatViewModel(Chat chat, ITelegramClient client, UserStore users, FileStore files, MessageViewModelFactory messageFactory) : this()
         {
+            _client = client;
+            _users = users;
+            _files = files;
+            _messageFactory = messageFactory;
             _chat = chat;
             LastMessage = _chat?.LastMessage;
             LoadPhoto().Forget();
@@ -56,25 +75,65 @@ namespace WpfGram.ViewModels
 
         private async Task LoadPhoto()
         {
-            if (_chat.Photo != null && string.IsNullOrEmpty(_chat.Photo.Small.Local.Path))
+            var small = Chat?.Photo?.Small;
+            if (small == null || _files == null)
             {
-                Photo = await TgClientHelper.DownloadFile(_chat.Photo.Small.Id);
+                Photo = null;
+                return;
             }
-            else
-                Photo = _chat.Photo?.Small?.Local?.Path;
+
+            Photo = small.Local.IsDownloadingCompleted
+                ? small.Local.Path
+                : await _files.DownloadAsync(small.Id);
         }
+
+        /// <summary>
+        /// Reacts to a <see cref="ChatStore.ChatChanged"/> notification. The Chat object itself was already
+        /// updated in place by the store. UI thread only.
+        /// </summary>
+        public void OnChatChanged(ChatChangeKind kind)
+        {
+            switch (kind)
+            {
+                case ChatChangeKind.Photo:
+                    LoadPhoto().Forget();
+                    break;
+                case ChatChangeKind.LastMessage:
+                    LastMessage = Chat.LastMessage;
+                    break;
+                case ChatChangeKind.ReadOutbox:
+                    MarkOutboxRead(Chat.LastReadOutboxMessageId);
+                    break;
+                case ChatChangeKind.Unread:
+                    OnPropertyChanged(nameof(UnreadCount));
+                    break;
+                case ChatChangeKind.NotificationSettings:
+                    OnPropertyChanged(nameof(IsMuted));
+                    break;
+                case ChatChangeKind.Title:
+                case ChatChangeKind.Draft:
+                    // Re-evaluate bindings that read these fields through Chat.
+                    OnPropertyChanged(nameof(Chat));
+                    break;
+                default:
+                    // Added / Position: nothing shown depends on them yet (chat list sorting comes later).
+                    break;
+            }
+        }
+
         public async Task GetUser()
         {
-            if (User == null)
-                User = await TgClientHelper.GetUser(Chat.Id);
+            // Only private chats have a user; their chat id is the user id.
+            if (User == null && _users != null && Chat.Type is ChatTypePrivate privateChat)
+                User = await _users.GetAsync(privateChat.UserId);
         }
         /// <summary>
         /// Loads older history. Must be called on the UI thread.
         /// </summary>
         public async Task GetMessages(int limit = 10, bool local = false)
         {
-            var client = TgClientHelper.TgClient;
-            if (client == null)
+            var client = _client;
+            if (client == null || _messageFactory == null)
                 return;
 
             long fromMessageId = Messages.Count > 0 ? Messages.Last().Message.Id : 0;
@@ -95,7 +154,7 @@ namespace WpfGram.ViewModels
             {
                 if (!_messagesById.ContainsKey(message.Id))
                 {
-                    var vm = new MessageViewModel(message, Chat);
+                    var vm = _messageFactory.Create(message, Chat);
                     Messages.Add(vm);
                     _messagesById.Add(message.Id, vm);
                 }
@@ -106,20 +165,17 @@ namespace WpfGram.ViewModels
         public void AddNewMessage(Message message)
         {
             LastMessage = message;
-            if (_messagesById.ContainsKey(message.Id))
+            if (_messagesById.ContainsKey(message.Id) || _messageFactory == null)
                 return;
 
-            var vm = new MessageViewModel(message, Chat);
+            var vm = _messageFactory.Create(message, Chat);
             Messages.Insert(0, vm);
             _messagesById.Add(message.Id, vm);
         }
 
-        /// <summary>Handles UpdateChatReadOutbox. UI thread only.</summary>
+        /// <summary>Handles UpdateChatReadOutbox (ChatStore already updated the Chat). UI thread only.</summary>
         public void MarkOutboxRead(long lastReadOutboxMessageId)
         {
-            // Keep the chat in sync so messages loaded later get the right IsRead value.
-            Chat.LastReadOutboxMessageId = lastReadOutboxMessageId;
-
             foreach (var vm in Messages)
             {
                 if (!vm.IsRead && vm.Message.Id <= lastReadOutboxMessageId)

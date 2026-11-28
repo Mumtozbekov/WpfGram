@@ -10,6 +10,7 @@ using System.Windows.Media;
 using Telegram.Td.Api;
 
 using WpfGram.Helpers;
+using WpfGram.Services.Telegram;
 
 namespace WpfGram.Converters
 {
@@ -41,7 +42,7 @@ namespace WpfGram.Converters
 
                             try
                             {
-                                var stickerPath = await TgClientHelper.DownloadFile(msg.Sticker.StickerValue.Id);
+                                var stickerPath = await App.GetRequiredService<FileStore>().DownloadAsync(msg.Sticker.StickerValue.Id);
                                 if (string.IsNullOrEmpty(stickerPath))
                                     return null;
 

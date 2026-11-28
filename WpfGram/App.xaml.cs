@@ -12,6 +12,7 @@ using Wpf.Ui;
 using WpfGram.Helpers;
 using WpfGram.Pages;
 using WpfGram.Services;
+using WpfGram.Services.Telegram;
 using WpfGram.ViewModels;
 
 using Td = Telegram.Td;
@@ -31,6 +32,14 @@ namespace WpfGram
             ConfigureServices(services);
             serviceProvider = services.BuildServiceProvider();
 
+            // Stores must exist before the TDLib client starts, so they see UpdateNewChat/UpdateUser/UpdateFile
+            // from the very first update. The legacy UpdateReceived event is fed from the router.
+            var router = serviceProvider.GetRequiredService<UpdateRouter>();
+            serviceProvider.GetRequiredService<UserStore>();
+            serviceProvider.GetRequiredService<ChatStore>();
+            serviceProvider.GetRequiredService<FileStore>();
+            router.Subscribe<TdApi.BaseObject>(TgClientHelper.OnUpdateReceived);
+
             AppPaths.EnsureCreated();
 
             Td.Client.Execute(new TdApi.SetLogVerbosityLevel(0));
@@ -45,7 +54,7 @@ namespace WpfGram
             }).Start();
 
             // create Td.Client
-            TgClientHelper.TgClient = TgClientHelper.CreateTdClient();
+            TgClientHelper.TgClient = TgClientHelper.CreateTdClient(router);
         }
 
         private void OnStartup(object sender, StartupEventArgs e)
@@ -129,6 +138,15 @@ namespace WpfGram
         {
             services.AddSingleton(TelegramOptions.Load(AppContext.BaseDirectory));
             services.AddSingleton(_ => DatabaseKey.LoadOrCreate(AppPaths.DatabaseKeyFile));
+
+            services.AddSingleton<ITelegramClient, TelegramClient>();
+            services.AddSingleton<UpdateRouter>();
+            services.AddSingleton<UserStore>();
+            services.AddSingleton<ChatStore>();
+            services.AddSingleton<FileStore>();
+            services.AddSingleton<ChatListRegistry>();
+            services.AddSingleton<MessageViewModelFactory>();
+            services.AddSingleton<ChatViewModelFactory>();
 
             services.AddSingleton<INavigationService, NavigationService>();
             services.AddSingleton<IPageService, PageService>();
