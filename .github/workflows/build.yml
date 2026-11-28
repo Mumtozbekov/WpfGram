@@ -1,0 +1,81 @@
+name: Build
+
+on:
+  push:
+    branches: [develop, main]
+    tags: ['v*']
+  pull_request:
+    branches: [develop, main]
+
+# Only the default GITHUB_TOKEN is used (to create the release). No Telegram API keys are
+# needed: CI only builds and tests, it never runs the app.
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout (with LFS binaries)
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore WpfGram.sln
+
+      - name: Build
+        run: dotnet build WpfGram.sln -c Release --no-restore
+
+      - name: Test
+        run: dotnet test WpfGram.Tests/WpfGram.Tests.csproj -c Release --no-build --verbosity normal
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: windows-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout (with LFS binaries)
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Publish (win-x86, framework-dependent)
+        run: dotnet publish WpfGram/WpfGram.csproj -c Release -r win-x86 --self-contained false -o publish
+
+      - name: Make sure no local secrets are packaged
+        shell: pwsh
+        run: |
+          # appsettings.local.json is git-ignored, so it is never in the checkout; this is a safety net.
+          Get-ChildItem publish -Recurse -Filter 'appsettings.local.json' | Remove-Item -Force
+          if (Get-ChildItem publish -Recurse -Filter 'appsettings.local.json') {
+            throw 'appsettings.local.json must not be published'
+          }
+
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path publish/* -DestinationPath "WpfGram-${{ github.ref_name }}-win-x86.zip"
+
+      - name: GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: WpfGram-${{ github.ref_name }}-win-x86.zip
+          generate_release_notes: true
