@@ -23,13 +23,13 @@
                         <ColumnDefinition Width="auto"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <Border Grid.ColumnSpan="2" Name="repluBg" BorderThickness="3,0,0,0" 
-                            BorderBrush="{Binding ReplyToMessage.SenderId,Converter={converters:IdToColorConverter}}" 
-                            CornerRadius="4" >
-                        <Border.Background>
-                            <SolidColorBrush Color="{Binding ElementName=repluBg,Path=BorderBrush.Color}" Opacity="0.1"/>
-                        </Border.Background>
-                    </Border>
+                    <!-- Reply background: the sender colour at 10% opacity. Opacity is set on this element
+                         rather than binding inside a SolidColorBrush, which has no governing element. -->
+                    <Border Grid.ColumnSpan="2" CornerRadius="4" Opacity="0.1"
+                            Background="{Binding ReplyToMessage.SenderId,Converter={converters:IdToColorConverter}}"/>
+                    <Border Grid.ColumnSpan="2" Name="repluBg" BorderThickness="3,0,0,0"
+                            BorderBrush="{Binding ReplyToMessage.SenderId,Converter={converters:IdToColorConverter}}"
+                            CornerRadius="4" />
                     <!--<Rectangle Width="2"   Margin="0" RadiusX="0" Grid.Row="0" RadiusY="4" Fill="{Binding ReplyToMessage.SenderId,Converter={converters:IdToColorConverter}}"/>-->
                     <StackPanel Grid.Column="1" Margin="6,3" VerticalAlignment="Center" >
 
