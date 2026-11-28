@@ -280,14 +280,14 @@
                             <ui:Button Appearance="Transparent" Height="32" Width="32" Padding="0">
                                 <ui:SymbolIcon Symbol="Attach24" FontSize="14"/>
                             </ui:Button>
-                            <ui:TextBox x:Name="tbMessage" PlaceholderText="Write a message..." Grid.Column="1" Margin="4,0"/>
+                            <ui:TextBox x:Name="tbMessage" Text="{Binding MessageText, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Write a message..." Grid.Column="1" Margin="4,0"/>
                             <ui:Button Grid.Column="2" Appearance="Transparent" Height="32" Width="32" Padding="0">
                                 <ui:SymbolIcon Symbol="Emoji24" FontSize="16"/>
                             </ui:Button>
                             <ui:Button Grid.Column="3" Visibility="{Binding ElementName=btnSend,Path=IsVisible,Converter={converters:InverseBoolToVisibilityConverter}}" Appearance="Transparent" Height="32" Width="32" Padding="0">
                                 <ui:SymbolIcon Symbol="Mic24" FontSize="16"/>
                             </ui:Button>
-                            <ui:Button x:Name="btnSend" Command="{Binding SendMessageCommand}" CommandParameter="{Binding ElementName=tbMessage,Path=Text}" Grid.Column="3" Visibility="{Binding ElementName=tbMessage,Path=Text.Length, Converter={converters:NonZeroToVisibilityConverter}}" Appearance="Transparent" Height="32" Width="32" Padding="0">
+                            <ui:Button x:Name="btnSend" Command="{Binding SendMessageCommand}" Grid.Column="3" Visibility="{Binding ElementName=tbMessage,Path=Text.Length, Converter={converters:NonZeroToVisibilityConverter}}" Appearance="Transparent" Height="32" Width="32" Padding="0">
                                 <ui:SymbolIcon Symbol="Send24" FontSize="16"/>
                             </ui:Button>
                         </Grid>

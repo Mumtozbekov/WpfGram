@@ -18,6 +18,7 @@ using Telegram.Td.Api;
 
 using Typography.OpenFont.Tables;
 
+using WpfGram.Extensions;
 using WpfGram.Helpers;
 using WpfGram.TgHandlers;
 
@@ -30,7 +31,11 @@ namespace WpfGram.ViewModels
         [ObservableProperty]
         private ObservableCollection<ChatViewModel> _chats;
         [ObservableProperty]
+        [NotifyCanExecuteChangedFor(nameof(SendMessageCommand))]
         private ChatViewModel _selectedChat;
+        [ObservableProperty]
+        [NotifyCanExecuteChangedFor(nameof(SendMessageCommand))]
+        private string _messageText = string.Empty;
         private int _chatsPage = 1;
         private int _chatsLimit = 10;
         public MainViewModel()
@@ -232,14 +237,31 @@ namespace WpfGram.ViewModels
             }
             _selectedChat?.GetUser();
         }
-        [RelayCommand]
-        private void SendMessage(object o)
+        private bool CanSendMessage() => SelectedChat != null && !string.IsNullOrWhiteSpace(MessageText);
+
+        // AsyncRelayCommand also disables the command while a send is in flight (no double sends).
+        [RelayCommand(CanExecute = nameof(CanSendMessage))]
+        private async Task SendMessageAsync()
         {
-            if (o is string _text)
+            var chat = SelectedChat;
+            var client = TgClientHelper.TgClient;
+            string text = MessageText;
+            if (chat == null || client == null || string.IsNullOrWhiteSpace(text))
+                return;
+
+            InputMessageContent content = new InputMessageText(new FormattedText(text, null), new LinkPreviewOptions(), true);
+            try
             {
-                InputMessageContent content = new InputMessageText(new FormattedText(_text, null), new LinkPreviewOptions(), true);
-                TgClientHelper.TgClient.Send(new SendMessage(SelectedChat.Chat.Id, 0, null, null, null, content), new DefaultHandler());
-                _text = null;
+                await client.SendAsync<Message>(new SendMessage(chat.Chat.Id, 0, null, null, null, content));
+
+                // Clear only if the user has not started typing something else meanwhile.
+                if (MessageText == text)
+                    MessageText = string.Empty;
+            }
+            catch (Exception ex) when (ex is TdException || ex is TimeoutException)
+            {
+                Debug.WriteLine($"[MainViewModel.SendMessage] chat {chat.Chat.Id}: {ex}");
+                MessageBox.Show($"Xabarni yuborib bo'lmadi:\n{ex.Message}", "WpfGram", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
