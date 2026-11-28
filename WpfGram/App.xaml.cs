@@ -1,6 +1,8 @@
-﻿using System.Threading;
+﻿using System;
+using System.Threading;
 using System.Windows;
 
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 using Wpf.Ui;
@@ -44,12 +46,44 @@ namespace WpfGram
 
         private void OnStartup(object sender, StartupEventArgs e)
         {
+            if (!serviceProvider.GetRequiredService<TelegramOptions>().IsValid)
+            {
+                MessageBox.Show(
+                    "Telegram API kalitlari topilmadi. appsettings.local.json yarating (README'ga qarang)",
+                    "WpfGram",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+                Shutdown(1);
+                return;
+            }
+
             var mainWindow = serviceProvider.GetService<MainWindow>();
             mainWindow.Show();
         }
 
+        private static TelegramOptions LoadTelegramOptions()
+        {
+            IConfiguration configuration = new ConfigurationBuilder()
+                .SetBasePath(AppContext.BaseDirectory)
+                .AddJsonFile("appsettings.json", optional: true)
+                .AddJsonFile("appsettings.local.json", optional: true)
+                .AddEnvironmentVariables("WPFGRAM_")
+                .Build();
+
+            IConfigurationSection section = configuration.GetSection(TelegramOptions.SectionName);
+            int.TryParse(section["ApiId"], out int apiId);
+
+            return new TelegramOptions
+            {
+                ApiId = apiId,
+                ApiHash = section["ApiHash"] ?? ""
+            };
+        }
+
         private void ConfigureServices(ServiceCollection services)
         {
+            services.AddSingleton(LoadTelegramOptions());
+
             services.AddSingleton<INavigationService, NavigationService>();
             services.AddSingleton<IPageService, PageService>();
             services.AddSingleton<IContentDialogService, ContentDialogService>();
