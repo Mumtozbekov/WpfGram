@@ -1,7 +1,4 @@
-using System.Windows;
-
-using Wpf.Ui.Appearance;
-using Wpf.Ui.Controls;
+﻿using System.Windows;
 
 using WpfGram.Localization;
 
@@ -17,16 +14,16 @@ namespace WpfGram.Shell
         public const string MessageFontSizeKey = "MessageFontSize";
 
         private readonly ISettingsService _settings;
-        private Window? _window;
-        private bool _watching;
+        private readonly ThemeService _theme;
 
-        public AppearanceService(ISettingsService settings)
+        public AppearanceService(ISettingsService settings, ThemeService theme)
         {
             _settings = settings;
+            _theme = theme;
             _settings.Changed += (old, now) =>
             {
                 if (old.Theme != now.Theme)
-                    ApplyTheme(now.Theme);
+                    _theme.Apply(now.Theme);
                 if (old.MessageTextSize != now.MessageTextSize)
                     ApplyTextSize(now.MessageTextSize);
                 if (old.Language != now.Language && now.Language != null)
@@ -48,37 +45,19 @@ namespace WpfGram.Shell
             LocalizationService.Instance.SetLanguage(language);
         }
 
-        /// <summary>Theme and text size; the main window is needed to follow the Windows theme.</summary>
-        public void Apply(Window mainWindow)
+        /// <summary>
+        /// Theme and text size, before the main window is created: it then opens in the right colours
+        /// instead of flashing the default theme first.
+        /// </summary>
+        public void ApplyBeforeWindow()
         {
-            _window = mainWindow;
             var current = _settings.Current;
-            ApplyTheme(current.Theme);
+            _theme.Apply(current.Theme);
             ApplyTextSize(current.MessageTextSize);
         }
 
-        private void ApplyTheme(AppTheme theme)
-        {
-            if (theme == AppTheme.System)
-            {
-                ApplicationThemeManager.ApplySystemTheme(true);
-                if (_window != null && !_watching)
-                {
-                    // Follows a Windows light/dark switch while the app runs.
-                    SystemThemeWatcher.Watch(_window, WindowBackdropType.Mica, true, false);
-                    _watching = true;
-                }
-                return;
-            }
-
-            if (_window != null && _watching)
-            {
-                SystemThemeWatcher.UnWatch(_window);
-                _watching = false;
-            }
-            ApplicationThemeManager.Apply(theme == AppTheme.Light ? ApplicationTheme.Light : ApplicationTheme.Dark,
-                WindowBackdropType.Mica, true, false);
-        }
+        /// <summary>The main window: in System mode the theme follows Windows through it.</summary>
+        public void Attach(Window mainWindow) => _theme.Attach(mainWindow);
 
         private static void ApplyTextSize(MessageTextSize size) =>
             Application.Current.Resources[MessageFontSizeKey] = AppSettings.FontSizeFor(size);

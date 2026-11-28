@@ -1,0 +1,128 @@
+﻿<!-- Generated: design tokens, Dark theme. Keys must match Colors.Light.xaml. -->
+<!-- Brushes are not frozen and are referenced with DynamicResource: ThemeService swaps this
+     dictionary, and every {DynamicResource WgXxx} then resolves to the brush of the new theme. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Button background, badge, play/mic -->
+    <Color x:Key="WgAccentColor">#2D6BDB</Color>
+    <SolidColorBrush x:Key="WgAccent" Color="#2D6BDB"/>
+    <!-- Link, selected icon, online, reply -->
+    <Color x:Key="WgAccentTextColor">#7FB0FF</Color>
+    <SolidColorBrush x:Key="WgAccentText" Color="#7FB0FF"/>
+    <!-- Text/icon on the accent -->
+    <Color x:Key="WgOnAccentColor">#FFFFFF</Color>
+    <SolidColorBrush x:Key="WgOnAccent" Color="#FFFFFF"/>
+    <!-- Title bar, folder rail -->
+    <Color x:Key="WgWindowBgColor">#0E1217</Color>
+    <SolidColorBrush x:Key="WgWindowBg" Color="#0E1217"/>
+    <!-- Selected folder -->
+    <Color x:Key="WgRailSelectedColor">#1B2636</Color>
+    <SolidColorBrush x:Key="WgRailSelected" Color="#1B2636"/>
+    <!-- Chat list, chat header, composer -->
+    <Color x:Key="WgListBgColor">#151A21</Color>
+    <SolidColorBrush x:Key="WgListBg" Color="#151A21"/>
+    <!-- Message area -->
+    <Color x:Key="WgChatBgColor">#0B0F14</Color>
+    <SolidColorBrush x:Key="WgChatBg" Color="#0B0F14"/>
+    <!-- Selected chat; icon button hover -->
+    <Color x:Key="WgSelectedColor">#1C2838</Color>
+    <SolidColorBrush x:Key="WgSelected" Color="#1C2838"/>
+    <!-- Panel borders -->
+    <Color x:Key="WgBorderColor">#232A33</Color>
+    <SolidColorBrush x:Key="WgBorder" Color="#232A33"/>
+    <!-- Primary text -->
+    <Color x:Key="WgTextColor">#E6EAF0</Color>
+    <SolidColorBrush x:Key="WgText" Color="#E6EAF0"/>
+    <!-- Preview, icons, secondary text -->
+    <Color x:Key="WgTextMutedColor">#99A3B1</Color>
+    <SolidColorBrush x:Key="WgTextMuted" Color="#99A3B1"/>
+    <!-- Time and file size in incoming bubbles -->
+    <Color x:Key="WgMetaColor">#8D97A5</Color>
+    <SolidColorBrush x:Key="WgMeta" Color="#8D97A5"/>
+    <!-- Incoming message -->
+    <Color x:Key="WgBubbleInColor">#1A2029</Color>
+    <SolidColorBrush x:Key="WgBubbleIn" Color="#1A2029"/>
+    <!-- Outgoing message -->
+    <Color x:Key="WgBubbleOutColor">#1E3A66</Color>
+    <SolidColorBrush x:Key="WgBubbleOut" Color="#1E3A66"/>
+    <!-- Time and checks in outgoing bubbles -->
+    <Color x:Key="WgBubbleOutMetaColor">#A9C3EC</Color>
+    <SolidColorBrush x:Key="WgBubbleOutMeta" Color="#A9C3EC"/>
+    <!-- Quote / inline code in outgoing bubbles -->
+    <Color x:Key="WgBubbleOutInnerColor">#264A80</Color>
+    <SolidColorBrush x:Key="WgBubbleOutInner" Color="#264A80"/>
+    <!-- Code block, inline code -->
+    <Color x:Key="WgCodeBgColor">#0F141A</Color>
+    <SolidColorBrush x:Key="WgCodeBg" Color="#0F141A"/>
+    <!-- Code text -->
+    <Color x:Key="WgCodeTextColor">#D6DEE8</Color>
+    <SolidColorBrush x:Key="WgCodeText" Color="#D6DEE8"/>
+    <!-- Date separator, service message -->
+    <Color x:Key="WgPillColor">#1A2029</Color>
+    <SolidColorBrush x:Key="WgPill" Color="#1A2029"/>
+    <!-- Text of a pill -->
+    <Color x:Key="WgPillTextColor">#B8C1CD</Color>
+    <SolidColorBrush x:Key="WgPillText" Color="#B8C1CD"/>
+    <!-- Search, message input -->
+    <Color x:Key="WgInputColor">#1C222B</Color>
+    <SolidColorBrush x:Key="WgInput" Color="#1C222B"/>
+    <!-- Unread badge of a muted chat -->
+    <Color x:Key="WgMutedBadgeColor">#4B5563</Color>
+    <SolidColorBrush x:Key="WgMutedBadge" Color="#4B5563"/>
+    <!-- Draft prefix, error, delete -->
+    <Color x:Key="WgDangerColor">#FF7A7A</Color>
+    <SolidColorBrush x:Key="WgDanger" Color="#FF7A7A"/>
+    <!-- Online dot -->
+    <Color x:Key="WgOnlineColor">#4ADE80</Color>
+    <SolidColorBrush x:Key="WgOnline" Color="#4ADE80"/>
+    <!-- File icon background -->
+    <Color x:Key="WgFileIconBgColor">#1E2A3A</Color>
+    <SolidColorBrush x:Key="WgFileIconBg" Color="#1E2A3A"/>
+    <!-- Waveform (not played) -->
+    <Color x:Key="WgWaveColor">#3A4656</Color>
+    <SolidColorBrush x:Key="WgWave" Color="#3A4656"/>
+    <!-- Waveform (played) -->
+    <Color x:Key="WgWavePlayedColor">#7FB0FF</Color>
+    <SolidColorBrush x:Key="WgWavePlayed" Color="#7FB0FF"/>
+    <!-- Sender name in groups -->
+    <Color x:Key="WgSenderName1Color">#F2A541</Color>
+    <SolidColorBrush x:Key="WgSenderName1" Color="#F2A541"/>
+    <!-- Sender name in groups -->
+    <Color x:Key="WgSenderName2Color">#B49BFF</Color>
+    <SolidColorBrush x:Key="WgSenderName2" Color="#B49BFF"/>
+    <!-- Sender name in groups -->
+    <Color x:Key="WgSenderName3Color">#7FB0FF</Color>
+    <SolidColorBrush x:Key="WgSenderName3" Color="#7FB0FF"/>
+    <!-- Sender name in groups -->
+    <Color x:Key="WgSenderName4Color">#4ADE80</Color>
+    <SolidColorBrush x:Key="WgSenderName4" Color="#4ADE80"/>
+    <!-- Sender name in groups -->
+    <Color x:Key="WgSenderName5Color">#F472B6</Color>
+    <SolidColorBrush x:Key="WgSenderName5" Color="#F472B6"/>
+    <!-- Sender name in groups -->
+    <Color x:Key="WgSenderName6Color">#22D3EE</Color>
+    <SolidColorBrush x:Key="WgSenderName6" Color="#22D3EE"/>
+    <!-- Sender name in groups -->
+    <Color x:Key="WgSenderName7Color">#FF7A7A</Color>
+    <SolidColorBrush x:Key="WgSenderName7" Color="#FF7A7A"/>
+    <!-- Accent button hover/pressed (8% darker) -->
+    <Color x:Key="WgAccentPressedColor">#2962C9</Color>
+    <SolidColorBrush x:Key="WgAccentPressed" Color="#2962C9"/>
+    <!-- Badge / play circle over a photo or video -->
+    <Color x:Key="WgMediaScrimColor">#99000000</Color>
+    <SolidColorBrush x:Key="WgMediaScrim" Color="#99000000"/>
+    <!-- Dims a photo that is not downloaded yet -->
+    <Color x:Key="WgMediaScrimLightColor">#24000000</Color>
+    <SolidColorBrush x:Key="WgMediaScrimLight" Color="#24000000"/>
+    <!-- Video controls bar in the viewer -->
+    <Color x:Key="WgMediaControlsBgColor">#CC000000</Color>
+    <SolidColorBrush x:Key="WgMediaControlsBg" Color="#CC000000"/>
+    <!-- Media viewer window -->
+    <Color x:Key="WgMediaViewerBgColor">#E6000000</Color>
+    <SolidColorBrush x:Key="WgMediaViewerBg" Color="#E6000000"/>
+    <!-- Text/icon over media -->
+    <Color x:Key="WgOnMediaColor">#FFFFFF</Color>
+    <SolidColorBrush x:Key="WgOnMedia" Color="#FFFFFF"/>
+    <!-- Chat list hover: WgSelected at 50% -->
+    <SolidColorBrush x:Key="WgSelectedHover" Color="#1C2838" Opacity="0.5"/>
+</ResourceDictionary>

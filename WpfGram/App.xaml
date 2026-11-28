@@ -10,6 +10,8 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ui:ThemesDictionary Theme="Dark" />
+                <!-- Colour tokens: this slot is swapped by Shell/ThemeService (Colors.Light.xaml / Colors.Dark.xaml). -->
+                <ResourceDictionary Source="pack://application:,,,/WpfGram;component/Themes/Colors.Dark.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/WpfGram;component/Themes/Generic.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/WpfGram;component/Themes/DataTemplates.xaml" />
                 <ui:ControlsDictionary  />

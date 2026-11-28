@@ -79,6 +79,8 @@ namespace WpfGram
             // Before anything is shown: the start-up message boxes are already in the user's language.
             var appearance = serviceProvider.GetRequiredService<AppearanceService>();
             appearance.ApplyLanguage();
+            // Theme before any window exists, so the main window never shows the default theme first.
+            appearance.ApplyBeforeWindow();
 
             if (!serviceProvider.GetRequiredService<TelegramOptions>().IsValid)
             {
@@ -118,7 +120,7 @@ namespace WpfGram
 
             // Created even when starting hidden: it hosts the navigation and dialogs.
             var mainWindow = serviceProvider.GetRequiredService<MainWindow>();
-            appearance.Apply(mainWindow);
+            appearance.Attach(mainWindow);
             if (!Launch.StartHidden)
                 mainWindow.Show();
         }
@@ -269,6 +271,7 @@ namespace WpfGram
             services.AddSingleton<TdLifecycle>();
             services.AddSingleton<ForegroundState>();
             services.AddSingleton<ISettingsService>(_ => new SettingsService(Path.Combine(AppPaths.Root, "settings.json")));
+            services.AddSingleton<WpfGram.Shell.ThemeService>();
             services.AddSingleton<AppearanceService>();
             services.AddSingleton<SettingsViewModel>();
             services.AddSingleton<SettingsPageViewModel>();
