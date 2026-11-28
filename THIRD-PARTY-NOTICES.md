@@ -1,7 +1,7 @@
 # Third-party notices
 
-WpfGram uses the following libraries for voice notes. This file is copied next to the app in builds
-and release packages.
+WpfGram uses the following libraries. This file is copied next to the app in builds and release
+packages.
 
 | Package | Version | License |
 |---|---|---|
@@ -11,6 +11,12 @@ and release packages.
 | [Concentus.OggFile](https://github.com/lostromb/concentus.oggfile) | 1.0.7 | MIT |
 | Microsoft.Win32.Registry, System.Security.AccessControl, System.Security.Principal.Windows (via NAudio.WinMM) | 4.7.0 | MIT |
 | System.Memory 4.5.4, System.Numerics.Vectors 4.5.0 (via Concentus) | | MIT |
+| [H.NotifyIcon.Wpf](https://github.com/HavenDV/H.NotifyIcon), H.NotifyIcon, H.GeneratedIcons.System.Drawing (tray icon) | 2.3.2 | MIT |
+| [CommunityToolkit.WinUI.Notifications](https://github.com/CommunityToolkit/WindowsCommunityToolkit) (Windows toasts) | 7.1.2 | MIT |
+| System.Drawing.Common (via H.NotifyIcon) | 9.0.1 | MIT |
+| System.Reflection.Emit 4.7.0, System.ValueTuple 4.5.0 (via CommunityToolkit.WinUI.Notifications) | | MIT |
+| WinRT.Runtime (C#/WinRT, part of the .NET SDK's Windows targeting) | | MIT |
+| Microsoft.Windows.SDK.NET (Windows SDK projection for the `net8.0-windows10.0.19041.0` target) | 10.0.19041.57 | [Windows SDK license](https://aka.ms/WinSDKLicenseURL) |
 
 ## NAudio
 

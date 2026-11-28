@@ -3,16 +3,20 @@ using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 
 using Microsoft.Extensions.DependencyInjection;
 
 using Wpf.Ui;
 
+using WpfGram.Extensions;
 using WpfGram.Helpers;
+using WpfGram.Notifications;
 using WpfGram.Pages;
 using WpfGram.Services;
 using WpfGram.Services.Telegram;
+using WpfGram.Shell;
 using WpfGram.ViewModels;
 
 using Td = Telegram.Td;
@@ -26,6 +30,17 @@ namespace WpfGram
     public partial class App : Application
     {
         private static ServiceProvider serviceProvider;
+        private bool _exiting;
+
+        /// <summary>Command-line options, set by <see cref="Program"/> before the app is created.</summary>
+        public static LaunchOptions Launch { get; set; } = LaunchOptions.Default;
+
+        /// <summary>The single-instance lock of this process (null only in designers/tests).</summary>
+        public static SingleInstance? Instance { get; set; }
+
+        /// <summary>True once the user chose to quit: windows must close instead of hiding to the tray.</summary>
+        public static bool IsExiting => (Current as App)?._exiting ?? false;
+
         public App()
         {
             ServiceCollection services = new ServiceCollection();
@@ -77,8 +92,88 @@ namespace WpfGram
                 return;
             }
 
-            var mainWindow = serviceProvider.GetService<MainWindow>();
-            mainWindow.Show();
+            // Windows are hidden to the tray, not closed; the app ends only through ExitAsync.
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            SessionEnding += OnSessionEnding;
+
+            serviceProvider.GetRequiredService<TdLifecycle>().Start(
+                serviceProvider.GetRequiredService<TelegramOptions>(),
+                serviceProvider.GetRequiredService<DatabaseKey>());
+
+            AutoStart.RepairPath();
+            serviceProvider.GetRequiredService<TrayService>().Show(() => ShowMainWindow(), () => ExitAsync().Forget());
+            serviceProvider.GetRequiredService<NotificationService>().Start(ShowMainWindow);
+            Instance?.StartListening(command =>
+            {
+                if (command == SingleInstance.ShowCommand)
+                    Dispatcher.InvokeAsync(() => ShowMainWindow());
+            });
+
+            // Created even when starting hidden: it hosts the navigation and dialogs.
+            var mainWindow = serviceProvider.GetRequiredService<MainWindow>();
+            if (!Launch.StartHidden)
+                mainWindow.Show();
+        }
+
+        /// <summary>
+        /// Shows and activates the main window (from the tray, a second instance or a toast) and, when
+        /// <paramref name="chatId"/> is not 0, opens that chat once TDLib is authorized. UI thread.
+        /// </summary>
+        public void ShowMainWindow(long chatId = 0)
+        {
+            if (_exiting)
+                return;
+            serviceProvider.GetRequiredService<MainWindow>().ShowFromTray();
+            if (chatId != 0)
+                OpenChatWhenReadyAsync(chatId).Forget();
+        }
+
+        private static async Task OpenChatWhenReadyAsync(long chatId)
+        {
+            try
+            {
+                // A toast clicked while the app was not running starts it; TDLib needs a moment to authorize.
+                await serviceProvider.GetRequiredService<TdLifecycle>().WaitForReadyAsync(TimeSpan.FromSeconds(30));
+            }
+            catch (TimeoutException)
+            {
+                return;
+            }
+            await serviceProvider.GetRequiredService<MainViewModel>().OpenChatAsync(chatId);
+        }
+
+        /// <summary>
+        /// Quits: hides the windows at once, closes TDLib (Close → AuthorizationStateClosed, at most 5 s)
+        /// and then shuts down. The UI thread keeps running while it waits.
+        /// </summary>
+        public async Task ExitAsync()
+        {
+            if (_exiting)
+                return;
+            _exiting = true;
+
+            foreach (Window window in Windows)
+                window.Hide();
+            serviceProvider.GetRequiredService<TrayService>().Dispose();
+            serviceProvider.GetRequiredService<WpfGram.Media.AudioPlayerService>().Stop();
+
+            await serviceProvider.GetRequiredService<TdLifecycle>().CloseAsync(TimeSpan.FromSeconds(5));
+            Shutdown(0);
+        }
+
+        // Windows logs off or shuts down: there is no time for async work, wait here (at most 5 s).
+        // CloseAsync never needs the UI thread, so blocking it cannot deadlock.
+        private void OnSessionEnding(object sender, SessionEndingCancelEventArgs e)
+        {
+            _exiting = true;
+            serviceProvider.GetRequiredService<TrayService>().Dispose();
+            serviceProvider.GetRequiredService<TdLifecycle>().CloseAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
+        }
+
+        protected override void OnExit(ExitEventArgs e)
+        {
+            serviceProvider.GetRequiredService<TrayService>().Dispose();
+            base.OnExit(e);
         }
 
         /// <summary>
@@ -141,6 +236,12 @@ namespace WpfGram
             services.AddSingleton(_ => DatabaseKey.LoadOrCreate(AppPaths.DatabaseKeyFile));
 
             services.AddSingleton<ITelegramClient, TelegramClient>();
+            services.AddSingleton<TdLifecycle>();
+            services.AddSingleton<ForegroundState>();
+            services.AddSingleton<SettingsViewModel>();
+            services.AddSingleton<UnreadCounter>();
+            services.AddSingleton<TrayService>();
+            services.AddSingleton<NotificationService>();
             services.AddSingleton<UpdateRouter>();
             services.AddSingleton<UserStore>();
             services.AddSingleton<ChatStore>();

@@ -49,7 +49,7 @@ namespace WpfGram.ViewModels
         }
         private void OnAuthorizationStateUpdated(AuthorizationState state)
         {
-            Application.Current.Dispatcher.Invoke(() =>
+            Application.Current.Dispatcher.InvokeAsync(() =>
             {
 
                 switch (state)

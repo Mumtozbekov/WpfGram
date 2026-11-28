@@ -30,9 +30,13 @@ namespace WpfGram.Pages
         {
             InitializeComponent();
         }
-        public MainPage(INavigationService navigationService, IPageService pageService, MainViewModel viewModel) : this()
+        public MainPage(INavigationService navigationService, IPageService pageService, MainViewModel viewModel,
+            WpfGram.Shell.SettingsViewModel settings) : this()
         {
             DataContext = viewModel;
+            SettingsPanel.DataContext = settings;
+            // The registry entry may have been removed outside the app; re-read it when the drawer opens.
+            tgb.Checked += (_, _) => settings.Refresh();
             //navigationService.SetNavigationControl(NavigationStore);
             viewModel.ComposerFocusRequested += FocusComposer;
             viewModel.SearchFocusRequested += FocusSearch;

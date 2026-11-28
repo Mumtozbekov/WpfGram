@@ -33,6 +33,13 @@
     <Compile Include="..\WpfGram\Media\FileSafety.cs" Link="Shared\FileSafety.cs" />
     <Compile Include="..\WpfGram\Media\MediaFiles.cs" Link="Shared\MediaFiles.cs" />
     <Compile Include="..\WpfGram\Media\OpusPacket.cs" Link="Shared\OpusPacket.cs" />
+    <Compile Include="..\WpfGram\Shell\LaunchOptions.cs" Link="Shared\LaunchOptions.cs" />
+    <Compile Include="..\WpfGram\Shell\AutoStartCommand.cs" Link="Shared\AutoStartCommand.cs" />
+    <Compile Include="..\WpfGram\Shell\AppSettings.cs" Link="Shared\AppSettings.cs" />
+    <Compile Include="..\WpfGram\Shell\ForegroundState.cs" Link="Shared\ForegroundState.cs" />
+    <Compile Include="..\WpfGram\Shell\UnreadBadge.cs" Link="Shared\UnreadBadge.cs" />
+    <Compile Include="..\WpfGram\Notifications\NotificationTracker.cs" Link="Shared\NotificationTracker.cs" />
+    <Compile Include="..\WpfGram\Notifications\NotificationFormat.cs" Link="Shared\NotificationFormat.cs" />
   </ItemGroup>
 
 </Project>

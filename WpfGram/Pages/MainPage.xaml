@@ -96,6 +96,14 @@
                             </StackPanel>
                         </Grid>
                     </Grid>
+
+                    <!-- DataContext (SettingsViewModel) is set in code-behind. -->
+                    <StackPanel x:Name="SettingsPanel" Grid.Row="1" Margin="12,16,12,0">
+                        <ui:TextBlock Text="Sozlamalar" FontSize="13" Margin="0,0,0,8"
+                                      Foreground="{ui:ThemeResource TextFillColorTertiaryBrush}"/>
+                        <ui:ToggleSwitch Content="✕ bosilganda tray'ga yashirish" IsChecked="{Binding CloseToTray}" Margin="0,4"/>
+                        <ui:ToggleSwitch Content="Windows bilan birga ishga tushish" IsChecked="{Binding StartWithWindows}" Margin="0,4"/>
+                    </StackPanel>
                 </Grid>
             </controls:DrawerHost.LeftDrawerContent>
 

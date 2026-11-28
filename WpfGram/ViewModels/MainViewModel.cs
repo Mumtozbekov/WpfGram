@@ -60,9 +60,11 @@ namespace WpfGram.ViewModels
         private bool _isLoading;
 
         public MainViewModel(UpdateRouter router, ChatStore chatStore, UserStore userStore, ChatListRegistry chatLists, ChatViewModelFactory chatFactory, ITelegramClient client, MessageDialogs dialogs, ChatFolderStore folders,
-            WpfGram.Media.AudioPlayerService player, WpfGram.Media.VoiceRecorderService recorder, FileStore files)
+            WpfGram.Media.AudioPlayerService player, WpfGram.Media.VoiceRecorderService recorder, FileStore files,
+            WpfGram.Shell.ForegroundState foreground)
         {
             InitializeMedia(player, recorder, files);
+            InitializeRead(foreground);
             _client = client;
             _folderStore = folders;
             _dialogs = dialogs;
@@ -555,6 +557,7 @@ namespace WpfGram.ViewModels
             ResetComposer();
             MessageText = string.Empty;
             CloseChatSearch();
+            OnOpenedChatChanged(newValue);
             if (newValue != null)
             {
                 RestoreDraft(newValue).Forget();

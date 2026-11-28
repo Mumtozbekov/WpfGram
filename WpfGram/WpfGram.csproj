@@ -10,7 +10,7 @@
 		<ImplicitUsings>disable</ImplicitUsings>
 		<UseWPF>true</UseWPF>
 		<Platforms>AnyCPU;x86;x64</Platforms>
-		<StartupObject>WpfGram.App</StartupObject>
+		<StartupObject>WpfGram.Program</StartupObject>
 		<PlatformTarget>x86</PlatformTarget>
 	</PropertyGroup>
 
@@ -22,8 +22,10 @@
 
 	<ItemGroup>
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
+		<PackageReference Include="CommunityToolkit.WinUI.Notifications" Version="7.1.2" />
 		<PackageReference Include="Concentus" Version="2.2.3" />
 		<PackageReference Include="Concentus.Oggfile" Version="1.0.7" />
+		<PackageReference Include="H.NotifyIcon.Wpf" Version="2.3.2" />
 		<PackageReference Include="LottieSharp" Version="2.3.0" />
 		<PackageReference Include="Microsoft.Extensions.Configuration" Version="8.0.0" />
 		<PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="8.0.0" />

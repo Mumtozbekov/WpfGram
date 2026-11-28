@@ -1,32 +1,23 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
-
-using Microsoft.Extensions.DependencyInjection;
+using System.Windows.Shell;
 
 using Telegram.Td.Api;
 
 using Wpf.Ui;
 using Wpf.Ui.Controls;
 
-
 using WpfGram.Extensions;
 using WpfGram.Helpers;
 using WpfGram.Pages;
-using WpfGram.Services;
+using WpfGram.Services.Telegram;
+using WpfGram.Shell;
 using WpfGram.TgHandlers;
 
-using Td = Telegram.Td;
 using TdApi = Telegram.Td.Api;
+
 namespace WpfGram
 {
     /// <summary>
@@ -34,93 +25,114 @@ namespace WpfGram
     /// </summary>
     public partial class MainWindow : FluentWindow, INavigationWindow
     {
-        private readonly TelegramOptions? _telegramOptions;
-        private readonly DatabaseKey? _databaseKey;
+        private readonly SettingsViewModel? _settings;
+        private readonly ForegroundState? _foreground;
+        // Follows authorization states until the login page is shown; the login pages navigate from there.
+        private bool _followAuthorization = true;
+        private TdApi.AuthorizationState? _pendingState;
 
         public MainWindow()
         {
             InitializeComponent();
         }
+
         public MainWindow(
             INavigationService navigationService,
             IPageService pageService,
-             IServiceProvider serviceProvider,
+            IServiceProvider serviceProvider,
             IContentDialogService dialogService,
-            TelegramOptions telegramOptions,
-            DatabaseKey databaseKey) : this()
+            TdLifecycle lifecycle,
+            SettingsViewModel settings,
+            ForegroundState foreground,
+            UnreadCounter unread) : this()
         {
-            _telegramOptions = telegramOptions;
-            _databaseKey = databaseKey;
+            _settings = settings;
+            _foreground = foreground;
             dialogService.SetContentPresenter(RootContentDialog);
             navigationService.SetNavigationControl(RootNavigation);
 
             SetPageService(pageService);
             SetServiceProvider(serviceProvider);
+
+            // The window may stay hidden (started in the tray); TDLib states are applied once it is loaded.
+            lifecycle.StateChanged += state => Dispatcher.InvokeAsync(() => OnAuthorizationState(state));
+            _pendingState = lifecycle.State;
+            Loaded += (_, _) =>
+            {
+                if (_pendingState != null)
+                    OnAuthorizationState(_pendingState);
+            };
+
+            Activated += (_, _) => UpdateForeground();
+            Deactivated += (_, _) => UpdateForeground();
+            IsVisibleChanged += (_, _) => UpdateForeground();
+            StateChanged += (_, _) => UpdateForeground();
+
+            TaskbarItemInfo = new TaskbarItemInfo();
+            unread.Changed += count => Dispatcher.InvokeAsync(() => TaskbarItemInfo.Overlay = BadgeRenderer.Create(count));
+            TaskbarItemInfo.Overlay = BadgeRenderer.Create(unread.Count);
         }
 
-        public override void OnApplyTemplate()
+        /// <summary>Shows the window from the tray (or brings it to the front) and gives it focus.</summary>
+        public void ShowFromTray()
         {
-            base.OnApplyTemplate();
+            Show();
+            if (WindowState == WindowState.Minimized)
+                WindowState = WindowState.Normal;
+            Activate();
+            // Activate alone may only flash the taskbar button when another app has the foreground.
+            Topmost = true;
+            Topmost = false;
+            Focus();
+        }
 
-            switch (TgClientHelper.GetAuthorizationState())
+        protected override void OnClosing(CancelEventArgs e)
+        {
+            base.OnClosing(e);
+            if (e.Cancel || App.IsExiting)
+                return;
+
+            e.Cancel = true;
+            if (_settings?.CloseToTray ?? true)
+                Hide();
+            else
+                ((App)Application.Current).ExitAsync().Forget();
+        }
+
+        private void UpdateForeground() =>
+            _foreground?.SetWindowActive(IsVisible && IsActive && WindowState != WindowState.Minimized);
+
+        private void OnAuthorizationState(TdApi.AuthorizationState state)
+        {
+            if (!IsLoaded)
             {
-
-                case AuthorizationStateWaitTdlibParameters:
-                    {
-                        SetTdlibParameters request = new SetTdlibParameters();
-                        request.DatabaseDirectory = AppPaths.DatabaseDirectory;
-                        request.FilesDirectory = AppPaths.FilesDirectory;
-                        request.DatabaseEncryptionKey = _databaseKey?.Value;
-                        request.UseMessageDatabase = true;
-                        request.UseChatInfoDatabase = true;
-                        request.UseFileDatabase = true;
-                        request.UseSecretChats = true;
-                        request.ApiId = _telegramOptions?.ApiId ?? 0;
-                        request.ApiHash = _telegramOptions?.ApiHash ?? "";
-                        request.SystemLanguageCode = "en";
-                        request.DeviceModel = "Desktop";
-                        request.ApplicationVersion = "1.0";
-                        request.EnableStorageOptimizer = true;
-                        TgClientHelper.TgClient.Send(request, new AuthorizationRequestHandler());
-                        //NavigationService.Navigate(new RegistrationPage());
-                        // OnApplyTemplate can run more than once; -= first keeps a single subscription.
-                        TgClientHelper.AuthorizationStateUpdated -= TgClientHelper_AuthorizationStateUpdated;
-                        TgClientHelper.AuthorizationStateUpdated += TgClientHelper_AuthorizationStateUpdated;
-                    }
-                    break;
-
-
+                _pendingState = state; // navigation needs the template; done on Loaded
+                return;
             }
+            _pendingState = null;
+            if (!_followAuthorization)
+                return;
 
-
-        }
-
-        private void TgClientHelper_AuthorizationStateUpdated(TdApi.AuthorizationState _authorizationState)
-        {
-            Application.Current.Dispatcher.Invoke(() =>
+            switch (state)
             {
-                switch (_authorizationState)
-                {
-                    case AuthorizationStateWaitPhoneNumber:
-
-                        Navigate(typeof(AuthorizationPage));
-                        TgClientHelper.TgClient.Send(new GetMe(), new CurrentUserUpdateHandler());
-                        //Application.Current.Dispatcher.Invoke(new Action(() => NavigationService.Navigate(new MainPage())));
-                        TgClientHelper.AuthorizationStateUpdated -= TgClientHelper_AuthorizationStateUpdated;
-                        break;
-                    case AuthorizationStateWaitCode:
-                        Navigate(typeof(AuthorizationCodePage));
-                        break;
-                    case AuthorizationStateWaitPassword:
-                        Navigate(typeof(AuthorizationPasswordPage));
-                        break;
-                    case AuthorizationStateReady:
-                        TgClientHelper.TgClient.Send(new GetMe(), new CurrentUserUpdateHandler());
-                        Navigate(typeof(MainPage));
-                        break;
-                }
-            });
+                case AuthorizationStateWaitPhoneNumber:
+                    Navigate(typeof(AuthorizationPage));
+                    TgClientHelper.TgClient?.Send(new GetMe(), new CurrentUserUpdateHandler());
+                    _followAuthorization = false;
+                    break;
+                case AuthorizationStateWaitCode:
+                    Navigate(typeof(AuthorizationCodePage));
+                    break;
+                case AuthorizationStateWaitPassword:
+                    Navigate(typeof(AuthorizationPasswordPage));
+                    break;
+                case AuthorizationStateReady:
+                    TgClientHelper.TgClient?.Send(new GetMe(), new CurrentUserUpdateHandler());
+                    Navigate(typeof(MainPage));
+                    break;
+            }
         }
+
         #region NavigationWindowMethods
         public void CloseWindow() => Close();
 
