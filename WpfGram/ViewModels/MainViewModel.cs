@@ -16,8 +16,6 @@ using CommunityToolkit.Mvvm.Input;
 
 using Telegram.Td.Api;
 
-using Typography.OpenFont.Tables;
-
 using WpfGram.Extensions;
 using WpfGram.Helpers;
 using WpfGram.TgHandlers;
@@ -45,7 +43,7 @@ namespace WpfGram.ViewModels
             ICollectionView view = CollectionViewSource.GetDefaultView(Chats);
 
             view.SortDescriptions.Add(new SortDescription("LastMessage.Date", ListSortDirection.Descending));
-            TgClientHelper.UpdatedRecieved += TgClientHelper_UpdatedRecieved;
+            TgClientHelper.UpdateReceived += TgClientHelper_UpdateReceived;
             TgClientHelper.LoadChatsAsync(null).Forget();
             LoadChats().Forget();
         }
@@ -70,7 +68,7 @@ namespace WpfGram.ViewModels
         /// Raised on the TDLib thread. Everything that touches Chats, _chatsSet or a view model
         /// is marshalled to the UI thread.
         /// </summary>
-        private void TgClientHelper_UpdatedRecieved(BaseObject @obj)
+        private void TgClientHelper_UpdateReceived(BaseObject @obj)
         {
             var dispatcher = Application.Current?.Dispatcher;
             if (dispatcher == null)

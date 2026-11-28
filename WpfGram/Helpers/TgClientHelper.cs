@@ -26,7 +26,7 @@ namespace WpfGram.Helpers
         public static Td.Client? TgClient = null;
         private static AuthorizationState _authorizationState;
         public static event Action<AuthorizationState> AuthorizationStateUpdated;
-        public static event Action<BaseObject> UpdatedRecieved;
+        public static event Action<BaseObject> UpdateReceived;
         public static event Action<BaseObject> CurrentUserUpdated;
         // Written from the TDLib thread, read from the UI thread.
         private static readonly ConcurrentDictionary<long, Chat> _chats = new();
@@ -46,9 +46,9 @@ namespace WpfGram.Helpers
             _authorizationState = authorizationState;
             AuthorizationStateUpdated?.Invoke(authorizationState);
         }
-        public static void OnUpdatedRecieved(BaseObject @object)
+        public static void OnUpdateReceived(BaseObject @object)
         {
-            UpdatedRecieved?.Invoke(@object);
+            UpdateReceived?.Invoke(@object);
             if (@object is Chat chat)
             {
                 if (_chats.TryAdd(chat.Id, chat))

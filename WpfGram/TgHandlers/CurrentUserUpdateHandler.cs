@@ -21,7 +21,7 @@ namespace WpfGram.TgHandlers
             }
             else
             {
-                TgClientHelper.OnUpdatedRecieved(@object);
+                TgClientHelper.OnUpdateReceived(@object);
             }
         }
     }

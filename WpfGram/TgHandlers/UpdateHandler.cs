@@ -22,7 +22,7 @@ namespace WpfGram.TgHandlers
             }
             else
             {
-                TgClientHelper.OnUpdatedRecieved(@object);
+                TgClientHelper.OnUpdateReceived(@object);
             }
         }
     }
@@ -33,7 +33,7 @@ namespace WpfGram.TgHandlers
         {
            // Debug.WriteLine(@object.ToString());
 
-            TgClientHelper.OnUpdatedRecieved(@object);
+            TgClientHelper.OnUpdateReceived(@object);
         }
     }
 }
