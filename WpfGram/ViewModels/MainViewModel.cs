@@ -46,16 +46,16 @@ namespace WpfGram.ViewModels
 
             view.SortDescriptions.Add(new SortDescription("LastMessage.Date", ListSortDirection.Descending));
             TgClientHelper.UpdatedRecieved += TgClientHelper_UpdatedRecieved;
-            TgClientHelper.LoadChatsAsync(null);
-            LoadChats();
+            TgClientHelper.LoadChatsAsync(null).Forget();
+            LoadChats().Forget();
         }
 
-        private async void LoadChats()
+        private async Task LoadChats()
         {
             var chats = await TgClientHelper.GetChats(_chatsPage, _chatsLimit);
             foreach (var chat in chats)
             {
-                await Application.Current.Dispatcher.InvokeAsync(async () =>
+                await Application.Current.Dispatcher.InvokeAsync(() =>
                 {
 
                     if (!_chatsSet.Contains(chat.Id))
@@ -82,7 +82,7 @@ namespace WpfGram.ViewModels
                     dispatcher.InvokeAsync(() => OnFileUpdated(photo));
                     break;
                 case UpdateNewMessage msg:
-                    dispatcher.InvokeAsync(() => OnNewMessage(msg));
+                    dispatcher.InvokeAsync(() => OnNewMessage(msg).Forget());
                     break;
                 case UpdateUserStatus updateStatus:
                     dispatcher.InvokeAsync(() => OnUserStatus(updateStatus));
@@ -119,7 +119,7 @@ namespace WpfGram.ViewModels
             }
         }
 
-        private async void OnNewMessage(UpdateNewMessage msg)
+        private async Task OnNewMessage(UpdateNewMessage msg)
         {
             long chatId = msg.Message.ChatId;
             try
@@ -173,7 +173,7 @@ namespace WpfGram.ViewModels
             }
         }
 
-        public async void SortChats()
+        public async Task SortChats()
         {
             try
             {
@@ -190,33 +190,49 @@ namespace WpfGram.ViewModels
 
                 });
             }
-            catch { }
-        }
-
-        public async void MessagesScrollChanged(object parameter)
-        {
-
-            if (parameter is ScrollViewer scv)
+            catch (Exception ex)
             {
-                if (scv.ScrollableHeight < 0 || scv.ScrollableHeight <= scv.VerticalOffset + 20)
-                {
-     
-                    if (SelectedChat != null)
-                        await SelectedChat.GetMessages(5);
-                }
+                Debug.WriteLine($"[MainViewModel.SortChats] {ex}");
             }
         }
+
+        // Bound to the ScrollChanged event via MethodBinding, so it stays async void.
+        public async void MessagesScrollChanged(object parameter)
+        {
+            try
+            {
+                if (parameter is ScrollViewer scv)
+                {
+                    if (scv.ScrollableHeight < 0 || scv.ScrollableHeight <= scv.VerticalOffset + 20)
+                    {
+                        if (SelectedChat != null)
+                            await SelectedChat.GetMessages(5);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[MainViewModel.MessagesScrollChanged] {ex}");
+            }
+        }
+        // Bound to the ScrollChanged event via MethodBinding, so it stays async void.
         public async void ChatsScrollChanged(object parameter)
         {
-
-            if (parameter is ScrollViewer scv)
+            try
             {
-
-                if (scv.ScrollableHeight < 0 || scv.ScrollableHeight <= scv.VerticalOffset + 20 && _chatsSet.Count > 0)
+                if (parameter is ScrollViewer scv)
                 {
-                    _chatsPage += 1;
-                    LoadChats();
+
+                    if (scv.ScrollableHeight < 0 || scv.ScrollableHeight <= scv.VerticalOffset + 20 && _chatsSet.Count > 0)
+                    {
+                        _chatsPage += 1;
+                        await LoadChats();
+                    }
                 }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[MainViewModel.ChatsScrollChanged] {ex}");
             }
         }
         internal void ChatSelectionChanged(SelectionChangedEventArgs e)
@@ -226,7 +242,7 @@ namespace WpfGram.ViewModels
 
                 if (_selectedChat != null && _selectedChat.Messages.Count == 0)
                 {
-                    _selectedChat.GetMessages(100, true);
+                    _selectedChat.GetMessages(100, true).Forget();
                 }
                 //_selectedChat.LoadChatInfo();
 
@@ -235,7 +251,7 @@ namespace WpfGram.ViewModels
 
 
             }
-            _selectedChat?.GetUser();
+            _selectedChat?.GetUser().Forget();
         }
         private bool CanSendMessage() => SelectedChat != null && !string.IsNullOrWhiteSpace(MessageText);
 

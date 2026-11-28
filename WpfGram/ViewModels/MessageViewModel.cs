@@ -1,9 +1,11 @@
 ﻿using System.Threading;
+using System.Threading.Tasks;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
 using Telegram.Td.Api;
 
+using WpfGram.Extensions;
 using WpfGram.Helpers;
 using WpfGram.TgHandlers;
 
@@ -42,21 +44,21 @@ namespace WpfGram.ViewModels
             this.Message = message;
             this.Content = message.Content;
             if (!message.IsOutgoing)
-                GetSender(_message);
+                GetSender(_message).Forget();
 
             if (Message.ReplyTo is MessageReplyToMessage replyToMessage)
-                GetMessageReplyTo(replyToMessage);
+                GetMessageReplyTo(replyToMessage).Forget();
 
             IsRead = chat.LastReadOutboxMessageId >= _message.Id;
         }
 
-        private async void GetMessageReplyTo(MessageReplyToMessage replyToMessage)
+        private async Task GetMessageReplyTo(MessageReplyToMessage replyToMessage)
         {
 
             ReplyToMessage = await TgClientHelper.GetMessage(replyToMessage.ChatId, replyToMessage.MessageId);
             ReplyToUserName = await TgClientHelper.GetSenderName(ReplyToMessage?.SenderId);
         }
-        private async void GetSender(Message message)
+        private async Task GetSender(Message message)
         {
             if (message.SenderId is MessageSenderUser senderUser)
             {

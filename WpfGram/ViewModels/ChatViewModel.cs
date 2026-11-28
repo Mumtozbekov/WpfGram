@@ -51,22 +51,19 @@ namespace WpfGram.ViewModels
         {
             _chat = chat;
             LastMessage = _chat?.LastMessage;
-            LoadPhoto();
+            LoadPhoto().Forget();
         }
 
-        private async void LoadPhoto()
+        private async Task LoadPhoto()
         {
             if (_chat.Photo != null && string.IsNullOrEmpty(_chat.Photo.Small.Local.Path))
             {
-                TgClientHelper.TgClient.Send(new DownloadFile(_chat.Photo.Small.Id, 1, 0, 1, true), new CustomUpdateHandler((o) =>
-                {
-                    Photo = _chat.Photo.Small.Local.Path;
-                }));
+                Photo = await TgClientHelper.DownloadFile(_chat.Photo.Small.Id);
             }
             else
                 Photo = _chat.Photo?.Small?.Local?.Path;
         }
-        public async void GetUser()
+        public async Task GetUser()
         {
             if (User == null)
                 User = await TgClientHelper.GetUser(Chat.Id);
@@ -158,10 +155,10 @@ namespace WpfGram.ViewModels
             IsTyping = true;
 
             _typingCts = new CancellationTokenSource();
-            ClearChatActionAfterTimeout(_typingCts.Token);
+            ClearChatActionAfterTimeout(_typingCts.Token).Forget();
         }
 
-        private async void ClearChatActionAfterTimeout(CancellationToken token)
+        private async Task ClearChatActionAfterTimeout(CancellationToken token)
         {
             try
             {

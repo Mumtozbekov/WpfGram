@@ -70,7 +70,7 @@ namespace WpfGram.Helpers
 
         }
 
-        public async static void OnCurrentUserUpdated(BaseObject @object)
+        public static async Task OnCurrentUserUpdated(BaseObject @object)
         {
             if (@object is User user)
             {
@@ -91,17 +91,23 @@ namespace WpfGram.Helpers
             CurrentUserUpdated?.Invoke(@object);
         }
 
-        public static async void LoadChatsAsync(ChatList chatList)
+        /// <summary>
+        /// Asks TDLib to load chats in batches of 5 until it answers 404 (everything is loaded).
+        /// The chats themselves arrive as updates.
+        /// </summary>
+        public static async Task LoadChatsAsync(ChatList chatList)
         {
-            TgClientHelper.TgClient.Send(new LoadChats(null, 5), new CustomUpdateHandler(async result =>
+            while (true)
             {
-                if (result is Ok)
-                    LoadChatsAsync(chatList);
-                else if (result is Error error && error.Code == 404)
+                try
+                {
+                    await Client.SendAsync<Ok>(new LoadChats(chatList, 5));
+                }
+                catch (TdException ex) when (ex.Code == 404)
+                {
                     return;
-
-            }));
-
+                }
+            }
         }
         public static async Task<List<Chat>> GetChats(int page, int limit)
         {

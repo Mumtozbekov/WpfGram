@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using WpfGram.Extensions;
 using WpfGram.Helpers;
 
 using Td = Telegram.Td;
@@ -16,7 +17,7 @@ namespace WpfGram.TgHandlers
         {
             if (@object is TdApi.User)
             {
-                TgClientHelper.OnCurrentUserUpdated(@object);
+                TgClientHelper.OnCurrentUserUpdated(@object).Forget();
             }
             else
             {

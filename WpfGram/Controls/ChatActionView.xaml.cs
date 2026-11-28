@@ -115,7 +115,10 @@ namespace WpfGram.Controls
                     HasAction = false;
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ChatActionView.OnActionChanged] {ex}");
+            }
         }
 
         private void Player_OnStop(object? sender, EventArgs e)

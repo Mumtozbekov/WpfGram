@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -34,7 +35,10 @@ namespace WpfGram.Models
                 {
                     handler(this, new PropertyChangedEventArgs(propertyName));
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"[BindableBase.RaisePropertyChanged] {propertyName}: {ex}");
+                }
             }
         }
     }

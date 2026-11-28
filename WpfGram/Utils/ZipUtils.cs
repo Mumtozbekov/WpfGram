@@ -1,4 +1,6 @@
-﻿using System.IO.Compression;
+﻿using System;
+using System.Diagnostics;
+using System.IO.Compression;
 using System.IO;
     namespace WpfGram.Utils
 {
@@ -27,7 +29,10 @@ using System.IO;
 
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ZipUtils.ExtractEntry] {gzipFilePath}: {ex}");
+            }
 
             return Path.Combine(extractPath, fileNameToExtract);
         }

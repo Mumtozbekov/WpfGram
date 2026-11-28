@@ -7,6 +7,7 @@ using System.Windows.Input;
 
 using Telegram.Td.Api;
 
+using WpfGram.Extensions;
 using WpfGram.Helpers;
 using WpfGram.TgHandlers;
 using WpfGram.Utils;
@@ -56,18 +57,18 @@ namespace WpfGram.Controls
             {
                 sticker = st.Sticker;
                 if (st.IsPremium)
-                    GetPremiumAnimation(sticker.FullType);
+                    GetPremiumAnimation(sticker.FullType).Forget();
             }
             else if (content is MessageAnimatedEmoji anim)
                 sticker = anim.AnimatedEmoji.Sticker;
 
-            GetAnimationPath(sticker);
+            GetAnimationPath(sticker).Forget();
 
         }
 
 
 
-        private async void GetAnimationPath(Sticker? sticker)
+        private async Task GetAnimationPath(Sticker? sticker)
         {
             if (sticker != null)
             {
@@ -103,7 +104,7 @@ namespace WpfGram.Controls
                     AnimatedStickerPlayer.PlayAnimation();
             }
         }
-        private async void GetPremiumAnimation(StickerFullType fullType)
+        private async Task GetPremiumAnimation(StickerFullType fullType)
         {
 
             if (fullType is StickerFullTypeRegular regular && regular.PremiumAnimation is File file)

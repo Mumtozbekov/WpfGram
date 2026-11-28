@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Data;
@@ -23,7 +24,10 @@ namespace WpfGram.Converters
                 else
                     return null;
             }
-            catch (Exception ex) { }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[GetFirstCharacterConverter] {ex}");
+            }
             return null;
         }
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
