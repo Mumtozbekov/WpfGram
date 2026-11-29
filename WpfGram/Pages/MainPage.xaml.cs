@@ -34,9 +34,11 @@ namespace WpfGram.Pages
         private readonly WpfGram.Shell.ISettingsService? _settings;
 
         public MainPage(INavigationService navigationService, IPageService pageService, MainViewModel viewModel,
-            WpfGram.Shell.ISettingsService settings) : this()
+            WpfGram.Shell.ISettingsService settings, EmojiPanelViewModel emojiPanel) : this()
         {
             DataContext = viewModel;
+            EmojiPanelControl.DataContext = emojiPanel;
+            emojiPanel.EmojiPicked += InsertIntoComposer;
             _navigation = navigationService;
             _settings = settings;
             ChatListColumn.Width = new GridLength(WpfGram.Shell.AppSettings.ClampChatListWidth(settings.Current.ChatListWidth));
@@ -67,6 +69,43 @@ namespace WpfGram.Pages
                 messagesList.ScrollIntoView(message);
             }, DispatcherPriority.Loaded);
         }
+
+        #region Emoji panel
+
+        // StaysOpen=False closes the popup on the mouse down that also clicks the toggle; without this the
+        // click would open it again at once.
+        private long _emojiClosedAt;
+
+        private void EmojiButton_Click(object sender, RoutedEventArgs e)
+        {
+            bool justClosed = Environment.TickCount64 - _emojiClosedAt < 250;
+            EmojiPopup.IsOpen = !justClosed && !EmojiPopup.IsOpen;
+            EmojiButton.IsChecked = EmojiPopup.IsOpen;
+        }
+
+        private void EmojiPopup_Opened(object? sender, EventArgs e)
+        {
+            EmojiButton.IsChecked = true;
+            EmojiPanelControl.OnOpened();
+        }
+
+        private void EmojiPopup_Closed(object? sender, EventArgs e)
+        {
+            _emojiClosedAt = Environment.TickCount64;
+            EmojiButton.IsChecked = false;
+            EmojiPanelControl.OnClosed();
+        }
+
+        /// <summary>Puts <paramref name="text"/> at the caret (replacing a selection); the panel stays open.</summary>
+        private void InsertIntoComposer(string text)
+        {
+            int start = tbMessage.SelectionStart;
+            tbMessage.SelectedText = text;
+            tbMessage.CaretIndex = start + text.Length;
+            tbMessage.SelectionLength = 0;
+        }
+
+        #endregion
 
         private void FocusComposer()
         {

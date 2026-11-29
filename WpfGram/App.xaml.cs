@@ -300,6 +300,7 @@ namespace WpfGram
             services.AddSingleton<MainWindow>();
             services.AddSingleton<MainPage>();
             services.AddSingleton<MainViewModel>();
+            services.AddSingleton<EmojiPanelViewModel>();
 
             services.AddSingleton<AuthorizationPage>();
             services.AddSingleton<AuthorizationCodePage>();

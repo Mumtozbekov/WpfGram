@@ -747,4 +747,40 @@
   <data name="Error_ReactionFailed" xml:space="preserve">
     <value>Reaksiyani o'zgartirib bo'lmadi</value>
   </data>
+  <data name="Emoji_Search" xml:space="preserve">
+    <value>Emoji qidirish</value>
+  </data>
+  <data name="Emoji_NotFound" xml:space="preserve">
+    <value>Emoji topilmadi</value>
+  </data>
+  <data name="Emoji_Recent" xml:space="preserve">
+    <value>Oxirgi ishlatilganlar</value>
+  </data>
+  <data name="Emoji_Smileys" xml:space="preserve">
+    <value>Smayllar va his-tuyg'ular</value>
+  </data>
+  <data name="Emoji_People" xml:space="preserve">
+    <value>Odamlar</value>
+  </data>
+  <data name="Emoji_Nature" xml:space="preserve">
+    <value>Hayvonlar va tabiat</value>
+  </data>
+  <data name="Emoji_Food" xml:space="preserve">
+    <value>Ovqat va ichimliklar</value>
+  </data>
+  <data name="Emoji_Activity" xml:space="preserve">
+    <value>Faoliyat</value>
+  </data>
+  <data name="Emoji_Travel" xml:space="preserve">
+    <value>Sayohat va joylar</value>
+  </data>
+  <data name="Emoji_Objects" xml:space="preserve">
+    <value>Buyumlar</value>
+  </data>
+  <data name="Emoji_Symbols" xml:space="preserve">
+    <value>Belgilar</value>
+  </data>
+  <data name="Emoji_Flags" xml:space="preserve">
+    <value>Bayroqlar</value>
+  </data>
 </root>

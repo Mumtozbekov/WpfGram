@@ -704,11 +704,20 @@
                                              PreviewKeyDown="TbMessage_PreviewKeyDown"/>
                                     <TextBlock Style="{StaticResource Placeholder}" Margin="20,0,0,0" Text="{loc:Tr Composer_Placeholder}"
                                                Visibility="{Binding Text.Length, ElementName=tbMessage, Converter={converters:NonZeroToVisibilityConverter}, ConverterParameter=Invert}"/>
-                                    <Button Grid.Column="1" Style="{StaticResource WgIconButton}" Width="36" Height="36" Margin="0,0,4,4"
-                                            VerticalAlignment="Bottom" HorizontalAlignment="Right"
-                                            ToolTip="{loc:Tr Composer_Emoji}" AutomationProperties.Name="{loc:Tr Composer_Emoji}">
+                                    <ToggleButton x:Name="EmojiButton" Grid.Column="1" Style="{StaticResource WgIconButton}" Width="36" Height="36" Margin="0,0,4,4"
+                                                  VerticalAlignment="Bottom" HorizontalAlignment="Right" Click="EmojiButton_Click"
+                                                  ToolTip="{loc:Tr Composer_Emoji}" AutomationProperties.Name="{loc:Tr Composer_Emoji}">
                                         <ui:SymbolIcon Symbol="Emoji24"/>
-                                    </Button>
+                                    </ToggleButton>
+                                    <!-- Emoji panel: 360×420, radius 12, WgListBg, shadow; above the input, right edge on the
+                                         emoji button (the 12 px margin holds the shadow). -->
+                                    <Popup x:Name="EmojiPopup" Grid.Column="1" PlacementTarget="{Binding ElementName=EmojiButton}" Placement="Top"
+                                           HorizontalOffset="-336" VerticalOffset="8" AllowsTransparency="True" StaysOpen="False"
+                                           PopupAnimation="None" Opened="EmojiPopup_Opened" Closed="EmojiPopup_Closed">
+                                        <Border Style="{StaticResource WgPopupSurface}" Width="360" Height="420" Margin="12">
+                                            <controls:EmojiPanel x:Name="EmojiPanelControl"/>
+                                        </Border>
+                                    </Popup>
 
                                     <!-- While recording: red dot, time, and the slide-to-cancel hint over the input. -->
                                     <Grid Grid.ColumnSpan="2" Margin="18,0" Background="{DynamicResource WgInput}"

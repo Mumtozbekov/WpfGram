@@ -47,6 +47,7 @@
     <Compile Include="..\WpfGram\Utils\PeerColor.cs" Link="Shared\PeerColor.cs" />
     <Compile Include="..\WpfGram\Utils\MessageGrouping.cs" Link="Shared\MessageGrouping.cs" />
     <Compile Include="..\WpfGram\ViewModels\ReactionRules.cs" Link="Shared\ReactionRules.cs" />
+    <Compile Include="..\WpfGram\Emoji\EmojiCatalog.cs" Link="Shared\EmojiCatalog.cs" />
   </ItemGroup>
 
 </Project>

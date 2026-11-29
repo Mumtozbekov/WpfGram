@@ -47,6 +47,12 @@ namespace WpfGram.Shell
         /// <summary>Windows toasts for new messages (this computer only).</summary>
         public bool NotificationsEnabled { get; set; } = true;
 
+        /// <summary>
+        /// The emoji panel's "recent" row, newest first (at most <see cref="WpfGram.Emoji.RecentEmoji.Max"/>).
+        /// An array, not a list: <see cref="Clone"/> is shallow, so a change must assign a new one.
+        /// </summary>
+        public string[] RecentEmoji { get; set; } = Array.Empty<string>();
+
         /// <summary>Width of the chat list (GridSplitter), kept between starts.</summary>
         public double ChatListWidth { get; set; } = DefaultChatListWidth;
 

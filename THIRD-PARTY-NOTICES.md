@@ -17,6 +17,8 @@ packages.
 | System.Reflection.Emit 4.7.0, System.ValueTuple 4.5.0 (via CommunityToolkit.WinUI.Notifications) | | MIT |
 | WinRT.Runtime (C#/WinRT, part of the .NET SDK's Windows targeting) | | MIT |
 | Microsoft.Windows.SDK.NET (Windows SDK projection for the `net8.0-windows10.0.19041.0` target) | 10.0.19041.57 | [Windows SDK license](https://aka.ms/WinSDKLicenseURL) |
+| [SkiaSharp.HarfBuzz](https://github.com/mono/SkiaSharp), [HarfBuzzSharp](https://github.com/mono/SkiaSharp) (emoji shaping, via EmojiRendering) | 2.88.9 / 7.3.0.3 | MIT; the bundled native [HarfBuzz](https://github.com/harfbuzz/harfbuzz) is under the "Old MIT" license |
+| Emoji data in `Assets/Emoji/emoji.json`, generated from [Unicode emoji-test.txt](https://unicode.org/Public/emoji/15.1/emoji-test.txt) 15.1 | | [Unicode License v3](https://www.unicode.org/license.txt) |
 
 ## NAudio
 
