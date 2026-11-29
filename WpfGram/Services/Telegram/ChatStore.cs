@@ -69,6 +69,10 @@ namespace WpfGram.Services.Telegram
                     Update(u.ChatId, ChatChangeKind.ReadOutbox, c => c.LastReadOutboxMessageId = u.LastReadOutboxMessageId)),
                 router.Subscribe<TdApi.UpdateChatUnreadMentionCount>(u =>
                     Update(u.ChatId, ChatChangeKind.Unread, c => c.UnreadMentionCount = u.UnreadMentionCount)),
+                router.Subscribe<TdApi.UpdateChatUnreadReactionCount>(u =>
+                    Update(u.ChatId, ChatChangeKind.Unread, c => c.UnreadReactionCount = u.UnreadReactionCount)),
+                router.Subscribe<TdApi.UpdateMessageUnreadReactions>(u =>
+                    Update(u.ChatId, ChatChangeKind.Unread, c => c.UnreadReactionCount = u.UnreadReactionCount)),
                 router.Subscribe<TdApi.UpdateChatNotificationSettings>(u =>
                     Update(u.ChatId, ChatChangeKind.NotificationSettings, c => c.NotificationSettings = u.NotificationSettings)),
                 router.Subscribe<TdApi.UpdateChatDraftMessage>(u =>

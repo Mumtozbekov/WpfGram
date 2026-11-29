@@ -61,8 +61,9 @@ namespace WpfGram.ViewModels
 
         public MainViewModel(UpdateRouter router, ChatStore chatStore, UserStore userStore, ChatListRegistry chatLists, ChatViewModelFactory chatFactory, ITelegramClient client, MessageDialogs dialogs, ChatFolderStore folders,
             WpfGram.Media.AudioPlayerService player, WpfGram.Media.VoiceRecorderService recorder, FileStore files,
-            WpfGram.Shell.ForegroundState foreground, TdLifecycle lifecycle)
+            WpfGram.Shell.ForegroundState foreground, TdLifecycle lifecycle, ReactionService reactions)
         {
+            _reactionService = reactions;
             InitializeMedia(player, recorder, files);
             InitializeRead(foreground);
             InitializeSession(lifecycle);
@@ -83,6 +84,7 @@ namespace WpfGram.ViewModels
                 router.Subscribe<UpdateMessageSendFailed>(u => OnUi(() => FindChat(u.Message.ChatId)?.OnMessageSent(u.Message, u.OldMessageId, u.Error?.Message))),
                 router.Subscribe<UpdateMessageContent>(u => OnUi(() => FindChat(u.ChatId)?.OnMessageContentChanged(u.MessageId, u.NewContent))),
                 router.Subscribe<UpdateMessageEdited>(u => OnUi(() => FindChat(u.ChatId)?.OnMessageEdited(u.MessageId, u.EditDate))),
+                router.Subscribe<UpdateMessageInteractionInfo>(u => OnUi(() => FindChat(u.ChatId)?.OnInteractionInfoChanged(u.MessageId, u.InteractionInfo))),
                 // FromCache: only dropped from TDLib's cache, the message still exists. Not permanent:
                 // e.g. a message left the chat history after a reload; not a deletion either.
                 router.Subscribe<UpdateDeleteMessages>(u =>

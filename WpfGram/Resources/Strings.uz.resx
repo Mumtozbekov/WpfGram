@@ -738,4 +738,13 @@
     <value>ancha vaqtdan beri ko'rinmagan</value>
     <comment>CHECK</comment>
   </data>
+  <data name="Reaction_More" xml:space="preserve">
+    <value>Boshqa reaksiyalar</value>
+  </data>
+  <data name="ChatList_UnreadReactions" xml:space="preserve">
+    <value>Yangi reaksiyalar</value>
+  </data>
+  <data name="Error_ReactionFailed" xml:space="preserve">
+    <value>Reaksiyani o'zgartirib bo'lmadi</value>
+  </data>
 </root>

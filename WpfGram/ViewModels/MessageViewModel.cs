@@ -1,4 +1,6 @@
-﻿using System.Threading;
+﻿using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Threading;
 using System.Threading.Tasks;
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -53,6 +55,19 @@ namespace WpfGram.ViewModels
         private readonly UserStore? _users;
         private readonly ChatStore? _chats;
         private readonly FileStore? _files;
+        private readonly ReactionService? _reactions;
+
+        /// <summary>Reaction chips under the message (MessageInteractionInfo.Reactions, or my optimistic change).</summary>
+        public ObservableCollection<ReactionChipViewModel> Reactions { get; } = new();
+
+        /// <summary>What <see cref="Reactions"/> shows now, for the next optimistic toggle.</summary>
+        public IReadOnlyList<ReactionState> ReactionStates { get; private set; } = System.Array.Empty<ReactionState>();
+
+        [ObservableProperty]
+        private bool _hasReactions;
+
+        /// <summary>Only sent, ordinary messages take reactions.</summary>
+        public bool CanReact => !IsServiceMessage && SendState == MessageSendState.Sent && Message?.Id > 0;
 
         // Updates for a single message (read state, animated emoji clicks) are routed
         // MainViewModel -> ChatViewModel -> MessageViewModel, so no static event subscription here.
@@ -60,11 +75,12 @@ namespace WpfGram.ViewModels
         {
         }
         /// <summary>Use <see cref="MessageViewModelFactory"/> instead of calling this directly.</summary>
-        public MessageViewModel(Message message, Chat chat, UserStore users, ChatStore chats, FileStore files) : this()
+        public MessageViewModel(Message message, Chat chat, UserStore users, ChatStore chats, FileStore files, ReactionService? reactions = null) : this()
         {
             _users = users;
             _chats = chats;
             _files = files;
+            _reactions = reactions;
             _chat = chat;
             this.Message = message;
             this.Content = message.Content;
@@ -77,6 +93,56 @@ namespace WpfGram.ViewModels
                 GetMessageReplyTo(replyToMessage).Forget();
 
             IsRead = SendState == MessageSendState.Sent && chat.LastReadOutboxMessageId >= _message.Id;
+            ResetReactions();
+        }
+
+        /// <summary>UpdateMessageInteractionInfo: TDLib's reactions replace whatever was shown. UI thread only.</summary>
+        public void SetInteractionInfo(MessageInteractionInfo? info)
+        {
+            Message.InteractionInfo = info;
+            ResetReactions();
+        }
+
+        /// <summary>Shows the reactions TDLib last reported (also undoes an optimistic change that failed).</summary>
+        public void ResetReactions() => ShowReactions(ReactionService.ToStates(Message?.InteractionInfo));
+
+        /// <summary>
+        /// Makes the chips match <paramref name="states"/>, reusing the chip of a reaction that stays (no
+        /// flicker, avatars kept). UI thread only.
+        /// </summary>
+        public void ShowReactions(IReadOnlyList<ReactionState> states)
+        {
+            ReactionStates = states;
+            bool isChannel = Chat?.Type is ChatTypeSupergroup { IsChannel: true };
+            for (int i = 0; i < states.Count; i++)
+            {
+                var state = states[i];
+                int existing = -1;
+                for (int j = i; j < Reactions.Count; j++)
+                {
+                    if (Reactions[j].Key == state.Key)
+                    {
+                        existing = j;
+                        break;
+                    }
+                }
+                ReactionChipViewModel chip;
+                if (existing >= 0)
+                {
+                    chip = Reactions[existing];
+                    if (existing != i)
+                        Reactions.Move(existing, i);
+                }
+                else
+                {
+                    chip = new ReactionChipViewModel(state.Key, _reactions);
+                    Reactions.Insert(i, chip);
+                }
+                chip.Update(state, isChannel);
+            }
+            while (Reactions.Count > states.Count)
+                Reactions.RemoveAt(Reactions.Count - 1);
+            HasReactions = states.Count > 0;
         }
 
         /// <summary>TDLib sets EditDate when the message was edited (UpdateMessageEdited).</summary>
@@ -156,6 +222,8 @@ namespace WpfGram.ViewModels
             else if (!string.IsNullOrEmpty(error))
                 SendError = error;
             IsRead = SendState == MessageSendState.Sent && Chat != null && Chat.LastReadOutboxMessageId >= message.Id;
+            ResetReactions();
+            OnPropertyChanged(nameof(CanReact));
         }
 
         /// <summary>UpdateMessageContent: new text, caption or media. UI thread only.</summary>

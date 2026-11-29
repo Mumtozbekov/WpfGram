@@ -411,8 +411,16 @@
                                                                          Visibility="{Binding Action, Converter={converters:NullableToVisibilityConverter}}"/>
                                             </Grid>
 
-                                            <!-- Unread badge (muted: grey); pin when pinned and nothing is unread. -->
-                                            <Grid Grid.Row="1" Grid.Column="1" Margin="8,3,0,0" VerticalAlignment="Center">
+                                            <!-- Heart: unread reactions to my messages. Unread badge (muted: grey); pin when pinned and
+                                                 nothing is unread. -->
+                                            <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Margin="8,3,0,0" VerticalAlignment="Center">
+                                            <Border Style="{StaticResource WgBadge}" Background="{DynamicResource WgDanger}" Padding="0" Margin="0,0,4,0"
+                                                    ToolTip="{loc:Tr ChatList_UnreadReactions}" AutomationProperties.Name="{loc:Tr ChatList_UnreadReactions}"
+                                                    Visibility="{Binding UnreadReactionCount, Converter={converters:NonZeroToVisibilityConverter}}">
+                                                <ui:SymbolIcon Symbol="Heart16" Filled="True" FontSize="13" Foreground="{DynamicResource WgOnAccent}"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <Grid>
                                                 <ui:SymbolIcon Symbol="Pin20" FontSize="16" Foreground="{DynamicResource WgTextMuted}">
                                                     <ui:SymbolIcon.Style>
                                                         <Style TargetType="ui:SymbolIcon">
@@ -442,6 +450,7 @@
                                                     <TextBlock Text="{Binding UnreadCount}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>
                                             </Grid>
+                                            </StackPanel>
                                         </Grid>
                                     </Grid>
                                 </DataTemplate>

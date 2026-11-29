@@ -4,7 +4,9 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 using Telegram.Td.Api;
@@ -12,6 +14,7 @@ using Telegram.Td.Api;
 using Wpf.Ui.Controls;
 
 using WpfGram.Converters;
+using WpfGram.Extensions;
 using WpfGram.Utils;
 using WpfGram.ViewModels;
 
@@ -115,22 +118,32 @@ namespace WpfGram.Controls
 
         private ItemsControl? _list;
         private bool _groupingQueued;
+        private Border? _bgBorder;
 
         public MessageBubble()
         {
             InitializeComponent();
             Loaded += (_, _) => AttachToList();
             Unloaded += (_, _) => DetachFromList();
-            DataContextChanged += (_, _) => UpdateGrouping();
+            DataContextChanged += (_, _) =>
+            {
+                CloseReactionPopup();
+                UpdateGrouping();
+            };
             // WPF raises ContextMenuOpening only for an element that has a ContextMenu; it is filled there.
             ContextMenu = new ContextMenu();
             ContextMenuOpening += OnContextMenuOpening;
+            MouseEnter += OnBubbleMouseEnter;
+            MouseLeave += OnBubbleMouseLeave;
+            MouseDoubleClick += OnBubbleDoubleClick;
+            Unloaded += (_, _) => CloseReactionPopup();
         }
         public override void OnApplyTemplate()
         {
             base.OnApplyTemplate();
 
             ContentBorder = GetTemplateChild(nameof(ContentBorder)) as Border;
+            _bgBorder = GetTemplateChild("BgBorder") as Border;
 
             _message = DataContext as MessageViewModel;
             if (_message != null)
@@ -316,6 +329,30 @@ namespace WpfGram.Controls
             var actions = message.Actions;
             menu.Items.Clear();
 
+            // First row: the quick reactions (filled when TDLib answers; hidden if the message takes none).
+            if (message.CanReact)
+            {
+                var picker = new ReactionPicker();
+                var host = new System.Windows.Controls.MenuItem { Header = picker, Visibility = Visibility.Collapsed };
+                host.SetResourceReference(StyleProperty, "WgMenuHostItem");
+                var separator = new Separator { Visibility = Visibility.Collapsed };
+                menu.Items.Add(host);
+                menu.Items.Add(separator);
+                picker.Picked += key =>
+                {
+                    menu.IsOpen = false;
+                    main.ToggleReactionAsync(message, key).Forget();
+                };
+                LoadPickerAsync().Forget();
+
+                async System.Threading.Tasks.Task LoadPickerAsync()
+                {
+                    await picker.LoadAsync(main.Reactions, message.Message.ChatId, message.Message.Id);
+                    if (picker.HasReactions && menu.IsOpen)
+                        host.Visibility = separator.Visibility = Visibility.Visible;
+                }
+            }
+
             void Add(MessageActions action, string header, SymbolRegular icon, ICommand command)
             {
                 if (!actions.HasFlag(action))
@@ -339,5 +376,203 @@ namespace WpfGram.Controls
                 menu.Items.Add(new Separator());
             Add(MessageActions.Delete, WpfGram.Localization.L.Tr("Action_Delete"), SymbolRegular.Delete20, main.DeleteCommand);
         }
+
+        #region Reactions
+
+        // Hovering this long over a message opens the quick-reaction popup; leaving for CloseDelay closes it.
+        private static readonly TimeSpan HoverDelay = TimeSpan.FromMilliseconds(650);
+        private static readonly TimeSpan CloseDelay = TimeSpan.FromMilliseconds(300);
+
+        private DispatcherTimer? _hoverTimer;
+        private DispatcherTimer? _closeTimer;
+        private Popup? _reactionPopup;
+        private ScrollViewer? _popupScroll;
+        private Window? _popupWindow;
+
+        private static MainViewModel? Main()
+        {
+            try
+            {
+                return App.GetRequiredService<MainViewModel>();
+            }
+            catch (InvalidOperationException ex)
+            {
+                Debug.WriteLine($"[MessageBubble] No MainViewModel: {ex.Message}");
+                return null;
+            }
+        }
+
+        private void ReactionChip_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.DataContext is ReactionChipViewModel chip && DataContext is MessageViewModel message)
+                Main()?.ToggleReactionAsync(message, chip.Key).Forget();
+        }
+
+        // Double click toggles the default reaction, except on things that use the click themselves.
+        private void OnBubbleDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ChangedButton != MouseButton.Left || DataContext is not MessageViewModel message || !message.CanReact
+                || IsInsideInteractive(e.OriginalSource as DependencyObject))
+                return;
+            e.Handled = true;
+            Main()?.ToggleDefaultReactionAsync(message).Forget();
+        }
+
+        private bool IsInsideInteractive(DependencyObject? source)
+        {
+            for (var d = source; d != null && d != this;
+                 d = d is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d))
+            {
+                if (d is ButtonBase or System.Windows.Documents.Hyperlink or TextBoxBase or RangeBase)
+                    return true;
+            }
+            return false;
+        }
+
+        private void OnBubbleMouseEnter(object sender, MouseEventArgs e)
+        {
+            _closeTimer?.Stop();
+            if (_reactionPopup != null || DataContext is not MessageViewModel { CanReact: true })
+                return;
+            _hoverTimer ??= CreateTimer(HoverDelay, () => OpenReactionPopup().Forget());
+            _hoverTimer.Start();
+        }
+
+        private void OnBubbleMouseLeave(object sender, MouseEventArgs e)
+        {
+            _hoverTimer?.Stop();
+            ScheduleClose();
+        }
+
+        private void ScheduleClose()
+        {
+            if (_reactionPopup == null)
+                return;
+            _closeTimer ??= CreateTimer(CloseDelay, () =>
+            {
+                if (!IsMouseOver && _reactionPopup?.Child?.IsMouseOver != true)
+                    CloseReactionPopup();
+            });
+            _closeTimer.Stop();
+            _closeTimer.Start();
+        }
+
+        private DispatcherTimer CreateTimer(TimeSpan interval, Action tick)
+        {
+            var timer = new DispatcherTimer(DispatcherPriority.Input, Dispatcher) { Interval = interval };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                tick();
+            };
+            return timer;
+        }
+
+        /// <summary>The quick-reaction strip above the bubble (left for incoming, right for outgoing).</summary>
+        private async System.Threading.Tasks.Task OpenReactionPopup()
+        {
+            if (DataContext is not MessageViewModel message || !message.CanReact || !IsMouseOver || _bgBorder == null)
+                return;
+            var main = Main();
+            if (main == null)
+                return;
+
+            var picker = new ReactionPicker();
+            // 12 px margin: room for the shadow inside the transparent popup.
+            var surface = new Border { Child = picker, Padding = new Thickness(6, 4, 6, 4), Margin = new Thickness(12) };
+            surface.SetResourceReference(StyleProperty, "WgPopupSurface");
+            surface.MouseLeave += (_, _) => ScheduleClose();
+            surface.MouseEnter += (_, _) => _closeTimer?.Stop();
+
+            bool outgoing = message.Message.IsOutgoing;
+            var popup = new Popup
+            {
+                Child = surface,
+                AllowsTransparency = true,
+                StaysOpen = true,
+                PlacementTarget = _bgBorder,
+                Placement = PlacementMode.Custom,
+                // Above the bubble, aligned with its left (incoming) or right (outgoing) edge, the shadow margin
+                // taken off; below it when there is no room above.
+                CustomPopupPlacementCallback = (popupSize, targetSize, _) =>
+                {
+                    double x = outgoing ? targetSize.Width - popupSize.Width + 12 : -12;
+                    return new[]
+                    {
+                        new CustomPopupPlacement(new System.Windows.Point(x, -popupSize.Height + 8), PopupPrimaryAxis.Horizontal),
+                        new CustomPopupPlacement(new System.Windows.Point(x, targetSize.Height - 8), PopupPrimaryAxis.Horizontal),
+                    };
+                },
+            };
+            picker.Picked += key =>
+            {
+                CloseReactionPopup();
+                main.ToggleReactionAsync(message, key).Forget();
+            };
+            // "More" makes the popup taller: place it again so it still ends at the bubble.
+            picker.SizeMayChange += () => Dispatcher.InvokeAsync(() =>
+            {
+                popup.HorizontalOffset += 0.01;
+                popup.HorizontalOffset -= 0.01;
+            }, DispatcherPriority.Loaded);
+
+            CloseReactionPopup();
+            _reactionPopup = popup;
+            await picker.LoadAsync(main.Reactions, message.Message.ChatId, message.Message.Id);
+            // The mouse left meanwhile, another message took the bubble, or the message takes no reactions.
+            if (!ReferenceEquals(_reactionPopup, popup) || !picker.HasReactions || !ReferenceEquals(DataContext, message) || !IsMouseOver)
+            {
+                if (ReferenceEquals(_reactionPopup, popup))
+                    _reactionPopup = null;
+                return;
+            }
+
+            popup.IsOpen = true;
+            // Scrolling the list or leaving the window would leave the popup floating over another message.
+            _popupScroll = FindAncestor<ScrollViewer>(this);
+            if (_popupScroll != null)
+                _popupScroll.ScrollChanged += OnListScrolled;
+            _popupWindow = Window.GetWindow(this);
+            if (_popupWindow != null)
+                _popupWindow.Deactivated += OnWindowDeactivated;
+        }
+
+        private void OnListScrolled(object sender, ScrollChangedEventArgs e)
+        {
+            if (e.VerticalChange != 0)
+                CloseReactionPopup();
+        }
+
+        private void OnWindowDeactivated(object? sender, EventArgs e) => CloseReactionPopup();
+
+        private void CloseReactionPopup()
+        {
+            _hoverTimer?.Stop();
+            _closeTimer?.Stop();
+            if (_popupScroll != null)
+                _popupScroll.ScrollChanged -= OnListScrolled;
+            if (_popupWindow != null)
+                _popupWindow.Deactivated -= OnWindowDeactivated;
+            _popupScroll = null;
+            _popupWindow = null;
+            if (_reactionPopup != null)
+            {
+                _reactionPopup.IsOpen = false;
+                _reactionPopup.Child = null;
+                _reactionPopup = null;
+            }
+        }
+
+        private static T? FindAncestor<T>(DependencyObject start) where T : DependencyObject
+        {
+            for (var d = VisualTreeHelper.GetParent(start); d != null; d = VisualTreeHelper.GetParent(d))
+            {
+                if (d is T found)
+                    return found;
+            }
+            return null;
+        }
+
+        #endregion
     }
 }

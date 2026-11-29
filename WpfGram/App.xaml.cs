@@ -140,6 +140,7 @@ namespace WpfGram
             serviceProvider.GetRequiredService<ChatStore>().Reset();
             serviceProvider.GetRequiredService<UserStore>().Reset();
             serviceProvider.GetRequiredService<FileStore>().Reset();
+            serviceProvider.GetRequiredService<ReactionService>().Reset();
             serviceProvider.GetRequiredService<UnreadCounter>().Reset();
             serviceProvider.GetRequiredService<NotificationService>().Reset();
             serviceProvider.GetRequiredService<WpfGram.Media.AudioPlayerService>().Stop();
@@ -283,6 +284,7 @@ namespace WpfGram
             services.AddSingleton<UserStore>();
             services.AddSingleton<ChatStore>();
             services.AddSingleton<FileStore>();
+            services.AddSingleton<ReactionService>();
             services.AddSingleton<ChatFolderStore>();
             services.AddSingleton<WpfGram.Media.AudioPlayerService>();
             services.AddSingleton<WpfGram.Media.VoiceRecorderService>();

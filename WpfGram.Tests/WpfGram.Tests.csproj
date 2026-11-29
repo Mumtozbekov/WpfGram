@@ -46,6 +46,7 @@
     <Compile Include="..\WpfGram\Localization\Languages.cs" Link="Shared\Languages.cs" />
     <Compile Include="..\WpfGram\Utils\PeerColor.cs" Link="Shared\PeerColor.cs" />
     <Compile Include="..\WpfGram\Utils\MessageGrouping.cs" Link="Shared\MessageGrouping.cs" />
+    <Compile Include="..\WpfGram\ViewModels\ReactionRules.cs" Link="Shared\ReactionRules.cs" />
   </ItemGroup>
 
 </Project>

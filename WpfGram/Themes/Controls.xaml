@@ -2,7 +2,9 @@
      folder rail and chat list items. Colours only through Wg tokens (DynamicResource); all state changes are
      instant (no animation), so "reduce animations" needs nothing here. -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:utils="clr-namespace:WpfGram.Utils"
+                    xmlns:converters="clr-namespace:WpfGram.Converters">
 
     <!-- Keyboard focus: 2 px WgAccent ring. WPF shows FocusVisualStyle only for keyboard focus, never after a click. -->
     <Style x:Key="WgFocusVisual">
@@ -196,5 +198,63 @@
     <!-- Rounded input field: WgInput. No focus ring (it would also show after a click); the caret marks focus. -->
     <Style x:Key="WgInputField" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource WgInput}"/>
+    </Style>
+
+    <!-- Floating surface (reaction picker, emoji/sticker panel): WgListBg, WgBorder, radius 12, 8 dp shadow.
+         Its popup needs AllowsTransparency and a margin around it for the shadow. -->
+    <Style x:Key="WgPopupSurface" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource WgListBg}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource WgBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Effect" Value="{Binding Source={x:Static utils:Elevation.Dp8}, Converter={x:Static converters:ShadowConverter.Instance}}"/>
+    </Style>
+
+    <!-- Reaction chip under a message: 28 px, radius 14, the bubble's inner background; chosen by me =
+         WgSelected with a WgAccentText border. The DataContext is a ReactionChipViewModel. -->
+    <Style x:Key="WgReactionChip" TargetType="ButtonBase">
+        <Setter Property="Height" Value="28"/>
+        <Setter Property="MinWidth" Value="44"/>
+        <Setter Property="Margin" Value="0,4,6,0"/>
+        <Setter Property="Padding" Value="8,0,10,0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Foreground" Value="{DynamicResource WgText}"/>
+        <Setter Property="FontSize" Value="{DynamicResource WgFontSizeSmall}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource WgFocusVisual}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ButtonBase">
+                    <Border x:Name="Bg" CornerRadius="14" BorderThickness="1.5" BorderBrush="Transparent"
+                            Padding="{TemplateBinding Padding}"
+                            Background="{Binding Path=(utils:BubbleTheme.InnerBackground), RelativeSource={RelativeSource TemplatedParent}}">
+                        <ContentPresenter VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource WgBorder}"/>
+                        </Trigger>
+                        <DataTrigger Binding="{Binding IsChosen}" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource WgSelected}"/>
+                            <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource WgAccentText}"/>
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- A context menu row that hosts a control (the quick-reaction strip) instead of a command: no
+         highlight, no icon column, the menu stays open until the control closes it. -->
+    <Style x:Key="WgMenuHostItem" TargetType="MenuItem">
+        <Setter Property="StaysOpenOnClick" Value="True"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <ContentPresenter ContentSource="Header" Margin="4,2,4,4"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 </ResourceDictionary>

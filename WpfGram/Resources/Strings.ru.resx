@@ -723,4 +723,13 @@
   <data name="Status_LongAgo" xml:space="preserve">
     <value>был(а) давно</value>
   </data>
+  <data name="Reaction_More" xml:space="preserve">
+    <value>Другие реакции</value>
+  </data>
+  <data name="ChatList_UnreadReactions" xml:space="preserve">
+    <value>Новые реакции</value>
+  </data>
+  <data name="Error_ReactionFailed" xml:space="preserve">
+    <value>Не удалось изменить реакцию</value>
+  </data>
 </root>

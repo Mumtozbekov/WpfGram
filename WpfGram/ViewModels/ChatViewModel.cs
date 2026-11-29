@@ -52,6 +52,9 @@ namespace WpfGram.ViewModels
 
         public int UnreadCount => Chat?.UnreadCount ?? 0;
 
+        /// <summary>Reactions to my messages not seen yet: a heart badge in the chat list.</summary>
+        public int UnreadReactionCount => Chat?.UnreadReactionCount ?? 0;
+
         /// <summary>The draft text (Chat.DraftMessage), shown in the chat list as "Qoralama: ...".</summary>
         public string? DraftText =>
             (Chat?.DraftMessage?.InputMessageText as InputMessageText)?.Text?.Text is { Length: > 0 } text
@@ -116,6 +119,7 @@ namespace WpfGram.ViewModels
                     break;
                 case ChatChangeKind.Unread:
                     OnPropertyChanged(nameof(UnreadCount));
+                    OnPropertyChanged(nameof(UnreadReactionCount));
                     break;
                 case ChatChangeKind.NotificationSettings:
                     OnPropertyChanged(nameof(IsMuted));
@@ -343,6 +347,13 @@ namespace WpfGram.ViewModels
         {
             if (_messages.TryGet(messageId, out var vm))
                 vm.SetContent(content);
+        }
+
+        /// <summary>UpdateMessageInteractionInfo (reactions, views, replies). UI thread only.</summary>
+        public void OnInteractionInfoChanged(long messageId, MessageInteractionInfo? info)
+        {
+            if (_messages.TryGet(messageId, out var vm))
+                vm.SetInteractionInfo(info);
         }
 
         /// <summary>UpdateMessageEdited. UI thread only.</summary>

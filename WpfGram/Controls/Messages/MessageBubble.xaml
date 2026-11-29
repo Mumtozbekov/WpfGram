@@ -9,6 +9,7 @@
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:vm="clr-namespace:WpfGram.ViewModels"
              xmlns:utils="clr-namespace:WpfGram.Utils"
+             xmlns:emoji="clr-namespace:EmojiRendering;assembly=EmojiRendering"
              mc:Ignorable="d"
              d:DesignHeight="200" d:DesignWidth="500">
     <!-- Grouping (avatar, sender name, corner radii, spacing, date separator) is computed from the neighbouring
@@ -69,6 +70,56 @@
                                     <StackPanel>
                                         <local:MessageHeader/>
                                         <Border x:Name="ContentBorder"/>
+                                        <!-- Reactions: emoji + count, or up to 3 mini avatars in small chats. Click toggles mine. -->
+                                        <ItemsControl x:Name="ReactionsBar" ItemsSource="{Binding Reactions}" Focusable="False" Margin="0,2,0,0"
+                                                      Visibility="{Binding HasReactions, Converter={StaticResource BoolToVisibilityConverter}}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type vm:ReactionChipViewModel}">
+                                                    <Button Style="{StaticResource WgReactionChip}" Click="ReactionChip_Click"
+                                                            AutomationProperties.Name="{Binding Emoji}">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Grid Width="18" Height="18" VerticalAlignment="Center">
+                                                                <emoji:EmojiTextBlock Text="{Binding Emoji}" FontSize="15"
+                                                                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                <Image Source="{Binding CustomEmojiPath, TargetNullValue={x:Null}}" RenderOptions.BitmapScalingMode="Fant"/>
+                                                            </Grid>
+                                                            <TextBlock Text="{Binding CountText}" Margin="5,0,0,0" VerticalAlignment="Center"
+                                                                       Visibility="{Binding ShowAvatars, Converter={converters:InverseBoolToVisibilityConverter}}"/>
+                                                            <ItemsControl ItemsSource="{Binding Senders}" Margin="6,0,0,0" Focusable="False" VerticalAlignment="Center"
+                                                                          Visibility="{Binding ShowAvatars, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                                <ItemsControl.ItemsPanel>
+                                                                    <ItemsPanelTemplate>
+                                                                        <StackPanel Orientation="Horizontal"/>
+                                                                    </ItemsPanelTemplate>
+                                                                </ItemsControl.ItemsPanel>
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate DataType="{x:Type vm:ReactionSenderViewModel}">
+                                                                        <!-- 18 px avatars overlapping by 4 px. -->
+                                                                        <Grid Width="18" Height="18" Margin="0,0,-4,0" ToolTip="{Binding Name}">
+                                                                            <Ellipse Fill="{Binding Id, Converter={converters:IdToColorConverter}}"/>
+                                                                            <TextBlock Text="{Binding Name, Converter={converters:GetFirstCharacterConverter}}"
+                                                                                       Foreground="{DynamicResource WgOnAccent}" FontSize="9" FontWeight="SemiBold"
+                                                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                            <Image Source="{Binding Photo, TargetNullValue={x:Null}}" Stretch="UniformToFill"
+                                                                                   RenderOptions.BitmapScalingMode="Fant">
+                                                                                <Image.Clip>
+                                                                                    <EllipseGeometry Center="9,9" RadiusX="9" RadiusY="9"/>
+                                                                                </Image.Clip>
+                                                                            </Image>
+                                                                        </Grid>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </StackPanel>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
                                         <!-- Footer: "tahrirlangan · 20:38", ✓✓ for outgoing messages. -->
                                         <StackPanel x:Name="Footer" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,2,0,0"
                                                     TextElement.FontSize="{DynamicResource WgFontSizeMeta}"

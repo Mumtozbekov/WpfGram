@@ -714,4 +714,13 @@
   <data name="Status_LongAgo" xml:space="preserve">
     <value>last seen a long time ago</value>
   </data>
+  <data name="Reaction_More" xml:space="preserve">
+    <value>More reactions</value>
+  </data>
+  <data name="ChatList_UnreadReactions" xml:space="preserve">
+    <value>New reactions</value>
+  </data>
+  <data name="Error_ReactionFailed" xml:space="preserve">
+    <value>Could not change the reaction</value>
+  </data>
 </root>
