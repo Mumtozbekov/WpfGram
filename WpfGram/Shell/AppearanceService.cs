@@ -10,9 +10,6 @@ namespace WpfGram.Shell
     /// </summary>
     public sealed class AppearanceService
     {
-        /// <summary>Application resource with the message text size (DynamicResource in the message templates).</summary>
-        public const string MessageFontSizeKey = "MessageFontSize";
-
         private readonly ISettingsService _settings;
         private readonly ThemeService _theme;
 
@@ -59,7 +56,35 @@ namespace WpfGram.Shell
         /// <summary>The main window: in System mode the theme follows Windows through it.</summary>
         public void Attach(Window mainWindow) => _theme.Attach(mainWindow);
 
-        private static void ApplyTextSize(MessageTextSize size) =>
-            Application.Current.Resources[MessageFontSizeKey] = AppSettings.FontSizeFor(size);
+        // Sizes of Themes/Typography.xaml before scaling, read once.
+        private static System.Collections.Generic.Dictionary<string, double>? _baseSizes;
+
+        /// <summary>
+        /// Scales every WgFontSize* of Themes/Typography.xaml: the scaled values go into the application
+        /// resources themselves, which take precedence over the merged dictionary, and DynamicResource users
+        /// follow at once.
+        /// </summary>
+        private static void ApplyTextSize(MessageTextSize size)
+        {
+            var resources = Application.Current.Resources;
+            if (_baseSizes == null)
+            {
+                _baseSizes = new();
+                foreach (var dictionary in resources.MergedDictionaries)
+                {
+                    if (dictionary.Source?.OriginalString.EndsWith("/Typography.xaml", System.StringComparison.Ordinal) != true)
+                        continue;
+                    foreach (var key in dictionary.Keys)
+                    {
+                        if (key is string name && name.StartsWith("WgFontSize", System.StringComparison.Ordinal) && dictionary[key] is double value)
+                            _baseSizes[name] = value;
+                    }
+                }
+            }
+
+            double scale = AppSettings.FontScaleFor(size);
+            foreach (var (key, value) in _baseSizes)
+                resources[key] = System.Math.Round(value * scale * 2) / 2; // half pixels: crisp text
+        }
     }
 }

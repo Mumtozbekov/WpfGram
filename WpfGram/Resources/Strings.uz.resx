@@ -118,9 +118,6 @@
   <data name="Drawer_Settings" xml:space="preserve">
     <value>Sozlamalar</value>
   </data>
-  <data name="Search_Placeholder" xml:space="preserve">
-    <value>Qidirish (Ctrl+K)</value>
-  </data>
   <data name="Search_Chats" xml:space="preserve">
     <value>Chatlar</value>
   </data>
@@ -696,5 +693,49 @@
   </data>
   <data name="Logout_Failed" xml:space="preserve">
     <value>Akkauntdan chiqib bo'lmadi</value>
+  </data>
+  <data name="Rail_Menu" xml:space="preserve">
+    <value>Menyu</value>
+  </data>
+  <data name="ChatList_Width" xml:space="preserve">
+    <value>Chatlar ro'yxati kengligi</value>
+  </data>
+  <data name="ChatList_You" xml:space="preserve">
+    <value>Siz: </value>
+  </data>
+  <data name="ChatHeader_Info" xml:space="preserve">
+    <value>Chat ma'lumotlari</value>
+  </data>
+  <data name="ChatHeader_More" xml:space="preserve">
+    <value>Boshqa amallar</value>
+  </data>
+  <data name="Composer_Emoji" xml:space="preserve">
+    <value>Emoji</value>
+  </data>
+  <data name="Code_Copy" xml:space="preserve">
+    <value>Kodni nusxalash</value>
+  </data>
+  <data name="Status_Online" xml:space="preserve">
+    <value>onlayn</value>
+  </data>
+  <data name="Status_Recently" xml:space="preserve">
+    <value>yaqinda bo'lgan</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Status_LastSeen" xml:space="preserve">
+    <value>oxirgi marta {0}</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Status_LastWeek" xml:space="preserve">
+    <value>shu hafta ichida bo'lgan</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Status_LastMonth" xml:space="preserve">
+    <value>shu oy ichida bo'lgan</value>
+    <comment>CHECK</comment>
+  </data>
+  <data name="Status_LongAgo" xml:space="preserve">
+    <value>ancha vaqtdan beri ko'rinmagan</value>
+    <comment>CHECK</comment>
   </data>
 </root>

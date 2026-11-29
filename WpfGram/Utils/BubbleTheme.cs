@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Media;
 
 namespace WpfGram.Utils
@@ -14,6 +14,15 @@ namespace WpfGram.Utils
         public static readonly DependencyProperty InnerBackgroundProperty = DependencyProperty.RegisterAttached(
             "InnerBackground", typeof(Brush), typeof(BubbleTheme),
             new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits));
+
+        /// <summary>Secondary text inside a bubble (file size, voice duration): WgMeta / WgBubbleOutMeta.</summary>
+        public static readonly DependencyProperty MetaForegroundProperty = DependencyProperty.RegisterAttached(
+            "MetaForeground", typeof(Brush), typeof(BubbleTheme),
+            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits));
+
+        public static Brush? GetMetaForeground(DependencyObject d) => (Brush?)d.GetValue(MetaForegroundProperty);
+
+        public static void SetMetaForeground(DependencyObject d, Brush? value) => d.SetValue(MetaForegroundProperty, value);
 
         public static Brush? GetInnerBackground(DependencyObject d) => (Brush?)d.GetValue(InnerBackgroundProperty);
 

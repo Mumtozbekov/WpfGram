@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Globalization;
 using System.Windows.Data;
 using System.Windows.Markup;
@@ -60,6 +60,7 @@ namespace WpfGram.Localization
             {
                 "Time" => RelativeDate.Time(time, loc.Culture),
                 "DayAndTime" => RelativeDate.DayAndTime(time, DateTime.Now, loc.Culture, loc.DateLabels),
+                "Day" => RelativeDate.Day(time, DateTime.Now, loc.Culture, loc.DateLabels), // date separator
                 _ => RelativeDate.ForChatList(time, DateTime.Now, loc.Culture, loc.DateLabels),
             };
         }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -46,6 +46,20 @@ namespace WpfGram.Shell
 
         /// <summary>Windows toasts for new messages (this computer only).</summary>
         public bool NotificationsEnabled { get; set; } = true;
+
+        /// <summary>Width of the chat list (GridSplitter), kept between starts.</summary>
+        public double ChatListWidth { get; set; } = DefaultChatListWidth;
+
+        public const double DefaultChatListWidth = 340;
+        public const double MinChatListWidth = 320;
+        public const double MaxChatListWidth = 420;
+
+        /// <summary>A stored width within the allowed range (a hand-edited file may hold anything).</summary>
+        public static double ClampChatListWidth(double width) =>
+            double.IsFinite(width) ? Math.Clamp(width, MinChatListWidth, MaxChatListWidth) : DefaultChatListWidth;
+
+        /// <summary>Factor for every WgFontSize* of Themes/Typography.xaml: 13/15/17 relative to Normal.</summary>
+        public static double FontScaleFor(MessageTextSize size) => FontSizeFor(size) / FontSizeFor(MessageTextSize.Normal);
 
         /// <summary>Font size of message text for <paramref name="size"/>.</summary>
         public static double FontSizeFor(MessageTextSize size) => size switch

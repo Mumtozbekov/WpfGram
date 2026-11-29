@@ -117,9 +117,6 @@
   <data name="Drawer_Settings" xml:space="preserve">
     <value>Настройки</value>
   </data>
-  <data name="Search_Placeholder" xml:space="preserve">
-    <value>Поиск (Ctrl+K)</value>
-  </data>
   <data name="Search_Chats" xml:space="preserve">
     <value>Чаты</value>
   </data>
@@ -686,5 +683,44 @@
   </data>
   <data name="Logout_Failed" xml:space="preserve">
     <value>Не удалось выйти из аккаунта</value>
+  </data>
+  <data name="Rail_Menu" xml:space="preserve">
+    <value>Меню</value>
+  </data>
+  <data name="ChatList_Width" xml:space="preserve">
+    <value>Ширина списка чатов</value>
+  </data>
+  <data name="ChatList_You" xml:space="preserve">
+    <value>Вы: </value>
+  </data>
+  <data name="ChatHeader_Info" xml:space="preserve">
+    <value>Информация о чате</value>
+  </data>
+  <data name="ChatHeader_More" xml:space="preserve">
+    <value>Ещё</value>
+  </data>
+  <data name="Composer_Emoji" xml:space="preserve">
+    <value>Эмодзи</value>
+  </data>
+  <data name="Code_Copy" xml:space="preserve">
+    <value>Копировать код</value>
+  </data>
+  <data name="Status_Online" xml:space="preserve">
+    <value>в сети</value>
+  </data>
+  <data name="Status_Recently" xml:space="preserve">
+    <value>был(а) недавно</value>
+  </data>
+  <data name="Status_LastSeen" xml:space="preserve">
+    <value>был(а) {0}</value>
+  </data>
+  <data name="Status_LastWeek" xml:space="preserve">
+    <value>был(а) на этой неделе</value>
+  </data>
+  <data name="Status_LastMonth" xml:space="preserve">
+    <value>был(а) в этом месяце</value>
+  </data>
+  <data name="Status_LongAgo" xml:space="preserve">
+    <value>был(а) давно</value>
   </data>
 </root>

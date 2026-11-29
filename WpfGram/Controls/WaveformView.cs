@@ -13,8 +13,11 @@ namespace WpfGram.Controls
     /// </summary>
     public sealed class WaveformView : FrameworkElement
     {
-        private const double BarWidth = 2.5;
-        private const double BarGap = 1.5;
+        // Design: 3 px bars, 2 px apart, radius 2 (1.5 is the most a 3 px bar can round), at most 26 px tall.
+        private const double BarWidth = 3;
+        private const double BarGap = 2;
+        private const double BarRadius = 1.5;
+        private const double MaxBarHeight = 26;
         private const double MinBarHeight = 2;
 
         public static readonly DependencyProperty ValuesProperty = DependencyProperty.Register(
@@ -67,7 +70,7 @@ namespace WpfGram.Controls
         }
 
         protected override Size MeasureOverride(Size availableSize) =>
-            new(double.IsInfinity(availableSize.Width) ? 200 : availableSize.Width, 24);
+            new(double.IsInfinity(availableSize.Width) ? 200 : availableSize.Width, MaxBarHeight);
 
         protected override void OnRender(DrawingContext dc)
         {
@@ -84,7 +87,7 @@ namespace WpfGram.Controls
                 double x = i * (BarWidth + BarGap);
                 double h = Math.Max(MinBarHeight, bars[i] * height);
                 var rect = new Rect(x, (height - h) / 2, BarWidth, h);
-                dc.DrawRoundedRectangle(x + BarWidth / 2 <= playedUntil ? PlayedBrush : RemainingBrush, null, rect, 1, 1);
+                dc.DrawRoundedRectangle(x + BarWidth / 2 <= playedUntil ? PlayedBrush : RemainingBrush, null, rect, BarRadius, BarRadius);
             }
         }
 

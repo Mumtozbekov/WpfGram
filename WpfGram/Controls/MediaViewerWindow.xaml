@@ -73,14 +73,6 @@
             HorizontalAlignment="Left"
             x:Name="imageList" >
             <controls:CenteredListBox.Resources>
-                <Storyboard x:Key="SlideRight"
-                    FillBehavior="Stop"
-                    Duration="0:0:0.5">
-                    <DoubleAnimation 
-                             Storyboard.TargetProperty="(RenderTransform).(TranslateTransform.X)"
-                             Duration="0:0:0.2" />
-
-                </Storyboard>
                 <Style TargetType="{x:Type ListBoxItem}">
                     <Setter Property="Width" Value="57"/>
                     <Setter Property="Height" Value="82"/>

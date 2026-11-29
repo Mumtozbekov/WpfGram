@@ -1,0 +1,29 @@
+<!-- Typography of the design system. Sizes are the "Normal" text size: Shell/AppearanceService scales every
+     WgFontSize* (Settings → text size: 13/15/17 ÷ 15) and puts the result into the application resources,
+     so use them with DynamicResource. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- Segoe UI Variable (Windows 11); Segoe UI where it is missing. -->
+    <FontFamily x:Key="WgFontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="WgFontFamilyMono">Cascadia Mono, Consolas</FontFamily>
+
+    <!-- Folder names on the rail, "Ctrl K" hint -->
+    <sys:Double x:Key="WgFontSizeCaption">11</sys:Double>
+    <!-- Time in a bubble -->
+    <sys:Double x:Key="WgFontSizeMeta">11.5</sys:Double>
+    <!-- Time in the chat list, badges -->
+    <sys:Double x:Key="WgFontSizeSmall">12</sys:Double>
+    <!-- Chat status, pills, reply quote, inline code -->
+    <sys:Double x:Key="WgFontSizeSecondary">12.5</sys:Double>
+    <!-- Title bar, sender name, reply panel -->
+    <sys:Double x:Key="WgFontSizeLabel">13</sys:Double>
+    <!-- Last message in the chat list -->
+    <sys:Double x:Key="WgFontSizePreview">13.5</sys:Double>
+    <!-- Message text, input -->
+    <sys:Double x:Key="WgFontSizeBody">14</sys:Double>
+    <!-- Chat name (list and header) -->
+    <sys:Double x:Key="WgFontSizeTitle">15</sys:Double>
+    <!-- First letter of a 50 px avatar -->
+    <sys:Double x:Key="WgFontSizeAvatar">18</sys:Double>
+</ResourceDictionary>

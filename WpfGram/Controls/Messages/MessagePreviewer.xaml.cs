@@ -49,6 +49,9 @@ namespace WpfGram.Controls
             OnDataContextChanged(null, new DependencyPropertyChangedEventArgs());
         }
 
+        // A preview is one line: TDLib separates lines with "\n" (Environment.NewLine is "\r\n" on Windows).
+        private static string OneLine(string text) => text.Trim().Replace("\r\n", " ").Replace('\n', ' ');
+
         private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
             //Content.Foreground = Resources["SecondaryForeground"] as SolidColorBrush;
@@ -63,7 +66,7 @@ namespace WpfGram.Controls
 
                     break;
                 case TdApi.MessageVideo mv:
-                    Content.Text = string.IsNullOrEmpty(mv.Caption.Text) ? " " + WpfGram.Localization.L.Tr("Kind_Video") : mv.Caption.Text.Trim().Replace(Environment.NewLine, " ");
+                    Content.Text = string.IsNullOrEmpty(mv.Caption.Text) ? " " + WpfGram.Localization.L.Tr("Kind_Video") : OneLine(mv.Caption.Text);
                     MediaPreview.Source = mv.Video.Minithumbnail?.Data.ToImage();
                     MediaPreview.Visibility = Visibility.Visible;
                     //Content.Foreground = Resources["LinksForeground"] as SolidColorBrush;
@@ -89,7 +92,7 @@ namespace WpfGram.Controls
                     //Content.Foreground = Resources["LinksForeground"] as SolidColorBrush;
                     break;
                 case TdApi.MessageText mt:
-                    Content.Text = mt.Text.Text.Trim().Replace(Environment.NewLine, " ");
+                    Content.Text = OneLine(mt.Text.Text);
                     break;
                 case TdApi.MessageAnimatedEmoji ma:
                     Content.Text = ma.Emoji;

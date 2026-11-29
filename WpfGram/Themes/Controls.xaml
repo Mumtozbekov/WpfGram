@@ -1,0 +1,200 @@
+<!-- Shared styles of the design system: icon buttons, the accent round button, focus ring, pills, badges,
+     folder rail and chat list items. Colours only through Wg tokens (DynamicResource); all state changes are
+     instant (no animation), so "reduce animations" needs nothing here. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Keyboard focus: 2 px WgAccent ring. WPF shows FocusVisualStyle only for keyboard focus, never after a click. -->
+    <Style x:Key="WgFocusVisual">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Border Margin="-2" BorderThickness="2" CornerRadius="10" SnapsToDevicePixels="True"
+                            BorderBrush="{DynamicResource WgAccent}"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="WgFocusVisualRound">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Ellipse Margin="-2" StrokeThickness="2" Stroke="{DynamicResource WgAccent}"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Round icon button (44×44 unless sized): WgTextMuted icon; hover/pressed WgSelected. -->
+    <Style x:Key="WgIconButton" TargetType="ButtonBase">
+        <Setter Property="Width" Value="44"/>
+        <Setter Property="Height" Value="44"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Foreground" Value="{DynamicResource WgTextMuted}"/>
+        <Setter Property="FontSize" Value="20"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource WgFocusVisualRound}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ButtonBase">
+                    <Grid Background="Transparent">
+                        <Ellipse x:Name="Bg" Fill="Transparent"/>
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bg" Property="Fill" Value="{DynamicResource WgSelected}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bg" Property="Fill" Value="{DynamicResource WgSelected}"/>
+                        </Trigger>
+                        <Trigger Property="ToggleButton.IsChecked" Value="True">
+                            <Setter TargetName="Bg" Property="Fill" Value="{DynamicResource WgSelected}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource WgAccentText}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.4"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 44 px round accent button (send / mic, play): 8% darker on hover and press. -->
+    <Style x:Key="WgAccentRoundButton" TargetType="ButtonBase">
+        <Setter Property="Width" Value="44"/>
+        <Setter Property="Height" Value="44"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Foreground" Value="{DynamicResource WgOnAccent}"/>
+        <Setter Property="FontSize" Value="20"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource WgFocusVisualRound}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ButtonBase">
+                    <Grid>
+                        <Ellipse x:Name="Bg" Fill="{DynamicResource WgAccent}"/>
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bg" Property="Fill" Value="{DynamicResource WgAccentPressed}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bg" Property="Fill" Value="{DynamicResource WgAccentPressed}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Date separator and service message: centred pill. -->
+    <Style x:Key="WgPillBorder" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource WgPill}"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="12,4"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource WgPillText}"/>
+        <Setter Property="TextElement.FontSize" Value="{DynamicResource WgFontSizeSecondary}"/>
+    </Style>
+
+    <!-- Unread count: 22 px, accent; muted chats use WgMutedBadge (set by the user of the style). -->
+    <Style x:Key="WgBadge" TargetType="Border">
+        <Setter Property="MinWidth" Value="22"/>
+        <Setter Property="Height" Value="22"/>
+        <Setter Property="CornerRadius" Value="11"/>
+        <Setter Property="Padding" Value="7,0"/>
+        <Setter Property="Background" Value="{DynamicResource WgAccent}"/>
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource WgOnAccent}"/>
+        <Setter Property="TextElement.FontSize" Value="{DynamicResource WgFontSizeSmall}"/>
+        <Setter Property="TextElement.FontWeight" Value="SemiBold"/>
+    </Style>
+
+    <!-- Folder on the rail: 64×60, radius 12; selected = WgRailSelected + WgAccentText. -->
+    <Style x:Key="WgRailItem" TargetType="ListBoxItem">
+        <Setter Property="Width" Value="64"/>
+        <Setter Property="Height" Value="60"/>
+        <Setter Property="Margin" Value="0,2"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Foreground" Value="{DynamicResource WgTextMuted}"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource WgFocusVisual}"/>
+        <Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="Bg" Background="Transparent" CornerRadius="12">
+                        <ContentPresenter/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource WgSelected}"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource WgRailSelected}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource WgAccentText}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Chat in the list: padding 10×8, radius 12, 8 px from the sides; hover = WgSelected at 50%. -->
+    <Style x:Key="WgChatListItem" TargetType="ListViewItem">
+        <Setter Property="Margin" Value="8,1"/>
+        <Setter Property="Padding" Value="10,8"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource WgFocusVisual}"/>
+        <Setter Property="AutomationProperties.Name" Value="{Binding Chat.Title}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListViewItem">
+                    <Border x:Name="Bg" Background="Transparent" CornerRadius="12" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource WgSelectedHover}"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource WgSelected}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Borderless text box for the rounded input fields (search, composer); the field draws the background. -->
+    <Style x:Key="WgBareTextBox" TargetType="TextBox">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Foreground" Value="{DynamicResource WgText}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource WgText}"/>
+        <Setter Property="SelectionBrush" Value="{DynamicResource WgAccent}"/>
+        <Setter Property="FontSize" Value="{DynamicResource WgFontSizeBody}"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <ScrollViewer x:Name="PART_ContentHost" Focusable="False" Background="Transparent"
+                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                  HorizontalScrollBarVisibility="Hidden"
+                                  VerticalScrollBarVisibility="{TemplateBinding VerticalScrollBarVisibility}"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Rounded input field: WgInput. No focus ring (it would also show after a click); the caret marks focus. -->
+    <Style x:Key="WgInputField" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource WgInput}"/>
+    </Style>
+</ResourceDictionary>

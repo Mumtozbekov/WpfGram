@@ -4,7 +4,6 @@
              xmlns:local="clr-namespace:WpfGram" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:utils ="clr-namespace:WpfGram.Utils"
              xmlns:controls="clr-namespace:WpfGram.Controls"
-             xmlns:sys="clr-namespace:System;assembly=mscorlib"
              Startup="OnStartup">
     <Application.Resources>
         <ResourceDictionary>
@@ -12,6 +11,8 @@
                 <ui:ThemesDictionary Theme="Dark" />
                 <!-- Colour tokens: this slot is swapped by Shell/ThemeService (Colors.Light.xaml / Colors.Dark.xaml). -->
                 <ResourceDictionary Source="pack://application:,,,/WpfGram;component/Themes/Colors.Dark.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/WpfGram;component/Themes/Typography.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/WpfGram;component/Themes/Controls.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/WpfGram;component/Themes/Generic.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/WpfGram;component/Themes/DataTemplates.xaml" />
                 <ui:ControlsDictionary  />
@@ -19,8 +20,6 @@
 
             </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
-            <!-- Message text size; replaced from the settings at start-up (Shell/AppearanceService). -->
-            <sys:Double x:Key="MessageFontSize">15</sys:Double>
             <Style TargetType="controls:PhoneTextBox"
                     BasedOn="{StaticResource DefaultTextBoxStyle}" />
 

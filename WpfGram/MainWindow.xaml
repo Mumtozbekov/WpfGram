@@ -10,37 +10,37 @@
         WindowBackdropType="None"
         Background="{DynamicResource WgWindowBg}"
         Foreground="{DynamicResource WgText}"
+        FontFamily="{DynamicResource WgFontFamily}"
         utils:BubbleTheme.InnerBackground="{DynamicResource WgCodeBg}"
         WindowCornerPreference="Round"
         WindowStartupLocation="CenterScreen"
-        Title="WpfGram" Height="450" Width="800">
-    <Grid Cursor="">
+        Title="WpfGram" Height="720" Width="1180" MinWidth="760" MinHeight="480">
+    <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="auto"/>
+            <RowDefinition Height="40"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="242"/>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
 
+        <!-- Title bar: 40 px, WgWindowBg; logo in a 22×22 accent square and "WpfGram". The WPF-UI TitleBar
+             behind it provides dragging and the window buttons. -->
+        <ui:TitleBar x:Name="TitleBar" Height="40" Title=""/>
+        <StackPanel Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
+            <Border Width="22" Height="22" CornerRadius="6" Background="{DynamicResource WgAccent}">
+                <ui:SymbolIcon Symbol="Chat16" Filled="True" FontSize="14" Foreground="{DynamicResource WgOnAccent}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <TextBlock Text="WpfGram" Margin="10,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"
+                       FontSize="{DynamicResource WgFontSizeLabel}" Foreground="{DynamicResource WgText}"/>
+        </StackPanel>
 
-        <ui:TitleBar
-        x:Name="TitleBar"
-        Title="{Binding ViewModel.ApplicationTitle}"
-        Grid.Column="1" >
-            <!--<ui:TitleBar.Icon>
-            <ui:ImageIcon Source="pack://application:,,,/Resources/DOLogo.png" />
-        </ui:TitleBar.Icon>-->
-        </ui:TitleBar>
-        <Frame Name="RootFrame" Grid.Row="1" Grid.ColumnSpan="3"/>
-        <ui:NavigationView 
-                           IsBackButtonVisible="Collapsed" 
+        <Frame Name="RootFrame" Grid.Row="1"/>
+        <ui:NavigationView Grid.Row="1" x:Name="RootNavigation"
+                           IsBackButtonVisible="Collapsed"
                            IsPaneToggleVisible="False"
                            IsPaneOpen="False" PaneDisplayMode="Bottom"
-                           IsPaneVisible="False" Grid.RowSpan="2" Grid.ColumnSpan="2"  x:Name="RootNavigation"/>
-        
+                           IsPaneVisible="False"/>
+
         <!-- Host for ContentDialogs (delete, forward): must cover the whole window so they are centred. -->
-        <ContentPresenter x:Name="RootContentDialog" Grid.Row="0" Grid.RowSpan="2" Grid.ColumnSpan="2" Panel.ZIndex="100" />
+        <ContentPresenter x:Name="RootContentDialog" Grid.RowSpan="2" Panel.ZIndex="100" />
     </Grid>
 </ui:FluentWindow>

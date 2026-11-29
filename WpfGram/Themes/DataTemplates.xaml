@@ -21,16 +21,6 @@
         x:Key="IsEqualConverter" />
     <converters:MessageHasTextConverter
         x:Key="messageHasText" />
-
-    <Storyboard x:Key="playAnim">
-        <DoubleAnimation 
-             Storyboard.TargetProperty="(Slider.Value)"
-             
-             To="100"
-                AutoReverse="False" 
-                
-             Duration="00:00:04" />
-    </Storyboard>
     <Style x:Key="SliderRepeatButton" TargetType="RepeatButton">
         <Setter Property="SnapsToDevicePixels" Value="true" />
         <Setter Property="OverridesDefaultStyle" Value="true" />

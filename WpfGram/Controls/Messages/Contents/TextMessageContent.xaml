@@ -18,7 +18,7 @@
                             TextWrapping="Wrap"
                             Name="tbContent"
                             Foreground="{DynamicResource WgText}"
-                            FontSize="{DynamicResource MessageFontSize}"
+                            FontSize="{DynamicResource WgFontSizeBody}"
                             Margin="0"
                             rendering:FormattedTextView.Text="{Binding Content.Text}" />
                     </ControlTemplate>

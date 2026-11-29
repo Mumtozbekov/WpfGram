@@ -7,48 +7,40 @@
              xmlns:emoji="clr-namespace:EmojiRendering;assembly=EmojiRendering" 
              xmlns:converters="clr-namespace:WpfGram.Converters" 
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:utils="clr-namespace:WpfGram.Utils"
              mc:Ignorable="d" 
              Visibility="{Binding RelativeSource={RelativeSource AncestorType=local:MessageBubble},Path=ShowBackground,Converter={StaticResource BoolToVisibilityConverter}}"
              d:DesignHeight="450" d:DesignWidth="800">
 
     <UserControl.Template>
         <ControlTemplate TargetType="UserControl">
-            <StackPanel Margin="8,5,14,4">
-                <emoji:EmojiTextBlock Name="tbSenderName" Visibility="{Binding Message.IsOutgoing, Converter={converters:InverseBoolToVisibilityConverter}}" 
-                                 Text="{Binding SenderName}" FontSize="16"
-                                 FontWeight="SemiBold"
-                                 converters:PeerName.Id="{Binding SenderId}"/>
-                <Grid Visibility="{Binding Message.ReplyTo,Converter={converters:NonZeroToVisibilityConverter}}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <!-- Reply background: the sender colour at 10% opacity. Opacity is set on this element
-                         rather than binding inside a SolidColorBrush, which has no governing element. -->
-                    <Border Grid.ColumnSpan="2" CornerRadius="4" Opacity="0.1"
-                            Background="{DynamicResource WgAccentText}"/>
-                    <Border Grid.ColumnSpan="2" Name="repluBg" BorderThickness="3,0,0,0"
-                            BorderBrush="{DynamicResource WgAccentText}"
-                            CornerRadius="4" />
-                    <!--<Rectangle Width="2"   Margin="0" RadiusX="0" Grid.Row="0" RadiusY="4" Fill="{Binding ReplyToMessage.SenderId,Converter={converters:IdToColorConverter}}"/>-->
-                    <StackPanel Grid.Column="1" Margin="6,3" VerticalAlignment="Center" >
-
-                        <emoji:EmojiTextBlock TextTrimming="CharacterEllipsis"
-                               Text="{Binding ReplyToUserName}"
-                               Grid.Column="1"
-                               FontSize="16"
-                               TextWrapping="WrapWithOverflow"
-                               Foreground="{DynamicResource WgAccentText}"/>
-                        <local:MessagePreviewer 
-                               DataContext="{Binding ReplyToMessage.Content}"
-                               Grid.Column="1"
-                               Padding="0"
-                               MaxHeight="40"
-                               Foreground="{DynamicResource WgText}"/>
-                    </StackPanel>
-
-
-                </Grid>
+            <StackPanel>
+                <!-- Sender name: groups only, first message of a run (MessageBubble.ShowSenderName); 13 px SemiBold. -->
+                <emoji:EmojiTextBlock Name="tbSenderName" Margin="0,0,0,2"
+                                      Visibility="{Binding ShowSenderName, RelativeSource={RelativeSource AncestorType=local:MessageBubble}, Converter={StaticResource BoolToVisibilityConverter}}"
+                                      Text="{Binding SenderName}" FontSize="{DynamicResource WgFontSizeLabel}" FontWeight="SemiBold"
+                                      TextTrimming="CharacterEllipsis"
+                                      converters:PeerName.Id="{Binding SenderId}"/>
+                <!-- Reply quote: inner background (WgCodeBg, outgoing: WgBubbleOutInner), radius 6, 3 px accent bar. -->
+                <Border Margin="0,2,0,6" CornerRadius="6" ClipToBounds="True"
+                        Background="{Binding (utils:BubbleTheme.InnerBackground), RelativeSource={RelativeSource Self}}"
+                        Visibility="{Binding Message.ReplyTo, Converter={converters:NullableToVisibilityConverter}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="3"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Rectangle Fill="{DynamicResource WgAccentText}"/>
+                        <StackPanel Grid.Column="1" Margin="8,4,10,5">
+                            <emoji:EmojiTextBlock Text="{Binding ReplyToUserName}" TextTrimming="CharacterEllipsis"
+                                                  FontSize="{DynamicResource WgFontSizeSecondary}" FontWeight="SemiBold"
+                                                  Foreground="{DynamicResource WgAccentText}"/>
+                            <local:MessagePreviewer DataContext="{Binding ReplyToMessage.Content}" Padding="0" MaxHeight="20"
+                                                    FontSize="{DynamicResource WgFontSizeSecondary}"
+                                                    Foreground="{DynamicResource WgText}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
             </StackPanel>
         </ControlTemplate>
     </UserControl.Template>

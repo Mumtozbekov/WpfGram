@@ -614,6 +614,9 @@ namespace WpfGram.Controls
         private void UpdateVisualStates(bool? useTransitions = null)
         {
             var anyOpen = IsTopDrawerOpen || IsLeftDrawerOpen || IsBottomDrawerOpen || IsRightDrawerOpen;
+            // Windows "Animation effects" off (SystemParameters.ClientAreaAnimation): open and close instantly.
+            if (!SystemParameters.ClientAreaAnimation)
+                useTransitions = false;
 
             VisualStateManager.GoToState(this,
                 !anyOpen ? TemplateAllDrawersAllClosedStateName : TemplateAllDrawersAnyOpenStateName, useTransitions ?? !TransitionAssist.GetDisableTransitions(this));

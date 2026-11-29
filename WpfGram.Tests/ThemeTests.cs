@@ -100,13 +100,40 @@ public class ThemeTokenTests
     }
 
     /// <summary>
+    /// All resources share one namespace: a style named like a colour token would replace the brush
+    /// (Controls.xaml is merged later) and crash any Background="{DynamicResource ...}" that uses it.
+    /// </summary>
+    [Fact]
+    public void Style_and_typography_keys_do_not_reuse_token_keys()
+    {
+        foreach (string file in new[] { "Typography.xaml", "Controls.xaml" })
+        {
+            foreach (var e in XDocument.Load(Path.Combine(AppDir, "Themes", file)).Root!.Elements())
+            {
+                if ((string?)e.Attribute(X + "Key") is { } key)
+                    Assert.False(Light.ContainsKey(key), $"{file}: {key} is also a colour token");
+            }
+        }
+    }
+
+    /// <summary>
     /// A {DynamicResource WgXxx} with a typo fails silently (the element just has no colour), so every Wg
-    /// key used in XAML or C# must exist in the token files.
+    /// key used in XAML or C# must exist in the token, typography or style files.
     /// </summary>
     [Fact]
     public void Every_used_token_exists()
     {
         var used = new Regex(@"(?:Resource\s+|ResourceReference\([^,]+,\s*""|FindResource\(""|Brush\(""|"")(Wg[A-Za-z0-9]+)\b");
+        // Colour tokens, typography and the shared styles.
+        var known = new HashSet<string>(Light.Keys);
+        foreach (string file in new[] { "Typography.xaml", "Controls.xaml" })
+        {
+            foreach (var e in XDocument.Load(Path.Combine(AppDir, "Themes", file)).Root!.Elements())
+            {
+                if ((string?)e.Attribute(X + "Key") is { } key)
+                    known.Add(key);
+            }
+        }
         var missing = new List<string>();
         foreach (var file in Directory.EnumerateFiles(AppDir, "*.*", SearchOption.AllDirectories)
                      .Where(f => f.EndsWith(".xaml") || f.EndsWith(".cs"))
@@ -117,9 +144,9 @@ public class ThemeTokenTests
             foreach (Match m in used.Matches(File.ReadAllText(file)))
             {
                 string key = m.Groups[1].Value;
-                if (key.StartsWith("WgFontSize") || key.StartsWith("WgFont") || key == "WgSenderName")
-                    continue; // typography (Themes/Typography.xaml) and the name prefix used in code
-                if (!Light.ContainsKey(key))
+                if (key is "WgSenderName" or "WgFontSize")
+                    continue; // prefixes: PeerColor adds the number, AppearanceService scans WgFontSize*
+                if (!known.Contains(key))
                     missing.Add($"{Path.GetRelativePath(AppDir, file)}: {key}");
             }
         }

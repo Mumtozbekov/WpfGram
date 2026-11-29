@@ -1,14 +1,18 @@
 ﻿using System;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 
 using Telegram.Td.Api;
 
 using Wpf.Ui.Controls;
 
+using WpfGram.Converters;
+using WpfGram.Utils;
 using WpfGram.ViewModels;
 
 namespace WpfGram.Controls
@@ -51,9 +55,73 @@ namespace WpfGram.Controls
         public static readonly DependencyProperty ShowFooterProperty =
             DependencyProperty.Register("ShowFooter", typeof(bool), typeof(MessageBubble), new PropertyMetadata(true));
 
+        // --- Grouping with the neighbouring messages (computed by UpdateGrouping) ---
+
+        /// <summary>Incoming message in a group: the 40 px avatar column is kept, so the bubbles line up.</summary>
+        public bool ShowAvatarSlot
+        {
+            get => (bool)GetValue(ShowAvatarSlotProperty);
+            set => SetValue(ShowAvatarSlotProperty, value);
+        }
+
+        public static readonly DependencyProperty ShowAvatarSlotProperty =
+            DependencyProperty.Register(nameof(ShowAvatarSlot), typeof(bool), typeof(MessageBubble), new PropertyMetadata(false));
+
+        /// <summary>Sender name above the text: first message of a group's run from one sender.</summary>
+        public bool ShowSenderName
+        {
+            get => (bool)GetValue(ShowSenderNameProperty);
+            set => SetValue(ShowSenderNameProperty, value);
+        }
+
+        public static readonly DependencyProperty ShowSenderNameProperty =
+            DependencyProperty.Register(nameof(ShowSenderName), typeof(bool), typeof(MessageBubble), new PropertyMetadata(false));
+
+        /// <summary>A date separator above this message (first message of a day).</summary>
+        public bool StartsDay
+        {
+            get => (bool)GetValue(StartsDayProperty);
+            set => SetValue(StartsDayProperty, value);
+        }
+
+        public static readonly DependencyProperty StartsDayProperty =
+            DependencyProperty.Register(nameof(StartsDay), typeof(bool), typeof(MessageBubble), new PropertyMetadata(false));
+
+        /// <summary>Incoming 14,14,14,4 (a continuation: 4,14,14,14); outgoing 14,14,4,14.</summary>
+        public CornerRadius BubbleCornerRadius
+        {
+            get => (CornerRadius)GetValue(BubbleCornerRadiusProperty);
+            set => SetValue(BubbleCornerRadiusProperty, value);
+        }
+
+        public static readonly DependencyProperty BubbleCornerRadiusProperty =
+            DependencyProperty.Register(nameof(BubbleCornerRadius), typeof(CornerRadius), typeof(MessageBubble),
+                new PropertyMetadata(new CornerRadius(14, 14, 14, 4)));
+
+        /// <summary>6 px above a new group, 3 px between messages of one group.</summary>
+        public Thickness GroupSpacing
+        {
+            get => (Thickness)GetValue(GroupSpacingProperty);
+            set => SetValue(GroupSpacingProperty, value);
+        }
+
+        public static readonly DependencyProperty GroupSpacingProperty =
+            DependencyProperty.Register(nameof(GroupSpacing), typeof(Thickness), typeof(MessageBubble),
+                new PropertyMetadata(new Thickness(0, 6, 0, 0)));
+
+        private static readonly CornerRadius IncomingFirst = new(14, 14, 14, 4);
+        private static readonly CornerRadius IncomingContinued = new(4, 14, 14, 14);
+        private static readonly CornerRadius Outgoing = new(14, 14, 4, 14);
+
+        private ItemsControl? _list;
+        private bool _groupingQueued;
+
         public MessageBubble()
         {
             InitializeComponent();
+            Loaded += (_, _) => AttachToList();
+            Unloaded += (_, _) => DetachFromList();
+            DataContextChanged += (_, _) => UpdateGrouping();
             // WPF raises ContextMenuOpening only for an element that has a ContextMenu; it is filled there.
             ContextMenu = new ContextMenu();
             ContextMenuOpening += OnContextMenuOpening;
@@ -141,6 +209,80 @@ namespace WpfGram.Controls
                     //default:
                     //    return element.FindResource("unsupportedMessage") as DataTemplate;
             }
+        }
+
+        // The list holding this bubble: a message added or removed next to it changes its grouping.
+        private void AttachToList()
+        {
+            DetachFromList();
+            var container = ItemsControl.ContainerFromElement(null, this);
+            _list = container != null ? ItemsControl.ItemsControlFromItemContainer(container) : null;
+            if (_list != null)
+                CollectionChangedEventManager.AddHandler(_list.Items, OnListChanged);
+            UpdateGrouping();
+        }
+
+        private void DetachFromList()
+        {
+            if (_list != null)
+                CollectionChangedEventManager.RemoveHandler(_list.Items, OnListChanged);
+            _list = null;
+        }
+
+        private void OnListChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (_groupingQueued)
+                return;
+            _groupingQueued = true; // a page of history arrives as many single inserts
+            Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
+            {
+                _groupingQueued = false;
+                UpdateGrouping();
+            });
+        }
+
+        private static GroupFacts Facts(MessageViewModel vm)
+        {
+            var message = vm.Message;
+            long sender = message?.SenderId switch
+            {
+                MessageSenderUser user => user.UserId,
+                MessageSenderChat chat => chat.ChatId,
+                _ => 0,
+            };
+            var date = DateTimeOffset.FromUnixTimeSeconds(message?.Date ?? 0).LocalDateTime;
+            return new GroupFacts(sender, message?.IsOutgoing == true, vm.IsServiceMessage, date);
+        }
+
+        /// <summary>Name, avatar, corners and spacing from the messages above and below (newest first in the list).</summary>
+        private void UpdateGrouping()
+        {
+            if (DataContext is not MessageViewModel vm || vm.Message == null)
+                return;
+
+            var position = GroupPosition.Single with { StartsDay = true };
+            if (_list != null)
+            {
+                var items = _list.Items;
+                int index = items.IndexOf(vm);
+                if (index >= 0)
+                {
+                    GroupFacts? older = index + 1 < items.Count && items[index + 1] is MessageViewModel o ? Facts(o) : null;
+                    GroupFacts? newer = index > 0 && items[index - 1] is MessageViewModel n ? Facts(n) : null;
+                    position = MessageGrouping.Compute(older, Facts(vm), newer);
+                }
+            }
+
+            bool outgoing = vm.Message.IsOutgoing;
+            bool service = vm.IsServiceMessage;
+            bool inGroupChat = !outgoing && !service && IsGroupChatConverter.IsGroup(vm.Chat);
+
+            StartsDay = position.StartsDay;
+            ShowAvatarSlot = inGroupChat;
+            ShowPhoto = inGroupChat && position.IsLast;
+            ShowSenderName = inGroupChat && position.IsFirst;
+            BubbleCornerRadius = outgoing ? Outgoing : position.IsFirst ? IncomingFirst : IncomingContinued;
+            GroupSpacing = new Thickness(0, position.IsFirst ? 6 : 3, 0, 0);
         }
 
         // Built when opened, so the items follow the message's current state (pending -> sent, edited...).

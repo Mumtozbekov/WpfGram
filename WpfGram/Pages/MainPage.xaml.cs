@@ -31,11 +31,15 @@ namespace WpfGram.Pages
             InitializeComponent();
         }
         private readonly INavigationService? _navigation;
+        private readonly WpfGram.Shell.ISettingsService? _settings;
 
-        public MainPage(INavigationService navigationService, IPageService pageService, MainViewModel viewModel) : this()
+        public MainPage(INavigationService navigationService, IPageService pageService, MainViewModel viewModel,
+            WpfGram.Shell.ISettingsService settings) : this()
         {
             DataContext = viewModel;
             _navigation = navigationService;
+            _settings = settings;
+            ChatListColumn.Width = new GridLength(WpfGram.Shell.AppSettings.ClampChatListWidth(settings.Current.ChatListWidth));
             //navigationService.SetNavigationControl(NavigationStore);
             viewModel.ComposerFocusRequested += FocusComposer;
             viewModel.SearchFocusRequested += FocusSearch;
@@ -234,6 +238,13 @@ namespace WpfGram.Pages
         }
 
         #endregion
+
+        // The chat list width (320–420 px) is kept between starts.
+        private void ChatListSplitter_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e)
+        {
+            double width = WpfGram.Shell.AppSettings.ClampChatListWidth(ChatListColumn.ActualWidth);
+            _settings?.Update(s => s.ChatListWidth = width);
+        }
 
         private void ListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {

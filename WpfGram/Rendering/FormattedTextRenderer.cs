@@ -43,7 +43,9 @@ public static class FormattedTextRenderer
     private const string CodeTextKey = "WgCodeText";
     private const string SpoilerKey = "WgTextMuted";
 
-    private static readonly FontFamily Monospace = new("Cascadia Mono, Consolas, Courier New");
+    // Themes/Typography.xaml: Cascadia Mono / Consolas, 12.5 px (scaled with the text size setting).
+    private const string MonospaceKey = "WgFontFamilyMono";
+    private const string CodeFontSizeKey = "WgFontSizeSecondary";
 
     public static IReadOnlyList<Inline> Render(TdApi.FormattedText? formattedText, FormattedTextRenderOptions? options = null)
     {
@@ -120,20 +122,26 @@ public static class FormattedTextRenderer
         }
         else
         {
-            content.FontFamily = Monospace;
+            content.SetResourceReference(TextElement.FontFamilyProperty, MonospaceKey);
+            content.SetResourceReference(TextElement.FontSizeProperty, CodeFontSizeKey);
             content.SetResourceReference(TextElement.ForegroundProperty, CodeTextKey);
+            content.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
+            content.LineHeight = 19; // 1.5 × 12.5 px
             string code = string.Concat(segments.Select(s => s.Text));
 
+            // Copy icon button; its name is what screen readers announce, the tooltip also shows the language.
+            string copyName = WpfGram.Localization.L.Tr("Code_Copy");
             var copy = new Button
             {
-                Content = "Copy",
-                FontSize = 11,
-                Padding = new Thickness(6, 1, 6, 1),
+                Content = new Wpf.Ui.Controls.SymbolIcon { Symbol = Wpf.Ui.Controls.SymbolRegular.Copy20, FontSize = 16 },
+                Width = 28,
+                Height = 28,
                 HorizontalAlignment = HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Top,
-                Cursor = Cursors.Hand,
-                ToolTip = block.Type is TdApi.TextEntityTypePreCode { Language.Length: > 0 } pre ? pre.Language : null,
+                ToolTip = block.Type is TdApi.TextEntityTypePreCode { Language.Length: > 0 } pre ? $"{copyName} ({pre.Language})" : copyName,
             };
+            copy.SetResourceReference(FrameworkElement.StyleProperty, "WgIconButton");
+            System.Windows.Automation.AutomationProperties.SetName(copy, copyName);
             copy.Click += (_, _) => CopyToClipboard(code);
 
             var grid = new Grid();
@@ -146,8 +154,8 @@ public static class FormattedTextRenderer
 
             border = new Border
             {
-                CornerRadius = new CornerRadius(4),
-                Padding = new Thickness(8, 6, 8, 6),
+                CornerRadius = new CornerRadius(8),
+                Padding = new Thickness(12, 10, 8, 10),
                 Margin = new Thickness(0, 2, 0, 2),
                 Child = grid,
             };
@@ -195,7 +203,8 @@ public static class FormattedTextRenderer
                     (decorations ??= new TextDecorationCollection()).Add(TextDecorations.Strikethrough);
                     break;
                 case TdApi.TextEntityTypeCode:
-                    run.FontFamily = Monospace;
+                    run.SetResourceReference(TextElement.FontFamilyProperty, MonospaceKey);
+                    run.SetResourceReference(TextElement.FontSizeProperty, CodeFontSizeKey);
                     BubbleTheme.BindInnerBackground(run, TextElement.BackgroundProperty);
                     run.SetResourceReference(TextElement.ForegroundProperty, CodeTextKey);
                     break;

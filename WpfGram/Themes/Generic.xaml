@@ -11,7 +11,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ListBoxItem}" >
                     <Grid Background="{TemplateBinding Background}">
-                        <ContentControl Padding="16 0 50 0" 
+                        <ContentControl Padding="0" 
                                     VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                     HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                                     Content="{TemplateBinding Content}" 
@@ -47,7 +47,7 @@
                                             </BooleanAnimationUsingKeyFrames>
                                             <DoubleAnimationUsingKeyFrames Storyboard.TargetName="PART_ContentCover" Storyboard.TargetProperty="Opacity">
                                                 <EasingDoubleKeyFrame KeyTime="0" Value="0" />
-                                                <EasingDoubleKeyFrame KeyTime="0:0:0.3" Value=".56">
+                                                <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value=".56">
                                                     <EasingDoubleKeyFrame.EasingFunction>
                                                         <SineEase EasingMode="EaseOut" />
                                                     </EasingDoubleKeyFrame.EasingFunction>
@@ -59,7 +59,7 @@
                                         <Storyboard>
                                             <DoubleAnimationUsingKeyFrames Storyboard.TargetName="PART_ContentCover" Storyboard.TargetProperty="Opacity">
                                                 <EasingDoubleKeyFrame KeyTime="0" Value="0.56" />
-                                                <EasingDoubleKeyFrame KeyTime="0:0:0.3" Value="0">
+                                                <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="0">
                                                     <EasingDoubleKeyFrame.EasingFunction>
                                                         <SineEase EasingMode="EaseInOut" />
                                                     </EasingDoubleKeyFrame.EasingFunction>
@@ -98,7 +98,7 @@
                                     <VisualTransition From="LeftDrawerClosed" To="LeftDrawerOpen">
                                         <Storyboard>
                                             <ThicknessAnimationUsingKeyFrames Storyboard.TargetName="PART_LeftDrawer" Storyboard.TargetProperty="Margin">
-                                                <EasingThicknessKeyFrame KeyTime="0:0:0.4" Value="0">
+                                                <EasingThicknessKeyFrame KeyTime="0:0:0.15" Value="0">
                                                     <EasingThicknessKeyFrame.EasingFunction>
                                                         <SineEase EasingMode="EaseOut" />
                                                     </EasingThicknessKeyFrame.EasingFunction>
@@ -115,14 +115,14 @@
                                         <Storyboard>
                                             <ThicknessAnimation Storyboard.TargetName="PART_LeftDrawer"
                                           Storyboard.TargetProperty="Margin"
-                                          Duration="0:0:0.4">
+                                          Duration="0:0:0.15">
                                                 <ThicknessAnimation.EasingFunction>
                                                     <SineEase EasingMode="EaseOut" />
                                                 </ThicknessAnimation.EasingFunction>
                                             </ThicknessAnimation>
                                             <DoubleAnimationUsingKeyFrames Storyboard.TargetName="LeftDrawerShadow" Storyboard.TargetProperty="Opacity">
-                                                <EasingDoubleKeyFrame KeyTime="0:0:0.36" Value="1" />
-                                                <EasingDoubleKeyFrame KeyTime="0:0:0.4" Value="0">
+                                                <EasingDoubleKeyFrame KeyTime="0:0:0.135" Value="1" />
+                                                <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="0">
                                                     <EasingDoubleKeyFrame.EasingFunction>
                                                         <SineEase EasingMode="EaseOut" />
                                                     </EasingDoubleKeyFrame.EasingFunction>
@@ -162,7 +162,7 @@
                                     <VisualTransition From="RightDrawerClosed" To="RightDrawerOpen">
                                         <Storyboard>
                                             <ThicknessAnimationUsingKeyFrames Storyboard.TargetName="PART_RightDrawer" Storyboard.TargetProperty="Margin">
-                                                <EasingThicknessKeyFrame KeyTime="0:0:0.4" Value="0">
+                                                <EasingThicknessKeyFrame KeyTime="0:0:0.15" Value="0">
                                                     <EasingThicknessKeyFrame.EasingFunction>
                                                         <SineEase EasingMode="EaseOut" />
                                                     </EasingThicknessKeyFrame.EasingFunction>
@@ -179,14 +179,14 @@
                                         <Storyboard>
                                             <ThicknessAnimation Storyboard.TargetName="PART_RightDrawer"
                                           Storyboard.TargetProperty="Margin"
-                                          Duration="0:0:0.4">
+                                          Duration="0:0:0.15">
                                                 <ThicknessAnimation.EasingFunction>
                                                     <SineEase EasingMode="EaseOut" />
                                                 </ThicknessAnimation.EasingFunction>
                                             </ThicknessAnimation>
                                             <DoubleAnimationUsingKeyFrames Storyboard.TargetName="RightDrawerShadow" Storyboard.TargetProperty="Opacity">
-                                                <EasingDoubleKeyFrame KeyTime="0:0:0.36" Value="1" />
-                                                <EasingDoubleKeyFrame KeyTime="0:0:0.4" Value="0">
+                                                <EasingDoubleKeyFrame KeyTime="0:0:0.135" Value="1" />
+                                                <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="0">
                                                     <EasingDoubleKeyFrame.EasingFunction>
                                                         <SineEase EasingMode="EaseOut" />
                                                     </EasingDoubleKeyFrame.EasingFunction>
@@ -226,7 +226,7 @@
                                     <VisualTransition From="TopDrawerClosed" To="TopDrawerOpen">
                                         <Storyboard>
                                             <ThicknessAnimationUsingKeyFrames Storyboard.TargetName="PART_TopDrawer" Storyboard.TargetProperty="Margin">
-                                                <EasingThicknessKeyFrame KeyTime="0:0:0.4" Value="0">
+                                                <EasingThicknessKeyFrame KeyTime="0:0:0.15" Value="0">
                                                     <EasingThicknessKeyFrame.EasingFunction>
                                                         <SineEase EasingMode="EaseOut" />
                                                     </EasingThicknessKeyFrame.EasingFunction>
@@ -243,14 +243,14 @@
                                         <Storyboard>
                                             <ThicknessAnimation Storyboard.TargetName="PART_TopDrawer"
                                           Storyboard.TargetProperty="Margin"
-                                          Duration="0:0:0.4">
+                                          Duration="0:0:0.15">
                                                 <ThicknessAnimation.EasingFunction>
                                                     <SineEase EasingMode="EaseOut" />
                                                 </ThicknessAnimation.EasingFunction>
                                             </ThicknessAnimation>
                                             <DoubleAnimationUsingKeyFrames Storyboard.TargetName="TopDrawerShadow" Storyboard.TargetProperty="Opacity">
-                                                <EasingDoubleKeyFrame KeyTime="0:0:0.36" Value="1" />
-                                                <EasingDoubleKeyFrame KeyTime="0:0:0.4" Value="0">
+                                                <EasingDoubleKeyFrame KeyTime="0:0:0.135" Value="1" />
+                                                <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="0">
                                                     <EasingDoubleKeyFrame.EasingFunction>
                                                         <SineEase EasingMode="EaseOut" />
                                                     </EasingDoubleKeyFrame.EasingFunction>
@@ -290,7 +290,7 @@
                                     <VisualTransition From="BottomDrawerClosed" To="BottomDrawerOpen">
                                         <Storyboard>
                                             <ThicknessAnimationUsingKeyFrames Storyboard.TargetName="PART_BottomDrawer" Storyboard.TargetProperty="Margin">
-                                                <EasingThicknessKeyFrame KeyTime="0:0:0.4" Value="0">
+                                                <EasingThicknessKeyFrame KeyTime="0:0:0.15" Value="0">
                                                     <EasingThicknessKeyFrame.EasingFunction>
                                                         <SineEase EasingMode="EaseOut" />
                                                     </EasingThicknessKeyFrame.EasingFunction>
@@ -307,14 +307,14 @@
                                         <Storyboard>
                                             <ThicknessAnimation Storyboard.TargetName="PART_BottomDrawer"
                                           Storyboard.TargetProperty="Margin"
-                                          Duration="0:0:0.4">
+                                          Duration="0:0:0.15">
                                                 <ThicknessAnimation.EasingFunction>
                                                     <SineEase EasingMode="EaseOut" />
                                                 </ThicknessAnimation.EasingFunction>
                                             </ThicknessAnimation>
                                             <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BottomDrawerShadow" Storyboard.TargetProperty="Opacity">
-                                                <EasingDoubleKeyFrame KeyTime="0:0:0.36" Value="1" />
-                                                <EasingDoubleKeyFrame KeyTime="0:0:0.4" Value="0">
+                                                <EasingDoubleKeyFrame KeyTime="0:0:0.135" Value="1" />
+                                                <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="0">
                                                     <EasingDoubleKeyFrame.EasingFunction>
                                                         <SineEase EasingMode="EaseOut" />
                                                     </EasingDoubleKeyFrame.EasingFunction>

@@ -117,9 +117,6 @@
   <data name="Drawer_Settings" xml:space="preserve">
     <value>Settings</value>
   </data>
-  <data name="Search_Placeholder" xml:space="preserve">
-    <value>Search (Ctrl+K)</value>
-  </data>
   <data name="Search_Chats" xml:space="preserve">
     <value>Chats</value>
   </data>
@@ -677,5 +674,44 @@
   </data>
   <data name="Logout_Failed" xml:space="preserve">
     <value>Could not log out</value>
+  </data>
+  <data name="Rail_Menu" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="ChatList_Width" xml:space="preserve">
+    <value>Chat list width</value>
+  </data>
+  <data name="ChatList_You" xml:space="preserve">
+    <value>You: </value>
+  </data>
+  <data name="ChatHeader_Info" xml:space="preserve">
+    <value>Chat info</value>
+  </data>
+  <data name="ChatHeader_More" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="Composer_Emoji" xml:space="preserve">
+    <value>Emoji</value>
+  </data>
+  <data name="Code_Copy" xml:space="preserve">
+    <value>Copy code</value>
+  </data>
+  <data name="Status_Online" xml:space="preserve">
+    <value>online</value>
+  </data>
+  <data name="Status_Recently" xml:space="preserve">
+    <value>last seen recently</value>
+  </data>
+  <data name="Status_LastSeen" xml:space="preserve">
+    <value>last seen {0}</value>
+  </data>
+  <data name="Status_LastWeek" xml:space="preserve">
+    <value>last seen within a week</value>
+  </data>
+  <data name="Status_LastMonth" xml:space="preserve">
+    <value>last seen within a month</value>
+  </data>
+  <data name="Status_LongAgo" xml:space="preserve">
+    <value>last seen a long time ago</value>
   </data>
 </root>

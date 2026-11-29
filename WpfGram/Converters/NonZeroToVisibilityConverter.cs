@@ -14,9 +14,11 @@ namespace WpfGram.Converters
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            if (value == null) return Visibility.Collapsed;
-
-            return value.ToString()=="0"? Visibility.Collapsed : Visibility.Visible;    
+            // ConverterParameter=Invert: visible for zero / null instead (e.g. a placeholder of an empty text box).
+            bool nonZero = value != null && value.ToString() != "0";
+            if ("Invert".Equals(parameter))
+                nonZero = !nonZero;
+            return nonZero ? Visibility.Visible : Visibility.Collapsed;
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
