@@ -49,8 +49,25 @@ namespace WpfGram.Controls
             OnDataContextChanged(null, new DependencyPropertyChangedEventArgs());
         }
 
-        // A preview is one line: TDLib separates lines with "\n" (Environment.NewLine is "\r\n" on Windows).
-        private static string OneLine(string text) => text.Trim().Replace("\r\n", " ").Replace('\n', ' ');
+        // Longer than any chat list row can show. A long post must not reach the EmojiTextBlock whole: it would
+        // parse every emoji and lay out one line of thousands of characters for each preview (a folder switch
+        // took ~0.6 s because of this).
+        private const int MaxPreviewLength = 150;
+
+        /// <summary>
+        /// One line (TDLib separates lines with "\n"; Environment.NewLine is "\r\n" on Windows), cut to what a
+        /// preview can show without splitting a surrogate pair.
+        /// </summary>
+        private static string OneLine(string text)
+        {
+            text = text.Trim();
+            if (text.Length > MaxPreviewLength)
+            {
+                int length = char.IsHighSurrogate(text[MaxPreviewLength - 1]) ? MaxPreviewLength - 1 : MaxPreviewLength;
+                text = text[..length];
+            }
+            return text.Replace("\r\n", " ").Replace('\n', ' ').Replace('\r', ' ');
+        }
 
         private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
@@ -59,7 +76,7 @@ namespace WpfGram.Controls
             switch (DataContext)
             {
                 case TdApi.MessagePhoto mp:
-                    Content.Text = string.IsNullOrEmpty(mp.Caption.Text) ? " " + WpfGram.Localization.L.Tr("Kind_Photo") : mp.Caption.Text.Trim().Replace("\n", " ");
+                    Content.Text = string.IsNullOrEmpty(mp.Caption.Text) ? " " + WpfGram.Localization.L.Tr("Kind_Photo") : OneLine(mp.Caption.Text);
                     MediaPreview.Source = mp.Photo.Minithumbnail.Data.ToImage();
                     MediaPreview.Visibility = Visibility.Visible;
                     // Content.Foreground = Resources["LinksForeground"] as SolidColorBrush;
@@ -75,7 +92,7 @@ namespace WpfGram.Controls
                 case TdApi.MessageDocument md:
                     Content.Text = string.IsNullOrEmpty(md.Caption?.Text)
                         ? "📄 " + Media.FileSafety.SanitizeFileName(md.Document.FileName, WpfGram.Localization.L.Tr("Kind_File"))
-                        : md.Caption.Text.Trim().Replace('\n', ' ');
+                        : OneLine(md.Caption.Text);
                     break;
                 case TdApi.MessageVideoNote vn:
                     Content.Text = $"{WpfGram.Localization.L.Tr("Kind_VideoMessage")} ({Media.MediaFiles.FormatDuration(vn.VideoNote.Duration)})";
