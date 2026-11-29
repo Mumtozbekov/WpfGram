@@ -141,6 +141,8 @@ namespace WpfGram
             serviceProvider.GetRequiredService<UserStore>().Reset();
             serviceProvider.GetRequiredService<FileStore>().Reset();
             serviceProvider.GetRequiredService<ReactionService>().Reset();
+            serviceProvider.GetRequiredService<StickerService>().Reset();
+            serviceProvider.GetRequiredService<WpfGram.Media.StickerImageLoader>().Clear();
             serviceProvider.GetRequiredService<UnreadCounter>().Reset();
             serviceProvider.GetRequiredService<NotificationService>().Reset();
             serviceProvider.GetRequiredService<WpfGram.Media.AudioPlayerService>().Stop();
@@ -285,6 +287,8 @@ namespace WpfGram
             services.AddSingleton<ChatStore>();
             services.AddSingleton<FileStore>();
             services.AddSingleton<ReactionService>();
+            services.AddSingleton<StickerService>();
+            services.AddSingleton<WpfGram.Media.StickerImageLoader>();
             services.AddSingleton<ChatFolderStore>();
             services.AddSingleton<WpfGram.Media.AudioPlayerService>();
             services.AddSingleton<WpfGram.Media.VoiceRecorderService>();
@@ -301,6 +305,7 @@ namespace WpfGram
             services.AddSingleton<MainPage>();
             services.AddSingleton<MainViewModel>();
             services.AddSingleton<EmojiPanelViewModel>();
+            services.AddSingleton<StickerPanelViewModel>();
 
             services.AddSingleton<AuthorizationPage>();
             services.AddSingleton<AuthorizationCodePage>();

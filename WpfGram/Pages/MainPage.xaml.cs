@@ -16,6 +16,7 @@ using System.Windows.Threading;
 
 using Wpf.Ui;
 
+using WpfGram.Extensions;
 using WpfGram.ViewModels;
 
 namespace WpfGram.Pages
@@ -34,11 +35,17 @@ namespace WpfGram.Pages
         private readonly WpfGram.Shell.ISettingsService? _settings;
 
         public MainPage(INavigationService navigationService, IPageService pageService, MainViewModel viewModel,
-            WpfGram.Shell.ISettingsService settings, EmojiPanelViewModel emojiPanel) : this()
+            WpfGram.Shell.ISettingsService settings, EmojiPanelViewModel emojiPanel, StickerPanelViewModel stickerPanel) : this()
         {
             DataContext = viewModel;
             EmojiPanelControl.DataContext = emojiPanel;
             emojiPanel.EmojiPicked += InsertIntoComposer;
+            StickerPanelControl.DataContext = stickerPanel;
+            stickerPanel.StickerPicked += sticker =>
+            {
+                EmojiPopup.IsOpen = false; // a sticker is sent at once, like a message
+                viewModel.SendStickerAsync(sticker).Forget();
+            };
             _navigation = navigationService;
             _settings = settings;
             ChatListColumn.Width = new GridLength(WpfGram.Shell.AppSettings.ClampChatListWidth(settings.Current.ChatListWidth));
@@ -86,7 +93,10 @@ namespace WpfGram.Pages
         private void EmojiPopup_Opened(object? sender, EventArgs e)
         {
             EmojiButton.IsChecked = true;
-            EmojiPanelControl.OnOpened();
+            if (StickerTab.IsChecked == true)
+                StickerPanelControl.OnShownAsync().Forget();
+            else
+                EmojiPanelControl.OnOpened();
         }
 
         private void EmojiPopup_Closed(object? sender, EventArgs e)
@@ -94,6 +104,27 @@ namespace WpfGram.Pages
             _emojiClosedAt = Environment.TickCount64;
             EmojiButton.IsChecked = false;
             EmojiPanelControl.OnClosed();
+            StickerPanelControl.OnHidden();
+        }
+
+        // Emoji | Stickers. The sticker tab loads its sets the first time it is shown.
+        private void PanelTab_Checked(object sender, RoutedEventArgs e)
+        {
+            if (EmojiPanelControl == null || StickerPanelControl == null)
+                return; // during InitializeComponent
+            bool stickers = StickerTab.IsChecked == true;
+            EmojiPanelControl.Visibility = stickers ? Visibility.Collapsed : Visibility.Visible;
+            StickerPanelControl.Visibility = stickers ? Visibility.Visible : Visibility.Collapsed;
+            if (stickers)
+            {
+                EmojiPanelControl.OnClosed();
+                StickerPanelControl.OnShownAsync().Forget();
+            }
+            else
+            {
+                StickerPanelControl.OnHidden();
+                EmojiPanelControl.OnOpened();
+            }
         }
 
         /// <summary>Puts <paramref name="text"/> at the caret (replacing a selection); the panel stays open.</summary>

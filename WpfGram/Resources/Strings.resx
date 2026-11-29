@@ -759,4 +759,22 @@
   <data name="Emoji_Flags" xml:space="preserve">
     <value>Flags</value>
   </data>
+  <data name="Composer_EmojiTab" xml:space="preserve">
+    <value>Emoji</value>
+  </data>
+  <data name="Composer_StickerTab" xml:space="preserve">
+    <value>Stickers</value>
+  </data>
+  <data name="Sticker_Recent" xml:space="preserve">
+    <value>Recently used</value>
+  </data>
+  <data name="Sticker_None" xml:space="preserve">
+    <value>No stickers yet. Sticker sets you add in Telegram appear here.</value>
+  </data>
+  <data name="Sticker_Suggestions" xml:space="preserve">
+    <value>Stickers for this emoji</value>
+  </data>
+  <data name="Error_StickerFailed" xml:space="preserve">
+    <value>Could not send the sticker</value>
+  </data>
 </root>

@@ -18,6 +18,30 @@ namespace WpfGram.Converters
     {
         public  object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
+            // WEBM (video) stickers: WPF cannot play VP9, so their still thumbnail is shown for now.
+            if (value is MessageSticker { Sticker.Format: StickerFormatWebm } video)
+            {
+                var still = StickerService.StillFile(video.Sticker);
+                if (still == null)
+                    return string.Empty;
+                // The notifier shows nothing for a null result.
+                var task = Task.Run<BitmapSource>(async () =>
+                {
+                    try
+                    {
+                        string path = still.Local?.IsDownloadingCompleted == true && System.IO.File.Exists(still.Local.Path)
+                            ? still.Local.Path
+                            : await App.GetRequiredService<FileStore>().DownloadAsync(still.Id);
+                        return WpfGram.Media.StickerImageLoader.Decode(path, 320)!;
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"[ImageStickerConverter] WEBM thumbnail failed: {ex.Message}");
+                        return null!;
+                    }
+                });
+                return new TaskCompletionNotifier<BitmapSource>(task);
+            }
             if (value is MessageSticker msg)
             {
                 try

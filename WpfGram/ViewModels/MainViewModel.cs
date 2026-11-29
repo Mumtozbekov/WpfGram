@@ -61,9 +61,11 @@ namespace WpfGram.ViewModels
 
         public MainViewModel(UpdateRouter router, ChatStore chatStore, UserStore userStore, ChatListRegistry chatLists, ChatViewModelFactory chatFactory, ITelegramClient client, MessageDialogs dialogs, ChatFolderStore folders,
             WpfGram.Media.AudioPlayerService player, WpfGram.Media.VoiceRecorderService recorder, FileStore files,
-            WpfGram.Shell.ForegroundState foreground, TdLifecycle lifecycle, ReactionService reactions)
+            WpfGram.Shell.ForegroundState foreground, TdLifecycle lifecycle, ReactionService reactions,
+            StickerService stickers, WpfGram.Media.StickerImageLoader stickerImages)
         {
             _reactionService = reactions;
+            InitializeStickers(stickers, stickerImages);
             InitializeMedia(player, recorder, files);
             InitializeRead(foreground);
             InitializeSession(lifecycle);

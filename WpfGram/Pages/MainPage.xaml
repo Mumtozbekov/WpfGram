@@ -637,6 +637,33 @@
                     </ListBox.ItemContainerStyle>
                 </controls:KeepItemsInViewListBox>
 
+                <!-- Stickers for the single emoji typed in the input (GetStickers): a click sends one instead. -->
+                <Border Grid.Row="1" Style="{StaticResource WgPopupSurface}" Padding="4" Margin="0,0,64,6"
+                        HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                        AutomationProperties.Name="{loc:Tr Sticker_Suggestions}"
+                        Visibility="{Binding HasStickerSuggestions, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <ItemsControl ItemsSource="{Binding StickerSuggestions}" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:StickerItemViewModel}">
+                                <Button Style="{StaticResource WgIconButton}" Width="68" Height="68"
+                                        Command="{Binding DataContext.SendSuggestedStickerCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                        CommandParameter="{Binding}" AutomationProperties.Name="{Binding Emoji}">
+                                    <Grid Width="60" Height="60">
+                                        <emoji:EmojiTextBlock Text="{Binding Emoji}" FontSize="26" Opacity="0.6"
+                                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <Image Source="{Binding Image}" Stretch="Uniform" RenderOptions.BitmapScalingMode="Fant"/>
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+
                 <!-- Composer: reply/edit panel, then attach · input (with emoji) · send/mic. -->
                 <Border Grid.Row="2" Background="{DynamicResource WgListBg}" BorderBrush="{DynamicResource WgBorder}" BorderThickness="0,1,0,0"
                         Padding="12,8,12,12"
@@ -715,7 +742,21 @@
                                            HorizontalOffset="-336" VerticalOffset="8" AllowsTransparency="True" StaysOpen="False"
                                            PopupAnimation="None" Opened="EmojiPopup_Opened" Closed="EmojiPopup_Closed">
                                         <Border Style="{StaticResource WgPopupSurface}" Width="360" Height="420" Margin="12">
-                                            <controls:EmojiPanel x:Name="EmojiPanelControl"/>
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="*"/>
+                                                </Grid.RowDefinitions>
+                                                <!-- Emoji | Stickers (GIFs come later). -->
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
+                                                    <RadioButton x:Name="EmojiTab" Style="{StaticResource WgTabPill}" GroupName="ComposerPanel" IsChecked="True"
+                                                                 Content="{loc:Tr Composer_EmojiTab}" Checked="PanelTab_Checked"/>
+                                                    <RadioButton x:Name="StickerTab" Style="{StaticResource WgTabPill}" GroupName="ComposerPanel"
+                                                                 Content="{loc:Tr Composer_StickerTab}" Checked="PanelTab_Checked"/>
+                                                </StackPanel>
+                                                <controls:EmojiPanel x:Name="EmojiPanelControl" Grid.Row="1"/>
+                                                <controls:StickerPanel x:Name="StickerPanelControl" Grid.Row="1" Visibility="Collapsed" Margin="0,8,0,0"/>
+                                            </Grid>
                                         </Border>
                                     </Popup>
 

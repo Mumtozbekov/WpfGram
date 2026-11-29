@@ -783,4 +783,22 @@
   <data name="Emoji_Flags" xml:space="preserve">
     <value>Bayroqlar</value>
   </data>
+  <data name="Composer_EmojiTab" xml:space="preserve">
+    <value>Emoji</value>
+  </data>
+  <data name="Composer_StickerTab" xml:space="preserve">
+    <value>Stikerlar</value>
+  </data>
+  <data name="Sticker_Recent" xml:space="preserve">
+    <value>Oxirgi ishlatilganlar</value>
+  </data>
+  <data name="Sticker_None" xml:space="preserve">
+    <value>Hali stikerlar yo'q. Telegramda qo'shgan to'plamlaringiz shu yerda chiqadi.</value>
+  </data>
+  <data name="Sticker_Suggestions" xml:space="preserve">
+    <value>Shu emoji uchun stikerlar</value>
+  </data>
+  <data name="Error_StickerFailed" xml:space="preserve">
+    <value>Stikerni yuborib bo'lmadi</value>
+  </data>
 </root>

@@ -48,6 +48,9 @@
     <Compile Include="..\WpfGram\Utils\MessageGrouping.cs" Link="Shared\MessageGrouping.cs" />
     <Compile Include="..\WpfGram\ViewModels\ReactionRules.cs" Link="Shared\ReactionRules.cs" />
     <Compile Include="..\WpfGram\Emoji\EmojiCatalog.cs" Link="Shared\EmojiCatalog.cs" />
+    <Compile Include="..\WpfGram\Emoji\EmojiText.cs" Link="Shared\EmojiText.cs" />
+    <Compile Include="..\WpfGram\Media\LruCache.cs" Link="Shared\LruCache.cs" />
+    <Compile Include="..\WpfGram\Media\StickerVisual.cs" Link="Shared\StickerVisual.cs" />
   </ItemGroup>
 
 </Project>

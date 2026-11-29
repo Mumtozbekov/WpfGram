@@ -1,0 +1,145 @@
+<UserControl x:Class="WpfGram.Controls.StickerPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:WpfGram.Localization"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:emoji="clr-namespace:EmojiRendering;assembly=EmojiRendering"
+             xmlns:converters="clr-namespace:WpfGram.Converters"
+             xmlns:vm="clr-namespace:WpfGram.ViewModels">
+    <!-- Set icons on the left ("recent" first), the stickers on the right: virtualized rows of 4 (header 30,
+         row 76). DataContext: StickerPanelViewModel. -->
+    <UserControl.Resources>
+        <Style x:Key="StickerCell" TargetType="Border">
+            <Setter Property="Width" Value="74"/>
+            <Setter Property="Height" Value="76"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource WgSelected}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="48"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border BorderBrush="{DynamicResource WgBorder}" BorderThickness="0,0,1,0">
+            <ListBox x:Name="SetList" ItemsSource="{Binding Sections}" Background="Transparent" BorderThickness="0" Focusable="False"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Hidden"
+                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" Padding="0,4">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Focusable" Value="False"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <ContentPresenter/>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:StickerSectionViewModel}">
+                        <ToggleButton Style="{StaticResource WgIconButton}" Width="40" Height="40" Margin="0,2" FontSize="20"
+                                      IsChecked="{Binding IsCurrent, Mode=OneWay}" Click="Set_Click"
+                                      ToolTip="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                      DataContextChanged="SetIcon_DataContextChanged" Loaded="SetIcon_Loaded">
+                            <Grid Width="30" Height="30">
+                                <ui:SymbolIcon Symbol="History24" Visibility="{Binding IsRecent, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                <Image Source="{Binding Icon.Image}" RenderOptions.BitmapScalingMode="Fant"/>
+                            </Grid>
+                        </ToggleButton>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+
+        <ListBox x:Name="Grid" Grid.Column="1" ItemsSource="{Binding Rows}" Margin="6,0,0,0" ClipToBounds="True"
+                 Background="Transparent" BorderThickness="0" Focusable="False"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 ScrollViewer.CanContentScroll="True"
+                 VirtualizingPanel.IsVirtualizing="True"
+                 VirtualizingPanel.VirtualizationMode="Recycling"
+                 VirtualizingPanel.ScrollUnit="Pixel"
+                 VirtualizingPanel.CacheLength="1,1"
+                 VirtualizingPanel.CacheLengthUnit="Page"
+                 ScrollViewer.ScrollChanged="Grid_ScrollChanged">
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <VirtualizingStackPanel/>
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Focusable" Value="False"/>
+                    <Setter Property="Padding" Value="0"/>
+                    <Setter Property="Margin" Value="0"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <ContentPresenter/>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <!-- A row coming into view asks for its set's stickers (GetStickerSet, once). -->
+                    <Grid DataContextChanged="Row_DataContextChanged" Loaded="Row_Loaded">
+                        <TextBlock Text="{Binding Header}" Height="30" Padding="4,9,0,0" TextTrimming="CharacterEllipsis"
+                                   FontSize="{DynamicResource WgFontSizeSmall}" FontWeight="SemiBold" Foreground="{DynamicResource WgTextMuted}"
+                                   Visibility="{Binding IsHeader, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                        <ItemsControl ItemsSource="{Binding Cells}" Height="76" Focusable="False"
+                                      Visibility="{Binding IsHeader, Converter={converters:InverseBoolToVisibilityConverter}}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:StickerItemViewModel}">
+                                    <Border Style="{StaticResource StickerCell}"
+                                            DataContextChanged="Cell_DataContextChanged" Loaded="Cell_Loaded" Unloaded="Cell_Unloaded"
+                                            MouseEnter="Cell_MouseEnter" MouseLeave="Cell_MouseLeave"
+                                            MouseLeftButtonUp="Cell_MouseLeftButtonUp"
+                                            AutomationProperties.Name="{Binding Emoji}">
+                                        <Grid x:Name="CellHost" Width="64" Height="64">
+                                            <!-- The emoji until the picture is there (or for TGS/WEBM without a still one). -->
+                                            <emoji:EmojiTextBlock Text="{Binding Emoji}" FontSize="28" Opacity="0.6"
+                                                                  HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <emoji:EmojiTextBlock.Style>
+                                                    <Style TargetType="emoji:EmojiTextBlock">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Image}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </emoji:EmojiTextBlock.Style>
+                                            </emoji:EmojiTextBlock>
+                                            <Image x:Name="Still" Source="{Binding Image}" Stretch="Uniform" RenderOptions.BitmapScalingMode="Fant"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <TextBlock Grid.Column="1" Text="{loc:Tr Sticker_None}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   TextWrapping="Wrap" TextAlignment="Center" Margin="16,0"
+                   Foreground="{DynamicResource WgTextMuted}" FontSize="{DynamicResource WgFontSizeBody}"
+                   Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibilityConverter}}"/>
+    </Grid>
+</UserControl>

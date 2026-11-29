@@ -244,6 +244,35 @@
         </Setter>
     </Style>
 
+    <!-- Tab of the composer panel (Emoji | Stickers): text pill, radius 14; checked = WgSelected + WgAccentText. -->
+    <Style x:Key="WgTabPill" TargetType="RadioButton">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Padding" Value="14,5"/>
+        <Setter Property="Margin" Value="2,0"/>
+        <Setter Property="Foreground" Value="{DynamicResource WgTextMuted}"/>
+        <Setter Property="FontSize" Value="{DynamicResource WgFontSizeLabel}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource WgFocusVisual}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Bg" Background="Transparent" CornerRadius="14" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource WgSelectedHover}"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource WgSelected}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource WgAccentText}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- A context menu row that hosts a control (the quick-reaction strip) instead of a command: no
          highlight, no icon column, the menu stays open until the control closes it. -->
     <Style x:Key="WgMenuHostItem" TargetType="MenuItem">

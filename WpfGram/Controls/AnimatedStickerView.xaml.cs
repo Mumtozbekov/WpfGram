@@ -40,20 +40,66 @@ namespace WpfGram.Controls
                 PremiumPlayer.PlayAnimation();
         }
 
+        /// <summary>Width and height of the animation: 250 in messages, smaller in the sticker panel.</summary>
+        public double AnimationSize
+        {
+            get => (double)GetValue(AnimationSizeProperty);
+            set => SetValue(AnimationSizeProperty, value);
+        }
+
+        public static readonly DependencyProperty AnimationSizeProperty =
+            DependencyProperty.Register(nameof(AnimationSize), typeof(double), typeof(AnimatedStickerView), new PropertyMetadata(250.0));
+
+        /// <summary>The animation is loaded and playing (the sticker panel then hides the still picture under it).</summary>
+        public event EventHandler? AnimationStarted;
+
         private string AnimatedStickerPath;
         private string PremiumAnimationPath;
-        private Message _message;
+        private Message? _message;
         public AnimatedStickerView()
         {
             InitializeComponent();
+            // A Lottie view keeps its render timer running while it is out of the tree (a message scrolled
+            // away, a panel cell left): stop it, and start again when shown again.
+            Unloaded += (_, _) =>
+            {
+                Stop(AnimatedStickerPlayer);
+                Stop(PremiumPlayer);
+            };
+            Loaded += (_, _) => StartIfReady();
+        }
+
+        private bool _startedRaised;
+
+        // Plays once the file is known and the view is in the tree, whichever comes last (AutoPlay may
+        // already have started it when the file name was set).
+        private void StartIfReady()
+        {
+            if (string.IsNullOrEmpty(AnimatedStickerPlayer.FileName) || !IsLoaded)
+                return;
+            if (!AnimatedStickerPlayer.IsPlaying)
+                AnimatedStickerPlayer.PlayAnimation();
+            if (!_startedRaised)
+            {
+                _startedRaised = true;
+                AnimationStarted?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
+        // StopAnimation throws NullReferenceException on a view that never loaded an animation.
+        private static void Stop(LottieSharp.WPF.LottieAnimationView player)
+        {
+            if (player.IsPlaying)
+                player.StopAnimation();
         }
 
         public override void OnApplyTemplate()
         {
             base.OnApplyTemplate();
+            // A message (chat) or a bare sticker (sticker panel: no premium animation, no clicks).
             _message = DataContext as Message;
-            var content = _message.Content;
-            Sticker sticker = null;
+            var content = _message?.Content;
+            Sticker? sticker = DataContext as Sticker;
             if (content is MessageSticker st)
             {
                 sticker = st.Sticker;
@@ -101,8 +147,7 @@ namespace WpfGram.Controls
                     });
                 }
                 AnimatedStickerPlayer.FileName = AnimatedStickerPath;
-                if (!string.IsNullOrEmpty(AnimatedStickerPlayer.FileName))
-                    AnimatedStickerPlayer.PlayAnimation();
+                StartIfReady();
             }
         }
         private async Task GetPremiumAnimation(StickerFullType fullType)
@@ -144,7 +189,7 @@ namespace WpfGram.Controls
         }
         private void AnimatedStickerPlayer_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            if (!string.IsNullOrEmpty(PremiumAnimationPath))
+            if (!string.IsNullOrEmpty(PremiumAnimationPath) && _message != null)
             {
                 PremiumPlayer.Visibility = Visibility.Visible;
                 PremiumPlayer?.PlayAnimation();

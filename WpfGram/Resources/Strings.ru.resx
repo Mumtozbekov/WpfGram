@@ -768,4 +768,22 @@
   <data name="Emoji_Flags" xml:space="preserve">
     <value>Флаги</value>
   </data>
+  <data name="Composer_EmojiTab" xml:space="preserve">
+    <value>Эмодзи</value>
+  </data>
+  <data name="Composer_StickerTab" xml:space="preserve">
+    <value>Стикеры</value>
+  </data>
+  <data name="Sticker_Recent" xml:space="preserve">
+    <value>Недавние</value>
+  </data>
+  <data name="Sticker_None" xml:space="preserve">
+    <value>Стикеров пока нет. Наборы, добавленные в Telegram, появятся здесь.</value>
+  </data>
+  <data name="Sticker_Suggestions" xml:space="preserve">
+    <value>Стикеры по этому эмодзи</value>
+  </data>
+  <data name="Error_StickerFailed" xml:space="preserve">
+    <value>Не удалось отправить стикер</value>
+  </data>
 </root>
