@@ -723,10 +723,10 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBox x:Name="tbMessage" Style="{StaticResource WgBareTextBox}" Margin="18,11,4,11"
+                                    <!-- Emoji in colour, as in the messages (a TextBox draws them in one colour). -->
+                                    <controls:ComposerTextBox x:Name="tbMessage" Style="{StaticResource WgBareRichTextBox}" Margin="18,11,4,11"
                                              AutomationProperties.Name="{loc:Tr Composer_Placeholder}"
-                                             Text="{Binding MessageText, UpdateSourceTrigger=PropertyChanged}"
-                                             AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="160"
+                                             Text="{Binding MessageText}" MaxHeight="160"
                                              VerticalScrollBarVisibility="Auto"
                                              PreviewKeyDown="TbMessage_PreviewKeyDown"/>
                                     <TextBlock Style="{StaticResource Placeholder}" Margin="20,0,0,0" Text="{loc:Tr Composer_Placeholder}"

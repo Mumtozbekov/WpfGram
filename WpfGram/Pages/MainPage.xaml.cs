@@ -130,10 +130,7 @@ namespace WpfGram.Pages
         /// <summary>Puts <paramref name="text"/> at the caret (replacing a selection); the panel stays open.</summary>
         private void InsertIntoComposer(string text)
         {
-            int start = tbMessage.SelectionStart;
-            tbMessage.SelectedText = text;
-            tbMessage.CaretIndex = start + text.Length;
-            tbMessage.SelectionLength = 0;
+            tbMessage.InsertText(text);
         }
 
         #endregion
@@ -141,7 +138,7 @@ namespace WpfGram.Pages
         private void FocusComposer()
         {
             tbMessage.Focus();
-            tbMessage.CaretIndex = tbMessage.Text?.Length ?? 0;
+            tbMessage.MoveCaretToEnd();
         }
 
         // Enter sends (or saves the edit), Shift+Enter inserts a new line (AcceptsReturn).

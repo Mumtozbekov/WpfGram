@@ -195,6 +195,29 @@
         </Setter>
     </Style>
 
+    <!-- The same for the message input (ComposerTextBox, a RichTextBox). -->
+    <Style x:Key="WgBareRichTextBox" TargetType="RichTextBox">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="Foreground" Value="{DynamicResource WgText}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource WgText}"/>
+        <Setter Property="SelectionBrush" Value="{DynamicResource WgAccent}"/>
+        <Setter Property="FontSize" Value="{DynamicResource WgFontSizeBody}"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RichTextBox">
+                    <ScrollViewer x:Name="PART_ContentHost" Focusable="False" Background="Transparent"
+                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="{TemplateBinding VerticalScrollBarVisibility}"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Rounded input field: WgInput. No focus ring (it would also show after a click); the caret marks focus. -->
     <Style x:Key="WgInputField" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource WgInput}"/>

@@ -51,6 +51,7 @@
     <Compile Include="..\WpfGram\Emoji\EmojiText.cs" Link="Shared\EmojiText.cs" />
     <Compile Include="..\WpfGram\Media\LruCache.cs" Link="Shared\LruCache.cs" />
     <Compile Include="..\WpfGram\Media\StickerVisual.cs" Link="Shared\StickerVisual.cs" />
+    <Compile Include="..\WpfGram\Utils\TextUndoHistory.cs" Link="Shared\TextUndoHistory.cs" />
   </ItemGroup>
 
 </Project>
