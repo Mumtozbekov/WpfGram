@@ -18,7 +18,7 @@ Telegram protocol and [WPF UI](https://github.com/lepoco/wpfui) for a Fluent, da
 ## Screenshots
 
 ![Chat list and conversation](/ScreenShots/Screen1.png)
-![Conversation](/ScreenShots/Screen2.png)
+![Conversation](/ScreenShots/ScreenShot2.png)
 
 ## Features
 
