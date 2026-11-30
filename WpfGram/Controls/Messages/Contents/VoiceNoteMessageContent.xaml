@@ -20,8 +20,8 @@
         </Grid.ColumnDefinitions>
 
         <!-- Play / pause; a ring while the file downloads. -->
-        <Grid Width="40" Height="40" VerticalAlignment="Center">
-            <Button x:Name="PlayButton" Click="PlayButton_Click" Cursor="Hand"  ToolTip="{loc:Tr Voice_Play}">
+        <Grid Width="30" Height="30" VerticalAlignment="Top">
+            <Button x:Name="PlayButton" Click="PlayButton_Click" Cursor="Hand" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ToolTip="{loc:Tr Voice_Play}">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
                         <Border CornerRadius="20" Background="{DynamicResource WgAccent}"
@@ -33,7 +33,7 @@
                 </Button.Template>
                 <ui:SymbolIcon x:Name="PlayIcon" Symbol="Play24" Filled="True" FontSize="20" Foreground="{DynamicResource WgOnAccent}"/>
             </Button>
-            <ui:ProgressRing x:Name="DownloadRing" IsIndeterminate="True" Width="40" Height="40"
+            <ui:ProgressRing x:Name="DownloadRing" IsIndeterminate="True" Width="30" Height="30"
                              Visibility="Collapsed" IsHitTestVisible="False"/>
         </Grid>
 
