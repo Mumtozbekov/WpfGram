@@ -57,7 +57,15 @@ namespace WpfGram.Controls
         public override void OnApplyTemplate()
         {
             base.OnApplyTemplate();
-            scrollAnimation = Resources["SlideRight"] as Storyboard;
+            if (scrollAnimation != null)
+                return;
+
+            // The slide to the selected item. Built here: it used to be a "SlideRight" resource of the window,
+            // and once that looked unused and was removed the viewer could not open at all.
+            var slide = new DoubleAnimation { Duration = TimeSpan.FromMilliseconds(200) };
+            Storyboard.SetTargetProperty(slide, new PropertyPath("(RenderTransform).(TranslateTransform.X)"));
+            scrollAnimation = new Storyboard { FillBehavior = FillBehavior.Stop, Duration = TimeSpan.FromMilliseconds(500) };
+            scrollAnimation.Children.Add(slide);
             Storyboard.SetTarget(scrollAnimation, this);
             scrollAnimation.Completed += ScrollAnimation_Completed;
         }
