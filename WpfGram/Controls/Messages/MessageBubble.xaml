@@ -67,15 +67,19 @@
                                         utils:BubbleTheme.InnerBackground="{DynamicResource WgCodeBg}"
                                         utils:BubbleTheme.MetaForeground="{DynamicResource WgMeta}"
                                         CornerRadius="{TemplateBinding BubbleCornerRadius}">
+                                    <!-- Telegram layout (MessageBubble.UpdateFooterLayout, BubbleFooterRules): the footer is drawn
+                                         over the bottom right corner, and the last line (text or reactions) keeps room for it
+                                         (BubbleLayout.TrailingSpace). A photo or video without padding, clipped to the corners. -->
+                                    <Grid x:Name="Body">
                                     <StackPanel>
-                                        <local:MessageHeader/>
+                                        <local:MessageHeader x:Name="Header"/>
                                         <Border x:Name="ContentBorder"/>
                                         <!-- Reactions: emoji + count, or up to 3 mini avatars in small chats. Click toggles mine. -->
-                                        <ItemsControl x:Name="ReactionsBar" ItemsSource="{Binding Reactions}" Focusable="False" Margin="0,2,0,0"
+                                        <ItemsControl x:Name="ReactionsBar" ItemsSource="{Binding Reactions}" Focusable="False" Margin="0,4,0,0"
                                                       Visibility="{Binding HasReactions, Converter={StaticResource BoolToVisibilityConverter}}">
                                             <ItemsControl.ItemsPanel>
                                                 <ItemsPanelTemplate>
-                                                    <WrapPanel/>
+                                                    <local:TrailingWrapPanel/>
                                                 </ItemsPanelTemplate>
                                             </ItemsControl.ItemsPanel>
                                             <ItemsControl.ItemTemplate>
@@ -120,8 +124,11 @@
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
-                                        <!-- Footer: "tahrirlangan · 20:38", ✓✓ for outgoing messages. -->
-                                        <StackPanel x:Name="Footer" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,2,0,0"
+                                    </StackPanel>
+                                        <!-- Footer: "tahrirlangan · 20:38", ✓✓ for outgoing messages. On a picture or a sticker it
+                                             gets a dark pill (WgMediaScrim). -->
+                                        <Border x:Name="FooterHost" HorizontalAlignment="Right" VerticalAlignment="Bottom" CornerRadius="9">
+                                        <StackPanel x:Name="Footer" Orientation="Horizontal"
                                                     TextElement.FontSize="{DynamicResource WgFontSizeMeta}"
                                                     TextElement.Foreground="{DynamicResource WgMeta}">
                                             <!-- Upload of a file being sent (UpdateFile -> Remote.UploadedSize). -->
@@ -152,7 +159,8 @@
                                                 </Border>
                                             </Grid>
                                         </StackPanel>
-                                    </StackPanel>
+                                        </Border>
+                                    </Grid>
                                 </Border>
                             </Grid>
                         </Grid>
@@ -174,7 +182,7 @@
                                 <Setter Property="Opacity" Value="0.25" TargetName="Highlight"/>
                             </DataTrigger>
                             <Trigger Property="ShowFooter" Value="false">
-                                <Setter Property="Visibility" Value="Collapsed" TargetName="Footer"/>
+                                <Setter Property="Visibility" Value="Collapsed" TargetName="FooterHost"/>
                             </Trigger>
                             <DataTrigger Binding="{Binding IsRead}" Value="true">
                                 <Setter Property="Visibility" Value="Visible" TargetName="SecondCheck"/>

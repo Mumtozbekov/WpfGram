@@ -33,7 +33,10 @@
             </Border>
         </Grid>
 
-        <emoji:EmojiTextBlock x:Name="CaptionText" Grid.Row="1" Margin="5" TextWrapping="Wrap" MaxWidth="330" HorizontalAlignment="Left"
-                              FontSize="15" Foreground="{DynamicResource WgText}"/>
+        <Border Grid.Row="1" Padding="12,6,12,8" HorizontalAlignment="Left" MaxWidth="{Binding ElementName=MediaGrid,Path=ActualWidth}"
+                Visibility="{Binding ElementName=CaptionText,Path=Visibility}">
+            <emoji:EmojiTextBlock x:Name="CaptionText" TextWrapping="Wrap"
+                                  FontSize="{DynamicResource WgFontSizeBody}" Foreground="{DynamicResource WgText}"/>
+        </Border>
     </Grid>
 </UserControl>

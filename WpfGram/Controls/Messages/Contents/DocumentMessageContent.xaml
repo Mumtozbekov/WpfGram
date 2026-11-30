@@ -6,6 +6,7 @@
              xmlns:utils="clr-namespace:WpfGram.Utils"
              xmlns:emoji="clr-namespace:EmojiRendering;assembly=EmojiRendering"
              xmlns:rendering="clr-namespace:WpfGram.Rendering"
+             xmlns:local="clr-namespace:WpfGram.Controls"
              MinWidth="300" MaxWidth="420">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
@@ -41,16 +42,16 @@
         <StackPanel Grid.Column="1" Margin="10,2,0,0" VerticalAlignment="Center">
             <emoji:EmojiTextBlock x:Name="NameText" FontSize="{DynamicResource WgFontSizeBody}" FontWeight="Medium" TextTrimming="CharacterEllipsis"
                                   Foreground="{DynamicResource WgText}"/>
-            <TextBlock x:Name="DetailsText" FontSize="{DynamicResource WgFontSizeSmall}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"
+            <TextBlock x:Name="DetailsText" Padding="{Binding (local:BubbleLayout.TrailingSpace), RelativeSource={RelativeSource Self}, Converter={x:Static local:BubbleLayout.RightThickness}}" FontSize="{DynamicResource WgFontSizeSmall}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"
                        Foreground="{Binding (utils:BubbleTheme.MetaForeground), RelativeSource={RelativeSource Self}}"/>
         </StackPanel>
 
         <!-- After the download: open (with a warning for programs and scripts) or show in Explorer. -->
-        <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,6,0,0"
+        <local:TrailingWrapPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,6,0,0"
                     Visibility="{Binding IsCompleted, Converter={StaticResource BoolToVis}}">
             <ui:Button Content="{loc:Tr Document_Open}" Icon="{ui:SymbolIcon Open20}" Padding="10,3" Margin="0,0,6,0" Click="Open_Click"/>
             <ui:Button Content="{loc:Tr Document_ShowInFolder}" Icon="{ui:SymbolIcon FolderOpen20}" Padding="10,3" Click="ShowInFolder_Click"/>
-        </StackPanel>
+        </local:TrailingWrapPanel>
 
         <emoji:EmojiTextBlock x:Name="CaptionText" Grid.Row="2" Grid.ColumnSpan="2" Margin="0,6,0,0" TextWrapping="Wrap"
                               FontSize="{DynamicResource WgFontSizeBody}" Foreground="{DynamicResource WgText}"/>

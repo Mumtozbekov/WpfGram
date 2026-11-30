@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:WpfGram.Controls" 
+             xmlns:local="clr-namespace:WpfGram.Controls"
+             xmlns:converters="clr-namespace:WpfGram.Converters" 
              xmlns:emoji="clr-namespace:EmojiRendering;assembly=EmojiRendering"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:utils="clr-namespace:WpfGram.Utils"
@@ -39,10 +40,13 @@
                                     Background="{DynamicResource WgMediaScrim}" Height="42" Width="42" Padding="0">
                                 <ui:SymbolIcon Symbol="ArrowCircleDown24" FontSize="32"  Foreground="{DynamicResource WgOnMedia}" />
                             </ui:Button>
-                            <emoji:EmojiTextBlock  rendering:FormattedTextView.Text="{Binding Content.Caption}" 
-                                              Foreground="{DynamicResource WgText}" 
-                                              Grid.Row="1" MaxWidth="{Binding ElementName=Preview,Path=ActualWidth}" 
-                                              Margin="5" TextWrapping="Wrap" />
+                            <!-- The photo fills the bubble; the caption keeps the padding and the photo's width. -->
+                            <Border Grid.Row="1" Padding="12,6,12,8" MaxWidth="{Binding ElementName=Preview,Path=ActualWidth}"
+                                    Visibility="{Binding Content.Caption.Text.Length, Converter={converters:NonZeroToVisibilityConverter}, FallbackValue=Collapsed}">
+                                <emoji:EmojiTextBlock rendering:FormattedTextView.Text="{Binding Content.Caption}"
+                                                      Foreground="{DynamicResource WgText}" FontSize="{DynamicResource WgFontSizeBody}"
+                                                      TextWrapping="Wrap"/>
+                            </Border>
 
                         </Grid>
                     </ControlTemplate>

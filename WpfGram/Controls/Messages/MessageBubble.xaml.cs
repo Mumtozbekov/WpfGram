@@ -144,6 +144,15 @@ namespace WpfGram.Controls
 
             ContentBorder = GetTemplateChild(nameof(ContentBorder)) as Border;
             _bgBorder = GetTemplateChild("BgBorder") as Border;
+            _body = GetTemplateChild("Body") as Grid;
+            _header = GetTemplateChild("Header") as FrameworkElement;
+            _reactionsBar = GetTemplateChild("ReactionsBar") as FrameworkElement;
+            _footerHost = GetTemplateChild("FooterHost") as Border;
+            _footer = GetTemplateChild("Footer") as FrameworkElement;
+            if (_footerHost != null)
+                _footerHost.SizeChanged += (_, e) => { if (e.WidthChanged) UpdateFooterLayout(); };
+            if (_body != null)
+                _body.SizeChanged += (_, _) => UpdateBodyClip();
 
             _message = DataContext as MessageViewModel;
             if (_message != null)
@@ -151,15 +160,119 @@ namespace WpfGram.Controls
                 UpdateContent(_message);
                 // Weak: the view model outlives this bubble (virtualization recreates bubbles).
                 PropertyChangedEventManager.AddHandler(_message, OnMessageContentChanged, nameof(MessageViewModel.Content));
+                PropertyChangedEventManager.AddHandler(_message, OnHasReactionsChanged, nameof(MessageViewModel.HasReactions));
             }
+            UpdateFooterLayout();
+        }
+
+        private Grid? _body;
+        private FrameworkElement? _header;
+        private FrameworkElement? _reactionsBar;
+        private Border? _footerHost;
+        private FrameworkElement? _footer;
+        private bool _edgeToEdge;
+
+        private void OnHasReactionsChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (ReferenceEquals(sender, _message))
+                UpdateFooterLayout();
+        }
+
+        private static BubbleKind KindOf(MessageContent? content) => content switch
+        {
+            MessageText => BubbleKind.Text,
+            MessagePhoto or MessageVideo or MessageAnimation => BubbleKind.Media,
+            MessageSticker or MessageAnimatedEmoji or MessageVideoNote => BubbleKind.Sticker,
+            MessageDocument or MessageAudio or MessageVoiceNote => BubbleKind.File,
+            _ => BubbleKind.Service,
+        };
+
+        private static bool HasCaption(MessageContent? content) => !string.IsNullOrEmpty((content switch
+        {
+            MessagePhoto p => p.Caption,
+            MessageVideo v => v.Caption,
+            MessageAnimation a => a.Caption,
+            MessageDocument d => d.Caption,
+            MessageAudio a => a.Caption,
+            MessageVoiceNote n => n.Caption,
+            _ => null,
+        })?.Text);
+
+        /// <summary>
+        /// Telegram's arrangement of header, content, reactions and footer (BubbleFooterRules): the footer at the end
+        /// of the last line of text or reactions, or on a pill over a picture; a photo or video edge to edge.
+        /// </summary>
+        private void UpdateFooterLayout()
+        {
+            if (_message == null || _body == null || _footerHost == null || _footer == null || ContentBorder == null)
+                return;
+
+            var content = _message.Content;
+            var kind = KindOf(content);
+            bool caption = HasCaption(content);
+            bool reactions = _message.HasReactions;
+            var placement = BubbleFooterRules.Place(kind, caption, reactions);
+            _edgeToEdge = BubbleFooterRules.IsEdgeToEdge(kind, ShowBackground);
+            bool pill = BubbleFooterRules.UsesPill(placement, ShowBackground);
+
+            // The room the footer needs on the last line: its width and a gap before it.
+            double room = _footerHost.ActualWidth > 0 ? _footerHost.ActualWidth + 8 : 0;
+            BubbleLayout.SetTrailingSpace(ContentBorder, placement == FooterPlacement.AfterText ? room : 0);
+            if (_reactionsBar != null)
+                BubbleLayout.SetTrailingSpace(_reactionsBar, placement == FooterPlacement.AfterReactions ? room : 0);
+
+            if (pill)
+            {
+                _footerHost.SetResourceReference(Border.BackgroundProperty, "WgMediaScrim");
+                _footerHost.Padding = new Thickness(7, 1, 7, 2);
+                _footer.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "WgOnMedia");
+            }
+            else
+            {
+                _footerHost.ClearValue(Border.BackgroundProperty);
+                _footerHost.Padding = new Thickness(0);
+                _footer.ClearValue(System.Windows.Documents.TextElement.ForegroundProperty); // the template's (outgoing: WgBubbleOutMeta)
+            }
+            _footerHost.Margin = pill ? new Thickness(0, 0, 6, 6)
+                : _edgeToEdge ? new Thickness(0, 0, 12, 8)
+                : new Thickness(0);
+
+            // Edge to edge: no bubble padding; the header and reactions keep it themselves (captions: in the content).
+            if (_bgBorder != null)
+            {
+                if (_edgeToEdge)
+                    _bgBorder.Padding = new Thickness(0);
+                else
+                    _bgBorder.ClearValue(Border.PaddingProperty);
+            }
+            bool header = ShowSenderName || _message.Message?.ReplyTo != null;
+            if (_header != null)
+                _header.Margin = _edgeToEdge && header ? new Thickness(12, 8, 12, 4) : new Thickness(0);
+            if (_reactionsBar != null)
+                _reactionsBar.Margin = !_edgeToEdge ? new Thickness(0, 4, 0, 0)
+                    : caption ? new Thickness(12, 0, 12, 8)
+                    : new Thickness(12, 6, 12, 8);
+            UpdateBodyClip();
+        }
+
+        private void UpdateBodyClip()
+        {
+            if (_body == null)
+                return;
+            _body.Clip = _edgeToEdge && _body.ActualWidth > 0
+                ? BubbleLayout.RoundedRect(new Size(_body.ActualWidth, _body.ActualHeight), BubbleCornerRadius)
+                : null;
         }
 
         // UpdateMessageContent: the text/caption bindings follow by themselves; only a different
         // kind of content needs another control.
         private void OnMessageContentChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (sender is MessageViewModel vm && ReferenceEquals(vm, _message) && vm.Content?.GetType() != _contentType)
+            if (sender is not MessageViewModel vm || !ReferenceEquals(vm, _message))
+                return;
+            if (vm.Content?.GetType() != _contentType)
                 UpdateContent(vm);
+            UpdateFooterLayout(); // an edit may add or remove the caption
         }
 
         private void UpdateContent(MessageViewModel message)
@@ -296,6 +409,7 @@ namespace WpfGram.Controls
             ShowSenderName = inGroupChat && position.IsFirst;
             BubbleCornerRadius = outgoing ? Outgoing : position.IsFirst ? IncomingFirst : IncomingContinued;
             GroupSpacing = new Thickness(0, position.IsFirst ? 6 : 3, 0, 0);
+            UpdateFooterLayout(); // the sender name above a photo needs padding
         }
 
         // Built when opened, so the items follow the message's current state (pending -> sent, edited...).

@@ -1,10 +1,13 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Windows;
+using System.Windows.Documents;
 using System.Windows.Input;
 
 using EmojiRendering;
 
+using WpfGram.Controls;
 using WpfGram.ViewModels;
 
 using TdApi = Telegram.Td.Api;
@@ -39,7 +42,12 @@ public static class FormattedTextView
             HashtagCommand = main?.SearchHashtagCommand,
         };
         // A fresh set of inlines every time: inlines cannot be shared between TextBlocks.
-        textBlock.InlinesSource = FormattedTextRenderer.Render(e.NewValue as TdApi.FormattedText, options);
+        var inlines = new List<Inline>(FormattedTextRenderer.Render(e.NewValue as TdApi.FormattedText, options));
+        // Room for the time at the end of the last line, when the text is the last thing in a bubble
+        // (BubbleLayout.TrailingSpace; 0 = no room taken).
+        if (inlines.Count > 0)
+            inlines.Add(new InlineUIContainer(new FooterSpacer()) { BaselineAlignment = BaselineAlignment.Bottom });
+        textBlock.InlinesSource = inlines;
     }
 
     private static MainViewModel? GetMain()
