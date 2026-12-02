@@ -801,4 +801,136 @@
   <data name="Error_StickerFailed" xml:space="preserve">
     <value>Stikerni yuborib bo'lmadi</value>
   </data>
+  <data name="Info_TitleUser" xml:space="preserve">
+    <value>Foydalanuvchi ma'lumotlari</value>
+  </data>
+  <data name="Info_TitleGroup" xml:space="preserve">
+    <value>Guruh ma'lumotlari</value>
+  </data>
+  <data name="Info_TitleChannel" xml:space="preserve">
+    <value>Kanal ma'lumotlari</value>
+  </data>
+  <data name="Info_Close" xml:space="preserve">
+    <value>Yopish</value>
+  </data>
+  <data name="Info_Message" xml:space="preserve">
+    <value>Xabar</value>
+  </data>
+  <data name="Info_Mute" xml:space="preserve">
+    <value>Ovozsiz</value>
+  </data>
+  <data name="Info_Unmute" xml:space="preserve">
+    <value>Ovozni yoqish</value>
+  </data>
+  <data name="Info_Search" xml:space="preserve">
+    <value>Qidirish</value>
+  </data>
+  <data name="Info_Share" xml:space="preserve">
+    <value>Ulashish</value>
+  </data>
+  <data name="Info_Leave" xml:space="preserve">
+    <value>Chiqish</value>
+  </data>
+  <data name="Info_Phone" xml:space="preserve">
+    <value>Telefon</value>
+  </data>
+  <data name="Info_Username" xml:space="preserve">
+    <value>Foydalanuvchi nomi</value>
+  </data>
+  <data name="Info_Bio" xml:space="preserve">
+    <value>Bio</value>
+  </data>
+  <data name="Info_Description" xml:space="preserve">
+    <value>Tavsif</value>
+  </data>
+  <data name="Info_Link" xml:space="preserve">
+    <value>Havola</value>
+  </data>
+  <data name="Info_Discussion" xml:space="preserve">
+    <value>Muhokama guruhi</value>
+  </data>
+  <data name="Info_LinkedChannel" xml:space="preserve">
+    <value>Bog'langan kanal</value>
+  </data>
+  <data name="Info_Copy" xml:space="preserve">
+    <value>Nusxa olish uchun bosing</value>
+  </data>
+  <data name="Info_Notifications" xml:space="preserve">
+    <value>Bildirishnomalar</value>
+  </data>
+  <data name="Info_NotificationsOn" xml:space="preserve">
+    <value>Yoqilgan</value>
+  </data>
+  <data name="Info_NotificationsOff" xml:space="preserve">
+    <value>O'chirilgan</value>
+  </data>
+  <data name="Info_TabMembers" xml:space="preserve">
+    <value>A'zolar</value>
+  </data>
+  <data name="Info_TabMedia" xml:space="preserve">
+    <value>Media</value>
+  </data>
+  <data name="Info_TabFiles" xml:space="preserve">
+    <value>Fayllar</value>
+  </data>
+  <data name="Info_TabLinks" xml:space="preserve">
+    <value>Havolalar</value>
+  </data>
+  <data name="Info_TabVoice" xml:space="preserve">
+    <value>Ovozli</value>
+  </data>
+  <data name="Info_Empty" xml:space="preserve">
+    <value>Hozircha hech narsa yo'q</value>
+  </data>
+  <data name="Info_ShowMore" xml:space="preserve">
+    <value>Yana ko'rsatish</value>
+  </data>
+  <data name="Info_ShowInChat" xml:space="preserve">
+    <value>Chatda ko'rsatish</value>
+  </data>
+  <data name="Info_Owner" xml:space="preserve">
+    <value>egasi</value>
+  </data>
+  <data name="Info_Admin" xml:space="preserve">
+    <value>admin</value>
+  </data>
+  <data name="Info_Bot" xml:space="preserve">
+    <value>bot</value>
+  </data>
+  <data name="Info_DeletedAccount" xml:space="preserve">
+    <value>O'chirilgan hisob</value>
+  </data>
+  <data name="Info_ClearHistory" xml:space="preserve">
+    <value>Chat tarixini tozalash</value>
+  </data>
+  <data name="Info_ClearHistoryConfirm" xml:space="preserve">
+    <value>Bu chatdagi barcha xabarlar o'chirilsinmi? Ular faqat siz uchun o'chiriladi.</value>
+  </data>
+  <data name="Info_Block" xml:space="preserve">
+    <value>Foydalanuvchini bloklash</value>
+  </data>
+  <data name="Info_Unblock" xml:space="preserve">
+    <value>Blokdan chiqarish</value>
+  </data>
+  <data name="Info_BlockConfirm" xml:space="preserve">
+    <value>{0} bloklansinmi? U sizga yoza va qo'ng'iroq qila olmaydi.</value>
+  </data>
+  <data name="Info_LeaveGroup" xml:space="preserve">
+    <value>Guruhni tark etish</value>
+  </data>
+  <data name="Info_LeaveChannel" xml:space="preserve">
+    <value>Kanalni tark etish</value>
+  </data>
+  <data name="Info_LeaveConfirm" xml:space="preserve">
+    <value>{0} tark etilsinmi?</value>
+  </data>
+  <data name="Info_ActionFailed" xml:space="preserve">
+    <value>Amalni bajarib bo'lmadi</value>
+  </data>
+  <data name="Info_Members_other" xml:space="preserve">
+    <value>{0} a'zo</value>
+  </data>
+  <data name="Info_Subscribers_other" xml:space="preserve">
+    <value>{0} obunachi</value>
+  </data>
 </root>

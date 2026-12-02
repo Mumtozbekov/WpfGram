@@ -53,6 +53,7 @@
     <Compile Include="..\WpfGram\Media\StickerVisual.cs" Link="Shared\StickerVisual.cs" />
     <Compile Include="..\WpfGram\Utils\TextUndoHistory.cs" Link="Shared\TextUndoHistory.cs" />
     <Compile Include="..\WpfGram\ViewModels\BubbleFooterRules.cs" Link="Shared\BubbleFooterRules.cs" />
+    <Compile Include="..\WpfGram\ViewModels\ChatInfoRules.cs" Link="Shared\ChatInfoRules.cs" />
   </ItemGroup>
 
 </Project>

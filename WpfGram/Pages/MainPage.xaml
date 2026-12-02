@@ -136,6 +136,8 @@
                 <!-- 320–420 px, dragged with the splitter; the width is kept in settings.json (MainPage.xaml.cs). -->
                 <ColumnDefinition x:Name="ChatListColumn" Width="340" MinWidth="320" MaxWidth="420"/>
                 <ColumnDefinition Width="*"/>
+                <!-- Info panel (380 px) while open. -->
+                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
             <!-- Folder rail: ☰, the folders (Barchasi, the user's folders, Arxiv), Sozlamalar. -->
@@ -530,11 +532,12 @@
                                         ToolTip="{loc:Tr ChatSearch_Placeholder}" AutomationProperties.Name="{loc:Tr ChatSearch_Placeholder}">
                                     <ui:SymbolIcon Symbol="Search24"/>
                                 </Button>
-                                <!-- No info panel and no chat menu yet: shown, but disabled. -->
-                                <Button Style="{StaticResource WgIconButton}" IsEnabled="False"
-                                        ToolTip="{loc:Tr ChatHeader_Info}" AutomationProperties.Name="{loc:Tr ChatHeader_Info}">
+                                <!-- Opens / closes the info panel on the right (checked while open). -->
+                                <ToggleButton Style="{StaticResource WgIconButton}" IsChecked="{Binding Info.IsOpen, Mode=TwoWay}"
+                                              ToolTip="{loc:Tr ChatHeader_Info}" AutomationProperties.Name="{loc:Tr ChatHeader_Info}">
                                     <ui:SymbolIcon Symbol="PanelRight24"/>
-                                </Button>
+                                </ToggleButton>
+                                <!-- No chat menu yet: shown, but disabled. -->
                                 <Button Style="{StaticResource WgIconButton}" IsEnabled="False"
                                         ToolTip="{loc:Tr ChatHeader_More}" AutomationProperties.Name="{loc:Tr ChatHeader_More}">
                                     <ui:SymbolIcon Symbol="MoreVertical24"/>
@@ -818,6 +821,10 @@
                     </StackPanel>
                 </Border>
             </Grid>
+
+            <!-- Info panel: profile, group or channel of the open chat (InfoPanelViewModel). -->
+            <controls:ChatInfoPanel Grid.Column="3" DataContext="{Binding Info}"
+                                    Visibility="{Binding IsShown, Converter={StaticResource BoolToVisibilityConverter}}"/>
         </Grid>
     </controls:DrawerHost>
 </Page>

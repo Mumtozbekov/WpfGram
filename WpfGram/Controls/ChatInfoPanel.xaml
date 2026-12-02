@@ -1,0 +1,562 @@
+<UserControl x:Class="WpfGram.Controls.ChatInfoPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:loc="clr-namespace:WpfGram.Localization"
+             xmlns:emoji="clr-namespace:EmojiRendering;assembly=EmojiRendering"
+             xmlns:converters="clr-namespace:WpfGram.Converters"
+             xmlns:vm="clr-namespace:WpfGram.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance vm:InfoPanelViewModel}"
+             d:DesignHeight="900" d:DesignWidth="380"
+             Width="380">
+    <!-- Info panel (design: "WpfGram — qolgan qismlar dizayni", 1-qadam). 380 px on the right of the
+         conversation: header 60 px, avatar 96 px, action tiles, info rows, notifications, tabs with
+         members / shared media. Sections are separated by 8 px of WgChatBg. -->
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- 8 px gap between sections. -->
+        <Style x:Key="SectionGap" TargetType="Border">
+            <Setter Property="Height" Value="8"/>
+            <Setter Property="Background" Value="{DynamicResource WgChatBg}"/>
+        </Style>
+
+        <!-- Action tile under the avatar: 64 px, WgInput, radius 12, icon over label in WgAccentText. -->
+        <Style x:Key="ActionTile" TargetType="Button">
+            <Setter Property="Height" Value="64"/>
+            <Setter Property="Margin" Value="4,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{DynamicResource WgAccentText}"/>
+            <Setter Property="FontSize" Value="{DynamicResource WgFontSizeSmall}"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource WgFocusVisual}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{DynamicResource WgInput}" CornerRadius="12">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource WgSelected}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Full-width row button (info rows, members, list items, danger actions): hover WgSelectedHover. -->
+        <Style x:Key="RowButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="24,10,20,10"/>
+            <Setter Property="Foreground" Value="{DynamicResource WgText}"/>
+            <Setter Property="FontSize" Value="{DynamicResource WgFontSizeBody}"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource WgFocusVisual}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="Transparent" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource WgSelectedHover}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DangerRow" TargetType="Button" BasedOn="{StaticResource RowButton}">
+            <Setter Property="Foreground" Value="{DynamicResource WgDanger}"/>
+            <Setter Property="Padding" Value="24,14,20,14"/>
+        </Style>
+
+        <Style x:Key="RowIcon" TargetType="ui:SymbolIcon">
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="Margin" Value="0,1,20,0"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Foreground" Value="{DynamicResource WgTextMuted}"/>
+        </Style>
+
+        <Style x:Key="RowValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{DynamicResource WgFontSizeBody}"/>
+            <Setter Property="Foreground" Value="{DynamicResource WgText}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+
+        <Style x:Key="RowLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{DynamicResource WgFontSizeSecondary}"/>
+            <Setter Property="Foreground" Value="{DynamicResource WgTextMuted}"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+        </Style>
+
+        <!-- Tab: text with a 2 px underline in WgAccentText when checked. -->
+        <Style x:Key="InfoTab" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{DynamicResource WgTextMuted}"/>
+            <Setter Property="FontSize" Value="{DynamicResource WgFontSizeLabel}"/>
+            <Setter Property="Padding" Value="8,10"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource WgFocusVisual}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bg" Background="Transparent" BorderThickness="0,0,0,2" BorderBrush="Transparent"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource WgSelectedHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource WgAccentText}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource WgAccentText}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Border Background="{DynamicResource WgListBg}" BorderBrush="{DynamicResource WgBorder}" BorderThickness="1,0,0,0">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="60"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header: title, ✕. -->
+            <Border BorderBrush="{DynamicResource WgBorder}" BorderThickness="0,0,0,1" Padding="20,0,8,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Title}" VerticalAlignment="Center" FontSize="{DynamicResource WgFontSizeTitle}"
+                               FontWeight="SemiBold" Foreground="{DynamicResource WgText}"/>
+                    <Button Grid.Column="1" Style="{StaticResource WgIconButton}" Width="36" Height="36" VerticalAlignment="Center"
+                            Command="{Binding CloseCommand}"
+                            ToolTip="{loc:Tr Info_Close}" AutomationProperties.Name="{loc:Tr Info_Close}">
+                        <ui:SymbolIcon Symbol="Dismiss24"/>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <ScrollViewer x:Name="Scroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                          ScrollChanged="Scroll_ScrollChanged">
+                <StackPanel>
+                    <!-- Avatar 96 px, name, status. -->
+                    <StackPanel Margin="24,28,24,20" HorizontalAlignment="Center">
+                        <Grid Width="96" Height="96" HorizontalAlignment="Center">
+                            <Ellipse Fill="{Binding Chat.Chat.Id, Converter={converters:IdToColorConverter}}"/>
+                            <TextBlock Text="{Binding Chat.Chat.Title, Converter={converters:GetFirstCharacterConverter}}"
+                                       Foreground="{DynamicResource WgOnAccent}" FontSize="38" FontWeight="SemiBold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Image Source="{Binding PhotoPath, TargetNullValue={x:Null}}" RenderOptions.BitmapScalingMode="Fant" Stretch="UniformToFill">
+                                <Image.Clip>
+                                    <EllipseGeometry Center="48,48" RadiusX="48" RadiusY="48"/>
+                                </Image.Clip>
+                            </Image>
+                        </Grid>
+                        <emoji:EmojiTextBlock Text="{Binding Chat.Chat.Title}" Margin="0,12,0,0" HorizontalAlignment="Center"
+                                              FontSize="19" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                              Foreground="{DynamicResource WgText}"/>
+                        <TextBlock Text="{Binding Subtitle}" Margin="0,4,0,0" HorizontalAlignment="Center"
+                                   FontSize="{DynamicResource WgFontSizeLabel}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource WgTextMuted}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsSubtitleAccent}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource WgAccentText}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+
+                    <!-- Action tiles: Message (not channels), Mute, Search, Share (channels with a link), Leave. -->
+                    <UniformGrid Rows="1" Margin="12,0,12,20">
+                        <Button Style="{StaticResource ActionTile}" Command="{Binding ComposeCommand}"
+                                Visibility="{Binding IsChannel, Converter={converters:InverseBoolToVisibilityConverter}}">
+                            <StackPanel>
+                                <ui:SymbolIcon Symbol="Chat24" FontSize="22" HorizontalAlignment="Center"/>
+                                <TextBlock Text="{loc:Tr Info_Message}" Margin="0,5,0,0" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource ActionTile}" Command="{Binding ToggleMuteCommand}">
+                            <StackPanel>
+                                <ui:SymbolIcon FontSize="22" HorizontalAlignment="Center">
+                                    <ui:SymbolIcon.Style>
+                                        <Style TargetType="ui:SymbolIcon">
+                                            <Setter Property="Symbol" Value="AlertOff24"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                                                    <Setter Property="Symbol" Value="Alert24"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ui:SymbolIcon.Style>
+                                </ui:SymbolIcon>
+                                <TextBlock Text="{Binding MuteButtonText}" Margin="0,5,0,0" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource ActionTile}" Command="{Binding SearchCommand}">
+                            <StackPanel>
+                                <ui:SymbolIcon Symbol="Search24" FontSize="22" HorizontalAlignment="Center"/>
+                                <TextBlock Text="{loc:Tr Info_Search}" Margin="0,5,0,0" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource ActionTile}" Command="{Binding CopyLinkCommand}"
+                                Visibility="{Binding IsChannel, Converter={StaticResource BoolToVis}}">
+                            <StackPanel>
+                                <ui:SymbolIcon Symbol="Share24" FontSize="22" HorizontalAlignment="Center"/>
+                                <TextBlock Text="{loc:Tr Info_Share}" Margin="0,5,0,0" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource ActionTile}" Command="{Binding LeaveCommand}" Foreground="{DynamicResource WgDanger}"
+                                Visibility="{Binding CanLeave, Converter={StaticResource BoolToVis}}">
+                            <StackPanel>
+                                <ui:SymbolIcon Symbol="SignOut24" FontSize="22" HorizontalAlignment="Center"/>
+                                <TextBlock Text="{loc:Tr Info_Leave}" Margin="0,5,0,0" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </UniformGrid>
+
+                    <Border Style="{StaticResource SectionGap}"/>
+
+                    <!-- Info rows; a click copies the value. -->
+                    <StackPanel Margin="0,8">
+                        <Button Style="{StaticResource RowButton}" Command="{Binding CopyCommand}" CommandParameter="{Binding Phone}"
+                                ToolTip="{loc:Tr Info_Copy}"
+                                Visibility="{Binding Phone, Converter={converters:NullableToVisibilityConverter}}">
+                            <DockPanel>
+                                <ui:SymbolIcon Symbol="Call24" Style="{StaticResource RowIcon}"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Phone}" Style="{StaticResource RowValue}"/>
+                                    <TextBlock Text="{loc:Tr Info_Phone}" Style="{StaticResource RowLabel}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                        <Button Style="{StaticResource RowButton}" Command="{Binding CopyCommand}" CommandParameter="{Binding Username}"
+                                ToolTip="{loc:Tr Info_Copy}"
+                                Visibility="{Binding Username, Converter={converters:NullableToVisibilityConverter}}">
+                            <DockPanel>
+                                <ui:SymbolIcon Symbol="Mention24" Style="{StaticResource RowIcon}"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Username}" Style="{StaticResource RowValue}"/>
+                                    <TextBlock Text="{loc:Tr Info_Username}" Style="{StaticResource RowLabel}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                        <Button Style="{StaticResource RowButton}" Command="{Binding CopyCommand}" CommandParameter="{Binding Bio}"
+                                ToolTip="{loc:Tr Info_Copy}"
+                                Visibility="{Binding Bio, Converter={converters:NullableToVisibilityConverter}}">
+                            <DockPanel>
+                                <ui:SymbolIcon Symbol="Info24" Style="{StaticResource RowIcon}"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Bio}" Style="{StaticResource RowValue}"/>
+                                    <TextBlock Text="{loc:Tr Info_Bio}" Style="{StaticResource RowLabel}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                        <Button Style="{StaticResource RowButton}" Command="{Binding CopyCommand}" CommandParameter="{Binding Description}"
+                                ToolTip="{loc:Tr Info_Copy}"
+                                Visibility="{Binding Description, Converter={converters:NullableToVisibilityConverter}}">
+                            <DockPanel>
+                                <ui:SymbolIcon Symbol="Info24" Style="{StaticResource RowIcon}"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Description}" Style="{StaticResource RowValue}"/>
+                                    <TextBlock Text="{loc:Tr Info_Description}" Style="{StaticResource RowLabel}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                        <Button Style="{StaticResource RowButton}" Command="{Binding CopyCommand}" CommandParameter="{Binding Link}"
+                                ToolTip="{loc:Tr Info_Copy}"
+                                Visibility="{Binding Link, Converter={converters:NullableToVisibilityConverter}}">
+                            <DockPanel>
+                                <ui:SymbolIcon Symbol="Link24" Style="{StaticResource RowIcon}"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Link}" Style="{StaticResource RowValue}" Foreground="{DynamicResource WgAccentText}"/>
+                                    <TextBlock Text="{loc:Tr Info_Link}" Style="{StaticResource RowLabel}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                        <!-- Channel → its discussion group; group → its channel. -->
+                        <Button Style="{StaticResource RowButton}" Command="{Binding OpenLinkedChatCommand}"
+                                Visibility="{Binding LinkedChatTitle, Converter={converters:NullableToVisibilityConverter}}">
+                            <DockPanel>
+                                <ui:SymbolIcon Symbol="ChevronRight24" DockPanel.Dock="Right" FontSize="18" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource WgTextMuted}"/>
+                                <ui:SymbolIcon Symbol="People24" Style="{StaticResource RowIcon}"/>
+                                <StackPanel>
+                                    <emoji:EmojiTextBlock Text="{Binding LinkedChatTitle}" FontSize="{DynamicResource WgFontSizeBody}"
+                                                          Foreground="{DynamicResource WgText}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock>
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource RowLabel}">
+                                                <Setter Property="Text" Value="{loc:Tr Info_LinkedChannel}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsChannel}" Value="True">
+                                                        <Setter Property="Text" Value="{loc:Tr Info_Discussion}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <Border Style="{StaticResource SectionGap}"/>
+
+                    <!-- Notifications switch. -->
+                    <DockPanel Margin="24,12,20,12">
+                        <ui:ToggleSwitch DockPanel.Dock="Right" VerticalAlignment="Center"
+                                         IsChecked="{Binding NotificationsEnabled, Mode=TwoWay}"
+                                         AutomationProperties.Name="{loc:Tr Info_Notifications}"/>
+                        <ui:SymbolIcon Symbol="Alert24" Style="{StaticResource RowIcon}" VerticalAlignment="Center"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Tr Info_Notifications}" Style="{StaticResource RowValue}"/>
+                            <TextBlock Text="{Binding NotificationsText}" Style="{StaticResource RowLabel}"/>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <Border Style="{StaticResource SectionGap}"/>
+
+                    <!-- Tabs. Counts come from GetChatMessageCount. -->
+                    <Border BorderBrush="{DynamicResource WgBorder}" BorderThickness="0,0,0,1">
+                        <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" PanningMode="HorizontalOnly">
+                            <StackPanel Orientation="Horizontal" Margin="12,8,12,0">
+                                <RadioButton Style="{StaticResource InfoTab}" GroupName="InfoTabs" IsChecked="{Binding IsMembersTab, Mode=TwoWay}"
+                                             Visibility="{Binding HasMembersTab, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock><Run Text="{loc:Tr Info_TabMembers}"/> <Run Text="{Binding MemberCount, Mode=OneWay}" Foreground="{DynamicResource WgTextMuted}"/></TextBlock>
+                                </RadioButton>
+                                <RadioButton Style="{StaticResource InfoTab}" GroupName="InfoTabs" IsChecked="{Binding IsMediaTab, Mode=TwoWay}">
+                                    <TextBlock><Run Text="{loc:Tr Info_TabMedia}"/> <Run Text="{Binding MediaCount, Mode=OneWay}" Foreground="{DynamicResource WgTextMuted}"/></TextBlock>
+                                </RadioButton>
+                                <RadioButton Style="{StaticResource InfoTab}" GroupName="InfoTabs" IsChecked="{Binding IsFilesTab, Mode=TwoWay}">
+                                    <TextBlock><Run Text="{loc:Tr Info_TabFiles}"/> <Run Text="{Binding FileCount, Mode=OneWay}" Foreground="{DynamicResource WgTextMuted}"/></TextBlock>
+                                </RadioButton>
+                                <RadioButton Style="{StaticResource InfoTab}" GroupName="InfoTabs" IsChecked="{Binding IsLinksTab, Mode=TwoWay}">
+                                    <TextBlock><Run Text="{loc:Tr Info_TabLinks}"/> <Run Text="{Binding LinkCount, Mode=OneWay}" Foreground="{DynamicResource WgTextMuted}"/></TextBlock>
+                                </RadioButton>
+                                <RadioButton Style="{StaticResource InfoTab}" GroupName="InfoTabs" IsChecked="{Binding IsVoiceTab, Mode=TwoWay}">
+                                    <TextBlock><Run Text="{loc:Tr Info_TabVoice}"/> <Run Text="{Binding VoiceCount, Mode=OneWay}" Foreground="{DynamicResource WgTextMuted}"/></TextBlock>
+                                </RadioButton>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+
+                    <!-- Members. -->
+                    <ItemsControl ItemsSource="{Binding Members}" Margin="0,6,0,0"
+                                  Visibility="{Binding IsMembersTab, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:InfoMemberViewModel}">
+                                <Button Style="{StaticResource RowButton}" Padding="18,7,20,7"
+                                        Command="{Binding DataContext.OpenMemberCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding RoleText}" VerticalAlignment="Center" Margin="8,0,0,0"
+                                                   FontSize="{DynamicResource WgFontSizeSmall}" Foreground="{DynamicResource WgTextMuted}"/>
+                                        <Grid Width="42" Height="42" Margin="0,0,14,0">
+                                            <Ellipse Fill="{Binding AvatarBrush}"/>
+                                            <TextBlock Text="{Binding Letter}" Foreground="{DynamicResource WgOnAccent}" FontSize="16" FontWeight="SemiBold"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <Image Source="{Binding Photo, TargetNullValue={x:Null}}" RenderOptions.BitmapScalingMode="Fant">
+                                                <Image.Clip>
+                                                    <EllipseGeometry Center="21,21" RadiusX="21" RadiusY="21"/>
+                                                </Image.Clip>
+                                            </Image>
+                                            <Ellipse Width="12" Height="12" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                                     Fill="{DynamicResource WgOnline}" Stroke="{DynamicResource WgListBg}" StrokeThickness="2"
+                                                     Visibility="{Binding IsOnline, Converter={StaticResource BoolToVis}}"/>
+                                        </Grid>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <emoji:EmojiTextBlock Text="{Binding Name}" FontSize="{DynamicResource WgFontSizeBody}" FontWeight="SemiBold"
+                                                                  Foreground="{DynamicResource WgText}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Status}" FontSize="{DynamicResource WgFontSizeSecondary}" Margin="0,2,0,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource WgTextMuted}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsOnline}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource WgAccentText}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Media: 3 columns, 2 px gaps; videos show their duration. -->
+                    <ItemsControl ItemsSource="{Binding MediaItems}" Margin="1"
+                                  Visibility="{Binding IsMediaTab, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="3" VerticalAlignment="Top"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:InfoMediaItem}">
+                                <Button Height="124" Margin="1" Cursor="Hand"
+                                        Command="{Binding DataContext.OpenMediaItemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" FocusVisualStyle="{StaticResource WgFocusVisual}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Grid Background="{DynamicResource WgFileIconBg}" ClipToBounds="True">
+                                                <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="Fant"/>
+                                                <Border Background="{DynamicResource WgMediaScrim}" CornerRadius="8" Padding="6,1"
+                                                        HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="6"
+                                                        Visibility="{Binding IsVideo, Converter={StaticResource BoolToVis}}">
+                                                    <TextBlock Text="{Binding Duration}" Foreground="{DynamicResource WgOnMedia}" FontSize="{DynamicResource WgFontSizeCaption}"/>
+                                                </Border>
+                                                <Border x:Name="Hover" Background="{DynamicResource WgMediaScrimLight}" Visibility="Collapsed"/>
+                                            </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Hover" Property="Visibility" Value="Visible"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Files: icon tile, name, size · date. -->
+                    <ItemsControl ItemsSource="{Binding FileItems}" Margin="0,6,0,0"
+                                  Visibility="{Binding IsFilesTab, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:InfoListItem}">
+                                <Button Style="{StaticResource RowButton}" Padding="18,8,20,8"
+                                        Command="{Binding DataContext.OpenListItemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}">
+                                    <DockPanel>
+                                        <Border Width="42" Height="42" CornerRadius="10" Margin="0,0,14,0" Background="{DynamicResource WgFileIconBg}">
+                                            <ui:SymbolIcon Symbol="Document24" FontSize="20" Foreground="{DynamicResource WgAccentText}"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Title}" Style="{StaticResource RowValue}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Subtitle}" Style="{StaticResource RowLabel}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Links: title, the link (click opens it; the row's icon jumps to the message). -->
+                    <ItemsControl ItemsSource="{Binding LinkItems}" Margin="0,6,0,0"
+                                  Visibility="{Binding IsLinksTab, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:InfoListItem}">
+                                <Button Style="{StaticResource RowButton}" Padding="18,8,20,8"
+                                        Command="{Binding DataContext.OpenUrlCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding Url}" ToolTip="{Binding Url}">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource WgIconButton}" Width="32" Height="32" FontSize="16"
+                                                Command="{Binding DataContext.OpenListItemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                ToolTip="{loc:Tr Info_ShowInChat}" AutomationProperties.Name="{loc:Tr Info_ShowInChat}">
+                                            <ui:SymbolIcon Symbol="Chat24"/>
+                                        </Button>
+                                        <Border Width="42" Height="42" CornerRadius="10" Margin="0,0,14,0" Background="{DynamicResource WgFileIconBg}">
+                                            <ui:SymbolIcon Symbol="Link24" FontSize="20" Foreground="{DynamicResource WgAccentText}"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Title}" Style="{StaticResource RowValue}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Subtitle}" Style="{StaticResource RowLabel}" Foreground="{DynamicResource WgAccentText}"
+                                                       TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Voice messages: date, duration. -->
+                    <ItemsControl ItemsSource="{Binding VoiceItems}" Margin="0,6,0,0"
+                                  Visibility="{Binding IsVoiceTab, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:InfoListItem}">
+                                <Button Style="{StaticResource RowButton}" Padding="18,8,20,8"
+                                        Command="{Binding DataContext.OpenListItemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}">
+                                    <DockPanel>
+                                        <Border Width="42" Height="42" CornerRadius="21" Margin="0,0,14,0" Background="{DynamicResource WgAccent}">
+                                            <ui:SymbolIcon Symbol="Mic24" FontSize="20" Foreground="{DynamicResource WgOnAccent}"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Title}" Style="{StaticResource RowValue}"/>
+                                            <TextBlock Text="{Binding Subtitle}" Style="{StaticResource RowLabel}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <ui:ProgressRing IsIndeterminate="True" Width="24" Height="24" Margin="0,16"
+                                     Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"/>
+                    <TextBlock Text="{loc:Tr Info_Empty}" HorizontalAlignment="Center" Margin="0,24"
+                               FontSize="{DynamicResource WgFontSizeLabel}" Foreground="{DynamicResource WgTextMuted}"
+                               Visibility="{Binding IsCurrentTabEmpty, Converter={StaticResource BoolToVis}}"/>
+                    <Button Style="{StaticResource RowButton}" Command="{Binding LoadMoreCommand}"
+                            Foreground="{DynamicResource WgAccentText}" FontSize="{DynamicResource WgFontSizePreview}"
+                            Visibility="{Binding HasMoreInTab, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{loc:Tr Info_ShowMore}"/>
+                    </Button>
+
+                    <!-- Bottom actions. -->
+                    <Border Style="{StaticResource SectionGap}"/>
+                    <StackPanel Margin="0,4,0,12">
+                        <Button Style="{StaticResource DangerRow}" Command="{Binding ClearHistoryCommand}"
+                                Visibility="{Binding IsUser, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Delete24" FontSize="20" Margin="0,0,20,0"/>
+                                <TextBlock Text="{loc:Tr Info_ClearHistory}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource DangerRow}" Command="{Binding ToggleBlockCommand}"
+                                Visibility="{Binding CanBlock, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Prohibited24" FontSize="20" Margin="0,0,20,0"/>
+                                <TextBlock Text="{Binding BlockText}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource DangerRow}" Command="{Binding LeaveCommand}"
+                                Visibility="{Binding CanLeave, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="SignOut24" FontSize="20" Margin="0,0,20,0"/>
+                                <TextBlock Text="{Binding LeaveText}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Border>
+</UserControl>

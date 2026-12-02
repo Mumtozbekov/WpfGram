@@ -777,4 +777,142 @@
   <data name="Error_StickerFailed" xml:space="preserve">
     <value>Could not send the sticker</value>
   </data>
+  <data name="Info_TitleUser" xml:space="preserve">
+    <value>User info</value>
+  </data>
+  <data name="Info_TitleGroup" xml:space="preserve">
+    <value>Group info</value>
+  </data>
+  <data name="Info_TitleChannel" xml:space="preserve">
+    <value>Channel info</value>
+  </data>
+  <data name="Info_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Info_Message" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="Info_Mute" xml:space="preserve">
+    <value>Mute</value>
+  </data>
+  <data name="Info_Unmute" xml:space="preserve">
+    <value>Unmute</value>
+  </data>
+  <data name="Info_Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Info_Share" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="Info_Leave" xml:space="preserve">
+    <value>Leave</value>
+  </data>
+  <data name="Info_Phone" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="Info_Username" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="Info_Bio" xml:space="preserve">
+    <value>Bio</value>
+  </data>
+  <data name="Info_Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Info_Link" xml:space="preserve">
+    <value>Link</value>
+  </data>
+  <data name="Info_Discussion" xml:space="preserve">
+    <value>Discussion group</value>
+  </data>
+  <data name="Info_LinkedChannel" xml:space="preserve">
+    <value>Linked channel</value>
+  </data>
+  <data name="Info_Copy" xml:space="preserve">
+    <value>Click to copy</value>
+  </data>
+  <data name="Info_Notifications" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="Info_NotificationsOn" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="Info_NotificationsOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Info_TabMembers" xml:space="preserve">
+    <value>Members</value>
+  </data>
+  <data name="Info_TabMedia" xml:space="preserve">
+    <value>Media</value>
+  </data>
+  <data name="Info_TabFiles" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="Info_TabLinks" xml:space="preserve">
+    <value>Links</value>
+  </data>
+  <data name="Info_TabVoice" xml:space="preserve">
+    <value>Voice</value>
+  </data>
+  <data name="Info_Empty" xml:space="preserve">
+    <value>Nothing here yet</value>
+  </data>
+  <data name="Info_ShowMore" xml:space="preserve">
+    <value>Show more</value>
+  </data>
+  <data name="Info_ShowInChat" xml:space="preserve">
+    <value>Show in chat</value>
+  </data>
+  <data name="Info_Owner" xml:space="preserve">
+    <value>owner</value>
+  </data>
+  <data name="Info_Admin" xml:space="preserve">
+    <value>admin</value>
+  </data>
+  <data name="Info_Bot" xml:space="preserve">
+    <value>bot</value>
+  </data>
+  <data name="Info_DeletedAccount" xml:space="preserve">
+    <value>Deleted account</value>
+  </data>
+  <data name="Info_ClearHistory" xml:space="preserve">
+    <value>Clear history</value>
+  </data>
+  <data name="Info_ClearHistoryConfirm" xml:space="preserve">
+    <value>Delete all messages in this chat? They are deleted only for you.</value>
+  </data>
+  <data name="Info_Block" xml:space="preserve">
+    <value>Block user</value>
+  </data>
+  <data name="Info_Unblock" xml:space="preserve">
+    <value>Unblock user</value>
+  </data>
+  <data name="Info_BlockConfirm" xml:space="preserve">
+    <value>Block {0}? They will not be able to message or call you.</value>
+  </data>
+  <data name="Info_LeaveGroup" xml:space="preserve">
+    <value>Leave group</value>
+  </data>
+  <data name="Info_LeaveChannel" xml:space="preserve">
+    <value>Leave channel</value>
+  </data>
+  <data name="Info_LeaveConfirm" xml:space="preserve">
+    <value>Leave {0}?</value>
+  </data>
+  <data name="Info_ActionFailed" xml:space="preserve">
+    <value>Could not complete the action</value>
+  </data>
+  <data name="Info_Members_one" xml:space="preserve">
+    <value>{0} member</value>
+  </data>
+  <data name="Info_Members_other" xml:space="preserve">
+    <value>{0} members</value>
+  </data>
+  <data name="Info_Subscribers_one" xml:space="preserve">
+    <value>{0} subscriber</value>
+  </data>
+  <data name="Info_Subscribers_other" xml:space="preserve">
+    <value>{0} subscribers</value>
+  </data>
 </root>

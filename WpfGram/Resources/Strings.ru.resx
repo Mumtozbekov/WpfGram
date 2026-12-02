@@ -786,4 +786,148 @@
   <data name="Error_StickerFailed" xml:space="preserve">
     <value>Не удалось отправить стикер</value>
   </data>
+  <data name="Info_TitleUser" xml:space="preserve">
+    <value>Информация</value>
+  </data>
+  <data name="Info_TitleGroup" xml:space="preserve">
+    <value>Информация о группе</value>
+  </data>
+  <data name="Info_TitleChannel" xml:space="preserve">
+    <value>Информация о канале</value>
+  </data>
+  <data name="Info_Close" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="Info_Message" xml:space="preserve">
+    <value>Сообщение</value>
+  </data>
+  <data name="Info_Mute" xml:space="preserve">
+    <value>Без звука</value>
+  </data>
+  <data name="Info_Unmute" xml:space="preserve">
+    <value>Включить звук</value>
+  </data>
+  <data name="Info_Search" xml:space="preserve">
+    <value>Поиск</value>
+  </data>
+  <data name="Info_Share" xml:space="preserve">
+    <value>Поделиться</value>
+  </data>
+  <data name="Info_Leave" xml:space="preserve">
+    <value>Выйти</value>
+  </data>
+  <data name="Info_Phone" xml:space="preserve">
+    <value>Телефон</value>
+  </data>
+  <data name="Info_Username" xml:space="preserve">
+    <value>Имя пользователя</value>
+  </data>
+  <data name="Info_Bio" xml:space="preserve">
+    <value>О себе</value>
+  </data>
+  <data name="Info_Description" xml:space="preserve">
+    <value>Описание</value>
+  </data>
+  <data name="Info_Link" xml:space="preserve">
+    <value>Ссылка</value>
+  </data>
+  <data name="Info_Discussion" xml:space="preserve">
+    <value>Обсуждение</value>
+  </data>
+  <data name="Info_LinkedChannel" xml:space="preserve">
+    <value>Привязанный канал</value>
+  </data>
+  <data name="Info_Copy" xml:space="preserve">
+    <value>Нажмите, чтобы скопировать</value>
+  </data>
+  <data name="Info_Notifications" xml:space="preserve">
+    <value>Уведомления</value>
+  </data>
+  <data name="Info_NotificationsOn" xml:space="preserve">
+    <value>Включены</value>
+  </data>
+  <data name="Info_NotificationsOff" xml:space="preserve">
+    <value>Выключены</value>
+  </data>
+  <data name="Info_TabMembers" xml:space="preserve">
+    <value>Участники</value>
+  </data>
+  <data name="Info_TabMedia" xml:space="preserve">
+    <value>Медиа</value>
+  </data>
+  <data name="Info_TabFiles" xml:space="preserve">
+    <value>Файлы</value>
+  </data>
+  <data name="Info_TabLinks" xml:space="preserve">
+    <value>Ссылки</value>
+  </data>
+  <data name="Info_TabVoice" xml:space="preserve">
+    <value>Голосовые</value>
+  </data>
+  <data name="Info_Empty" xml:space="preserve">
+    <value>Здесь пока ничего нет</value>
+  </data>
+  <data name="Info_ShowMore" xml:space="preserve">
+    <value>Показать ещё</value>
+  </data>
+  <data name="Info_ShowInChat" xml:space="preserve">
+    <value>Показать в чате</value>
+  </data>
+  <data name="Info_Owner" xml:space="preserve">
+    <value>владелец</value>
+  </data>
+  <data name="Info_Admin" xml:space="preserve">
+    <value>админ</value>
+  </data>
+  <data name="Info_Bot" xml:space="preserve">
+    <value>бот</value>
+  </data>
+  <data name="Info_DeletedAccount" xml:space="preserve">
+    <value>Удалённый аккаунт</value>
+  </data>
+  <data name="Info_ClearHistory" xml:space="preserve">
+    <value>Очистить историю</value>
+  </data>
+  <data name="Info_ClearHistoryConfirm" xml:space="preserve">
+    <value>Удалить все сообщения в этом чате? Они будут удалены только у вас.</value>
+  </data>
+  <data name="Info_Block" xml:space="preserve">
+    <value>Заблокировать</value>
+  </data>
+  <data name="Info_Unblock" xml:space="preserve">
+    <value>Разблокировать</value>
+  </data>
+  <data name="Info_BlockConfirm" xml:space="preserve">
+    <value>Заблокировать {0}? Этот пользователь не сможет писать и звонить вам.</value>
+  </data>
+  <data name="Info_LeaveGroup" xml:space="preserve">
+    <value>Покинуть группу</value>
+  </data>
+  <data name="Info_LeaveChannel" xml:space="preserve">
+    <value>Покинуть канал</value>
+  </data>
+  <data name="Info_LeaveConfirm" xml:space="preserve">
+    <value>Покинуть {0}?</value>
+  </data>
+  <data name="Info_ActionFailed" xml:space="preserve">
+    <value>Не удалось выполнить действие</value>
+  </data>
+  <data name="Info_Members_one" xml:space="preserve">
+    <value>{0} участник</value>
+  </data>
+  <data name="Info_Members_few" xml:space="preserve">
+    <value>{0} участника</value>
+  </data>
+  <data name="Info_Members_many" xml:space="preserve">
+    <value>{0} участников</value>
+  </data>
+  <data name="Info_Subscribers_one" xml:space="preserve">
+    <value>{0} подписчик</value>
+  </data>
+  <data name="Info_Subscribers_few" xml:space="preserve">
+    <value>{0} подписчика</value>
+  </data>
+  <data name="Info_Subscribers_many" xml:space="preserve">
+    <value>{0} подписчиков</value>
+  </data>
 </root>

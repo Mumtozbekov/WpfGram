@@ -46,6 +46,9 @@ namespace WpfGram.ViewModels
         private string _messageText = string.Empty;
 
         private readonly ChatStore _chatStore;
+
+        /// <summary>The info panel on the right; shows <see cref="SelectedChat"/> while open.</summary>
+        public InfoPanelViewModel Info { get; }
         private readonly ChatListRegistry _chatLists;
         private readonly ChatViewModelFactory _chatFactory;
         private readonly ITelegramClient _client;
@@ -62,7 +65,7 @@ namespace WpfGram.ViewModels
         public MainViewModel(UpdateRouter router, ChatStore chatStore, UserStore userStore, ChatListRegistry chatLists, ChatViewModelFactory chatFactory, ITelegramClient client, MessageDialogs dialogs, ChatFolderStore folders,
             WpfGram.Media.AudioPlayerService player, WpfGram.Media.VoiceRecorderService recorder, FileStore files,
             WpfGram.Shell.ForegroundState foreground, TdLifecycle lifecycle, ReactionService reactions,
-            StickerService stickers, WpfGram.Media.StickerImageLoader stickerImages)
+            StickerService stickers, WpfGram.Media.StickerImageLoader stickerImages, InfoPanelViewModel info)
         {
             _reactionService = reactions;
             InitializeStickers(stickers, stickerImages);
@@ -75,6 +78,17 @@ namespace WpfGram.ViewModels
             _chatStore = chatStore;
             _chatLists = chatLists;
             _chatFactory = chatFactory;
+
+            // Info panel (PanelRight in the chat header): its buttons act on the open chat.
+            Info = info;
+            info.OpenChatRequested += OpenChat;
+            info.OpenMessageRequested += messageId =>
+            {
+                if (SelectedChat != null)
+                    OpenMessageAsync(SelectedChat, messageId).Forget();
+            };
+            info.SearchRequested += () => OpenChatSearch(null);
+            info.ComposeRequested += () => ComposerFocusRequested?.Invoke();
 
             // All of these are raised on the TDLib thread; OnUi marshals to the dispatcher.
             _subscriptions = new List<IDisposable>
@@ -555,6 +569,7 @@ namespace WpfGram.ViewModels
         // SelectedChat changed.
         partial void OnSelectedChatChanged(ChatViewModel? oldValue, ChatViewModel newValue)
         {
+            Info.SetChat(newValue);
             if (_resetting)
             {
                 OnOpenedChatChanged(null, notifyTdLib: false);
