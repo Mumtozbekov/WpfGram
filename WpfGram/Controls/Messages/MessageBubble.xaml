@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="WpfGram.Controls.MessageBubble"
+<UserControl x:Class="WpfGram.Controls.MessageBubble"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="clr-namespace:WpfGram.Localization"
@@ -71,7 +71,7 @@
                                          over the bottom right corner, and the last line (text or reactions) keeps room for it
                                          (BubbleLayout.TrailingSpace). A photo or video without padding, clipped to the corners. -->
                                     <Grid x:Name="Body">
-                                    <StackPanel>
+                                    <StackPanel >
                                         <local:MessageHeader x:Name="Header"/>
                                         <Border x:Name="ContentBorder"/>
                                         <!-- Reactions: emoji + count, or up to 3 mini avatars in small chats. Click toggles mine. -->

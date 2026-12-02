@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="WpfGram.Controls.DocumentMessageContent"
+<UserControl x:Class="WpfGram.Controls.DocumentMessageContent"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:loc="clr-namespace:WpfGram.Localization"
@@ -24,11 +24,12 @@
 
         <!-- Icon: download / cancel (with progress) / open. -->
         <!-- 44×44, radius 10: WgFileIconBg with a WgAccentText icon (download / cancel with progress / open). -->
-        <Grid Width="44" Height="44" VerticalAlignment="Top">
-            <Button x:Name="ActionButton" Click="ActionButton_Click" Cursor="Hand">
+        <Grid Width="44" Height="44" VerticalAlignment="Top" >
+            <Button x:Name="ActionButton" Click="ActionButton_Click" Cursor="Hand" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
-                        <Border CornerRadius="10" Background="{DynamicResource WgFileIconBg}">
+                        <Border CornerRadius="10" Background="{DynamicResource WgFileIconBg}"
+                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                     </ControlTemplate>
