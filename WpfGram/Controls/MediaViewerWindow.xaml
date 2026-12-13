@@ -12,6 +12,7 @@
         Background="{DynamicResource WgMediaViewerBg}"
         WindowState="Maximized"
         AllowsTransparency="True"
+        UseLayoutRounding="True"
         Title="WpfGram" Height="700" Width="1600">
     <Window.Resources>
         <Style TargetType="{x:Type Button}">
