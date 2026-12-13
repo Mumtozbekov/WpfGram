@@ -79,7 +79,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <ProjectReference Include="..\external\EmojiRendering\EmojiRendering\EmojiRendering.csproj" />
+	  <ProjectReference Include="..\external\EmojiRendering\src\EmojiRendering\EmojiRendering.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
