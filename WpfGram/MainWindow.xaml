@@ -14,6 +14,7 @@
         utils:BubbleTheme.InnerBackground="{DynamicResource WgCodeBg}"
         WindowCornerPreference="Round"
         WindowStartupLocation="CenterScreen"
+        UseLayoutRounding="True"
         Title="WpfGram" Height="720" Width="1180" MinWidth="760" MinHeight="480">
     <Grid>
         <Grid.RowDefinitions>

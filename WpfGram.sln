@@ -9,7 +9,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WpfGram.Tests", "WpfGram.Te
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "external", "external", "{A288BEE0-695A-BEEA-455C-649571D89326}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmojiRendering", "external\EmojiRendering\EmojiRendering\EmojiRendering.csproj", "{23F86576-957F-41AE-8ADD-7A0A4E11D76F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmojiRendering", "external\EmojiRendering\src\EmojiRendering\EmojiRendering.csproj", "{23F86576-957F-41AE-8ADD-7A0A4E11D76F}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

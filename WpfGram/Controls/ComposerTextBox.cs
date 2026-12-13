@@ -274,7 +274,7 @@ public class ComposerTextBox : RichTextBox
     private sealed record EmojiMark(string Emoji);
 
     private bool HasEmojiInRuns() =>
-        Pieces().Any(p => !p.Atomic && p.Text.Length > 0 && EmojiTextParser.ParseText(p.Text).Any(s => s.IsEmoji));
+        Pieces().Any(p => !p.Atomic && p.Text.Length > 0 && EmojiText.ContainsEmoji(p.Text));
 
     /// <summary>Replaces the emoji in Runs by images, keeping the caret and the selection where they were.</summary>
     private void ReplaceEmojiInRuns()
@@ -292,7 +292,7 @@ public class ComposerTextBox : RichTextBox
         {
             foreach (var run in runs)
             {
-                var segments = EmojiTextParser.ParseText(run.Text);
+                var segments = EmojiText.Split(run.Text);
                 if (!segments.Any(s => s.IsEmoji))
                     continue;
                 AddWithEmoji(run.SiblingInlines, run.Text, before: run);
@@ -332,7 +332,7 @@ public class ComposerTextBox : RichTextBox
             plain.Clear();
         }
 
-        foreach (var segment in EmojiTextParser.ParseText(text))
+        foreach (var segment in EmojiText.Split(text))
         {
             var image = segment.IsEmoji ? CreateEmojiImage(segment.Content) : null;
             if (image == null)
